@@ -3,17 +3,17 @@
 Tests first (pushed red), then the code (green). Linux and macOS CI must both pass.
 
 ## Task 1: Profile words (core)
-- [ ] ملفي، "المستوى 6"، "1,720 نقطة"، "التقدم نحو المستوى 7"، "باقي 380 نقطة للمستوى 7"، السلسلة، "سلسلة الفجر في وقته"، "الأفضل: 13 يوماً"، "مكافأة 30 يوماً بعد 18 يوماً"، "+100 نقطة"، "هذا الأسبوع"، weekday short names, the legend, الأوسمة and badge lines, الإعدادات، المدينة; and English
+- [x] ملفي، "المستوى 6"، "1,720 نقطة"، "التقدم نحو المستوى 7"، "باقي 380 نقطة للمستوى 7"، السلسلة، "سلسلة الفجر في وقته"، "الأفضل: 13 يوماً"، "مكافأة 30 يوماً بعد 18 يوماً"، "+100 نقطة"، "هذا الأسبوع"، weekday short names, the legend, الأوسمة and badge lines, الإعدادات، المدينة; and English
 - Files: `Localization/ProfileWords.swift`, `Tests/.../Localization/ProfileWordsTests.swift`
 
 ## Task 2: ProfileState (core)
-- [ ] Level and progress at 0, 100, 1,500, 1,720 and 2,100 points
-- [ ] Streaks and best streaks; next bonus at each milestone, hidden after 100
-- [ ] The week Sunday to Saturday: bars for on time, late, missed, due and future; "اليوم" for today; one spoken line per day; the Hijri range
-- [ ] Badges earned and not, with their lines; the city row
+- [x] Level and progress at 0, 100, 1,500, 1,720 and 2,100 points
+- [x] Streaks and best streaks; next bonus at each milestone, hidden after 100
+- [x] The week Sunday to Saturday: bars for on time, late, missed, due and future; "اليوم" for today; one spoken line per day; the Hijri range
+- [x] Badges earned and not, with their lines; the city row
 - Files: `Sources/QawwamCore/Profile/ProfileState.swift`, `Tests/.../Profile/ProfileStateTests.swift`
 
-## Checkpoint: core done, CI green
+## Checkpoint: core done, CI green ✓
 
 ## Task 3: Shared city picker and changing the city (app)
 - [ ] `CityPickerView` from onboarding's step 2, used by onboarding and the profile

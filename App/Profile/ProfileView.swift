@@ -1,0 +1,232 @@
+import QawwamCore
+import SwiftUI
+
+/// The profile screen from the mockup: level, streaks, next bonus, this week, badges, and the city setting.
+struct ProfileView: View {
+    let store: TodayStore
+    @State private var pickingCity = false
+
+    private static let gold = Color(hex: 0xF2C766)
+    private static let paleOnDark = Color(hex: 0xCFDCD6)
+
+    var body: some View {
+        let state = store.profileState
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                Text(state.title).font(Theme.heading(30)).accessibilityAddTraits(.isHeader)
+                    .padding(.top, 8).padding(.horizontal, 4)
+                levelCard(state.level)
+                streaks(state)
+                if let bonus = state.nextBonus {
+                    HStack {
+                        Text(bonus.text).font(Theme.text(14))
+                        Spacer()
+                        Text(bonus.points).font(Theme.text(14, .bold)).foregroundStyle(Theme.goldText)
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                    .background(Theme.goldSoft, in: .rect(cornerRadius: 14))
+                    .accessibilityElement(children: .combine)
+                }
+                week(state)
+                badges(state)
+                settings(state)
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 16)
+        }
+        .background(Theme.ground)
+        .foregroundStyle(Theme.ink)
+        .sheet(isPresented: $pickingCity) {
+            CitySheet(store: store)
+        }
+    }
+
+    private func levelCard(_ level: ProfileState.LevelCard) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(level.levelText).font(Theme.heading(28))
+                Spacer()
+                Text(level.pointsText).font(Theme.text(15, .semibold)).foregroundStyle(Self.gold).monospacedDigit()
+            }
+            GeometryReader { proxy in
+                ZStack(alignment: .leading) {
+                    Capsule().fill(.white.opacity(0.18))
+                    Capsule().fill(Self.gold).frame(width: proxy.size.width * level.progress)
+                }
+            }
+            .frame(height: 10)
+            .accessibilityElement()
+            .accessibilityLabel(level.progressLabel)
+            .accessibilityValue("\(Int((level.progress * 100).rounded()))%")
+            Text(level.toNextText).font(Theme.text(13)).foregroundStyle(Self.paleOnDark)
+        }
+        .padding(.horizontal, 18)
+        .padding(.vertical, 16)
+        .foregroundStyle(.white)
+        .background(Theme.ink, in: .rect(cornerRadius: 20))
+    }
+
+    private func streaks(_ state: ProfileState) -> some View {
+        HStack(spacing: 8) {
+            streakCard(
+                icon: "flame", tint: Theme.gold, title: state.streakTitle, value: state.streakText,
+                best: state.bestStreakText)
+            streakCard(
+                icon: "sunrise", tint: Theme.palm, title: state.fajrStreakTitle, value: state.fajrStreakText,
+                best: state.bestFajrStreakText)
+        }
+    }
+
+    private func streakCard(icon: String, tint: Color, title: String, value: String, best: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(spacing: 6) {
+                Image(systemName: icon).foregroundStyle(tint).font(.system(size: 14, weight: .semibold))
+                Text(title).lineLimit(1).minimumScaleFactor(0.8)
+            }
+            .font(Theme.text(13))
+            .foregroundStyle(Theme.muted)
+            Text(value).font(Theme.heading(26))
+            Text(best).font(Theme.text(12)).foregroundStyle(Theme.muted)
+        }
+        .padding(14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(.white, in: .rect(cornerRadius: 16))
+        .accessibilityElement(children: .combine)
+    }
+
+    private func week(_ state: ProfileState) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(state.weekTitle).font(Theme.text(16, .bold)).accessibilityAddTraits(.isHeader)
+                Spacer()
+                Text(state.weekRange).font(Theme.text(12)).foregroundStyle(Theme.muted)
+            }
+            HStack(spacing: 4) {
+                ForEach(state.week) { day in
+                    VStack(spacing: 4) {
+                        VStack(spacing: 3) {
+                            ForEach(Array(day.bars.enumerated()), id: \.offset) { _, bar in
+                                RoundedRectangle(cornerRadius: 4).fill(Self.color(bar)).frame(width: 18, height: 7)
+                            }
+                        }
+                        Text(day.name)
+                            .font(Theme.text(12, day.isToday ? .bold : .regular))
+                            .foregroundStyle(day.isToday ? Theme.ink : Theme.muted)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(day.spokenText)
+                }
+            }
+            HStack(spacing: 12) {
+                ForEach(state.legend, id: \.text) { item in
+                    HStack(spacing: 4) {
+                        RoundedRectangle(cornerRadius: 3).fill(Self.color(item.segment)).frame(width: 10, height: 6)
+                        Text(item.text)
+                    }
+                }
+            }
+            .font(Theme.text(11))
+            .foregroundStyle(Theme.muted)
+            .accessibilityHidden(true)
+        }
+        .padding(14)
+        .background(.white, in: .rect(cornerRadius: 16))
+    }
+
+    private func badges(_ state: ProfileState) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(state.badgesTitle).font(Theme.text(16, .bold)).padding(.horizontal, 4)
+                .accessibilityAddTraits(.isHeader)
+            HStack(alignment: .top, spacing: 6) {
+                ForEach(state.badges) { badge in
+                    VStack(spacing: 4) {
+                        Text(badge.daysText)
+                            .font(Theme.heading(20))
+                            .foregroundStyle(badge.isEarned ? Theme.goldText : Theme.muted)
+                            .frame(width: 56, height: 56)
+                            .background(badge.isEarned ? Theme.goldSoft : Theme.upcomingSoft, in: .circle)
+                            .overlay(
+                                Circle().strokeBorder(
+                                    badge.isEarned ? Color(hex: 0xB8832A) : Color(hex: 0xD6D2C7), lineWidth: 2))
+                        Text(badge.buildingName)
+                            .font(Theme.text(11))
+                            .foregroundStyle(badge.isEarned ? Theme.ink : Theme.muted)
+                            .multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(badge.spokenText)
+                }
+            }
+        }
+    }
+
+    private func settings(_ state: ProfileState) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(state.settingsTitle).font(Theme.text(16, .bold)).padding(.horizontal, 4)
+                .accessibilityAddTraits(.isHeader)
+            Button {
+                pickingCity = true
+            } label: {
+                HStack {
+                    Text(state.cityTitle).font(Theme.text(15, .semibold))
+                    Spacer()
+                    Text(state.cityText).font(Theme.text(15)).foregroundStyle(Theme.muted)
+                    Image(systemName: "chevron.forward").font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Theme.muted)
+                }
+                .padding(.horizontal, 14)
+                .frame(minHeight: 48)
+                .background(.white, in: .rect(cornerRadius: 14))
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("city-row")
+        }
+        .padding(.top, 4)
+    }
+
+    static func color(_ segment: RingSegment) -> Color {
+        switch segment {
+        case .onTime: Theme.palm
+        case .late: Theme.lateRing
+        case .missed: Theme.missed
+        case .due: Theme.dueRing
+        case .upcoming: Theme.line
+        }
+    }
+}
+
+/// The city list from onboarding, in a sheet. Picking a city saves it and closes the sheet.
+private struct CitySheet: View {
+    let store: TodayStore
+    @State private var city: City?
+    @Environment(\.dismiss) private var dismiss
+
+    init(store: TodayStore) {
+        self.store = store
+        _city = State(initialValue: store.city)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(store.words.cityTitle).font(Theme.heading(28)).accessibilityAddTraits(.isHeader)
+                Text(store.words.citySubtitle).font(Theme.text(15)).foregroundStyle(Theme.muted)
+            }
+            CityPickerView(store: store, city: $city)
+        }
+        .padding(20)
+        .background(Theme.ground)
+        .foregroundStyle(Theme.ink)
+        .onChange(of: city) { _, picked in
+            guard let picked, picked != store.city else { return }
+            store.changeCity(picked)
+            dismiss()
+        }
+    }
+}

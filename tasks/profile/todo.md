@@ -16,14 +16,15 @@ Tests first (pushed red), then the code (green). Linux and macOS CI must both pa
 ## Checkpoint: core done, CI green ✓
 
 ## Task 3: Shared city picker and changing the city (app)
-- [ ] `CityPickerView` from onboarding's step 2, used by onboarding and the profile
-- [ ] `TodayStore.changeCity(_:)` saves the city and refreshes; app test that the today screen follows
+- [x] `CityPickerView` from onboarding's step 2, used by onboarding and the profile
+- [x] `TodayStore.changeCity(_:)` saves the city and refreshes; app test that the today screen follows
 - Files: `App/Onboarding/CityPickerView.swift`, `App/Onboarding/OnboardingView.swift`, `App/TodayStore.swift`, `AppTests/TodayStoreCityTests.swift`
 
 ## Task 4: The screen (app)
-- [ ] `ProfileView` from the mockup, replacing the placeholder tab, with the settings section
-- [ ] UI test: open ملفي, check the level card and badges, change the city to جدة and see it on the today screen; screenshots `profile-ar` and `profile-en`
+- [x] `ProfileView` from the mockup, replacing the placeholder tab, with the settings section
+- [x] UI test: open ملفي, check the level card and badges, change the city to جدة and see it on the today screen; screenshots `profile-ar` and `profile-en`
 - Files: `App/Profile/ProfileView.swift`, `App/RootView.swift`, `AppUITests/ProfileTests.swift`, `.github/workflows/ios.yml`
 
 ## Checkpoint: complete
-- [ ] Arabic screenshot matches the mockup (numbers aside); all tests green; PR ready
+- [ ] Arabic screenshot matches the mockup (waiting for Meshari's look)
+- [x] All tests green; PR ready

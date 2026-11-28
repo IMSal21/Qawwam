@@ -49,4 +49,4 @@ works is Linux with no Swift toolchain, so every module's tests need one of:
 
 ## Open questions
 
-- Art source: illustrator, asset pack, or AI drafts cleaned up by a designer?
+- ~~Art source~~: settled. The code-drawn low-poly shapes are the art for now; a designer only if Meshari wants richer models later (Meshari, 2026-11-28).

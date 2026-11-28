@@ -37,8 +37,12 @@ final class ProfileTests: XCTestCase {
         keepScreenshot(app, name: "profile-ar")
 
         let row = app.buttons["city-row"]
-        if !row.isHittable { app.swipeUp() }
+        app.swipeUp()
+        XCTAssertTrue(row.isHittable)
+        keepScreenshot(app, name: "profile-settings-ar")
         row.tap()
+        XCTAssertTrue(app.staticTexts["أين تسكن؟"].waitForExistence(timeout: 5))
+        keepScreenshot(app, name: "city-sheet-ar")
         let search = app.textFields["city-search"]
         XCTAssertTrue(search.waitForExistence(timeout: 5))
         search.tap()
@@ -59,5 +63,11 @@ final class ProfileTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["30-day bonus in 18 days"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["This week"].exists)
         keepScreenshot(app, name: "profile-en")
+        app.swipeUp()
+        XCTAssertTrue(app.buttons["city-row"].isHittable)
+        keepScreenshot(app, name: "profile-settings-en")
+        app.buttons["city-row"].tap()
+        XCTAssertTrue(app.staticTexts["Where do you live?"].waitForExistence(timeout: 5))
+        keepScreenshot(app, name: "city-sheet-en")
     }
 }

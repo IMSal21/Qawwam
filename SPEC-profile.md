@@ -2,7 +2,7 @@
 
 Last piece of `app-shell` from [CAPABILITY-MAP.md](CAPABILITY-MAP.md). Built from the approved mockup "ملفي · Profile" on the [mockups canvas](https://claude.ai/artifact/62Hq1ss3o2dsSs1zjdPDXc).
 Depends on: `scoring`, `world`, `localization`, onboarding's city list, and `TodayStore` (all merged).
-Status: **draft, waiting for Meshari's approval**
+Status: **approved by Meshari, 2026-11-28** (settings section with the city row included)
 
 ## Assumptions
 
@@ -83,4 +83,4 @@ In the app: `ProfileView` (replaces the placeholder tab) and a `CityPickerView` 
 
 ## Open questions
 
-1. The settings section with the city row (assumption 3) is the one thing not in the mockup. OK to add it?
+None. The settings section (assumption 3) was approved with the spec.

@@ -38,6 +38,7 @@ Build order: prayer-times, localization → prayer-log → scoring → world →
 | live-activity | v1.1 | prayer-log, prayer-times |
 | fajr-alarm | v1.2 | prayer-times, prayer-log, scoring |
 | shop | v1.2 | scoring, world |
+| account | MVP, last step with the Apple Developer account | prayer-log (Google and Apple sign-in, log backup in Firebase; Meshari, 2026-11-28) |
 
 ## Verification constraint
 

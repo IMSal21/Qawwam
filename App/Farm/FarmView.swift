@@ -1,4 +1,4 @@
-import QawwamCore
+import FalahCore
 import SwiftUI
 
 /// The farm screen from the mockup: header pills, the 3D farm with its controls, and the selected day.

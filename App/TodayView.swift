@@ -1,4 +1,4 @@
-import QawwamCore
+import FalahCore
 import SwiftUI
 
 /// The today screen from the mockup: header, summary card, five prayer rows.

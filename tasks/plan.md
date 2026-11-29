@@ -5,7 +5,7 @@ Status: **approved by Meshari, 2026-11-10; built in PR #7 except the other 12 re
 
 ## Overview
 
-Build the `prayer-times` module inside a new local Swift package, `QawwamCore`: Umm al-Qura times for any place in Saudi Arabia, each prayer's on-time window, and the on time / late judgement. Pure logic, tested on Linux, no UI.
+Build the `prayer-times` module inside a new local Swift package, `FalahCore`: Umm al-Qura times for any place in Saudi Arabia, each prayer's on-time window, and the on time / late judgement. Pure logic, tested on Linux, no UI.
 
 ## Architecture Decisions
 

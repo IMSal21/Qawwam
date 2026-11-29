@@ -1,7 +1,7 @@
 # Todo: home-screen widgets
 
-- [x] 1. `WidgetState` and timeline dates in `QawwamCore`, with tests
-- [x] 2. Shared App Group names in `QawwamCore`; the app uses them
+- [x] 1. `WidgetState` and timeline dates in `FalahCore`, with tests
+- [x] 2. Shared App Group names in `FalahCore`; the app uses them
 - [x] 3. `Theme` and ring shared with the widget extension; fonts bundled
 - [x] 4. Widget extension: provider, next-prayer and today widgets in small, medium and lock screen sizes
 - [x] 5. App reloads widgets when the log or city changes

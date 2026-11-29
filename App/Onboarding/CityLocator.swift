@@ -1,5 +1,5 @@
 import CoreLocation
-import QawwamCore
+import FalahCore
 
 /// Asks for location once, while the app is in use, and returns one rough location or nil if it was refused
 /// or failed. Only the nearest city is kept; this point is never saved.

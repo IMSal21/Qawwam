@@ -7,7 +7,7 @@ Status: **draft, 2026-11-29**. Scope kept to launch needs (Meshari is short on t
 
 1. Launch scope (Meshari, 2026-11-29): **next prayer with a countdown**, **today's five prayers with the streak**, the **month farm**, and a **"صلّيت" button** in the widgets. Adhkar and dua widgets are after launch.
 2. The "صلّيت" button (an App Intent) logs the due prayer from the widget, exactly as the app's button does. Tapping anywhere else opens the app. The farm is drawn flat in SwiftUI from the same plot data, because widgets can't run the 3D scene; final art replaces it under the same names.
-3. Widgets read the same data as the app from the App Group `group.com.qawwam.app`: the log file `prayer-log.json`, the chosen city and the first day in the shared settings. Nothing new is stored.
+3. Widgets read the same data as the app from the App Group `group.com.imsal21.falah`: the log file `prayer-log.json`, the chosen city and the first day in the shared settings. Nothing new is stored.
 4. Prayer times are Umm al-Qura in the city chosen in onboarding, always in Asia/Riyadh time, as in the app.
 5. Arabic first with right-to-left layout; English when the phone's first language is English. Western digits, IBM Plex Sans Arabic and Reem Kufi, the today screen's colours.
 6. No Apple Developer account is needed: everything builds and is tested on GitHub's Macs in the simulator. Signing comes with the account.
@@ -28,14 +28,14 @@ Before onboarding is done, every widget says "افتح فلاح لتبدأ" / "O
 
 ## Behaviour
 
-- Text is worked out in `QawwamCore` (`WidgetState`), pure and tested on Linux, from the log, the days, the words and the time.
+- Text is worked out in `FalahCore` (`WidgetState`), pure and tested on Linux, from the log, the days, the words and the time.
 - The countdown counts down in whole minutes, the same wording as the today screen ("ساعة و49 دقيقة"). The widget gets one entry a minute for the next hour, or up to the next Fajr if sooner (a new prayer day), then reloads.
 - The app asks WidgetKit to reload whenever the log or the city changes, so a prayer logged in the app shows in the widget straight away.
 
 ## Testing
 
 - Core: `WidgetStateTests` on the mockup's scene (Tuesday 10 Nov 2026, 3:20 PM Riyadh: Fajr on time, Dhuhr late, Asr due), before Maghrib, after Isha, all prayed, and the timeline dates.
-- App: the widget views are also compiled into the app. A UI test opens a widget gallery (debug only, `-QawwamWidgets YES`) on the mockup scene and keeps Arabic and English screenshots for the PR.
+- App: the widget views are also compiled into the app. A UI test opens a widget gallery (debug only, `-FalahWidgets YES`) on the mockup scene and keeps Arabic and English screenshots for the PR.
 
 ## Boundaries
 

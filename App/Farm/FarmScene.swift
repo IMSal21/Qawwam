@@ -1,8 +1,8 @@
-import QawwamCore
+import FalahCore
 import RealityKit
 import UIKit
 
-/// Builds the 3D farm from the plots and buildings worked out in QawwamCore. It decides only where things
+/// Builds the 3D farm from the plots and buildings worked out in FalahCore. It decides only where things
 /// stand and how the tiles are coloured; what grows on each plot comes from its art name.
 @MainActor
 final class FarmScene {

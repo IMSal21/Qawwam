@@ -1,8 +1,8 @@
-import QawwamCore
+import FalahCore
 import RealityKit
 import XCTest
 
-@testable import Qawwam
+@testable import Falah
 
 @MainActor
 final class FarmSceneTests: XCTestCase {

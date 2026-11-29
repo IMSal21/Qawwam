@@ -1,4 +1,4 @@
-import QawwamCore
+import FalahCore
 import SwiftUI
 
 /// "Use my location", the search field, the cities under their regions, and today's times for the chosen

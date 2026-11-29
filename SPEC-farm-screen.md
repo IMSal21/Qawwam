@@ -55,7 +55,7 @@ English mirrors all of it left-to-right with the English words. The 3D farm itse
 
 ## Interface (draft)
 
-All wording, counts and the selected day's details are worked out in `QawwamCore` (`Sources/QawwamCore/FarmScreen/`) and tested on Linux. Only the 3D scene and the views live in the app.
+All wording, counts and the selected day's details are worked out in `FalahCore` (`Sources/FalahCore/FarmScreen/`) and tested on Linux. Only the 3D scene and the views live in the app.
 
 ```swift
 /// Everything the farm screen shows apart from the 3D shapes. No UI.
@@ -79,7 +79,7 @@ In the app:
 
 ## Commands, structure, style
 
-Same as the today screen. Core: `swift test --package-path QawwamCore` and `swift format lint --recursive --strict`. App: CI runs `xcodegen` and `xcodebuild test`. App sources go in `App/Farm/` and tests in `AppTests/` and `AppUITests/`.
+Same as the today screen. Core: `swift test --package-path FalahCore` and `swift format lint --recursive --strict`. App: CI runs `xcodegen` and `xcodebuild test`. App sources go in `App/Farm/` and tests in `AppTests/` and `AppUITests/`.
 
 ## Testing Strategy
 

@@ -8,7 +8,7 @@ Status: **approved by Meshari, 2026-11-15**
 
 1. This replaces the test screen from the cloud build work. It looks like the mockup, not like a plain list.
 2. The city is fixed to **Riyadh** until onboarding (city picker) is built next. Onboarding is its own spec.
-3. The log is saved on the phone in the App Group container (`group.com.qawwam.app`), as the prayer-log spec says, so widgets can read it later.
+3. The log is saved on the phone in the App Group container (`group.com.imsal21.falah`), as the prayer-log spec says, so widgets can read it later.
 4. Fonts are the ones in the mockup: **IBM Plex Sans Arabic** for text and **Reem Kufi** for headings. Both are free (SIL Open Font License) and are bundled in the app.
 5. Western digits everywhere (decision from localization). The mockup's colors are used as-is: ground #F3F1EA, surface white, ink #15302A, palm green #1E6B4E, gold #9A6A12, late #8A5300, missed #9B3B2C.
 6. Built and checked the same way as the skeleton: GitHub's Macs build and test it, and every pull request gets Arabic and English screenshots. The UI tests use a fixed time and log so the screenshots always show the same scene as the mockup (Tuesday afternoon, Fajr on time, Dhuhr late, Asr due).
@@ -43,7 +43,7 @@ English mirrors all of it left-to-right, using the English words from localizati
 
 ## Interface (draft)
 
-`TodayState` is pure logic, so it lives in `QawwamCore` (`Sources/QawwamCore/Today/`) and is tested on Linux with the other modules. Only `TodayStore` and the views live in the app.
+`TodayState` is pure logic, so it lives in `FalahCore` (`Sources/FalahCore/Today/`) and is tested on Linux with the other modules. Only `TodayStore` and the views live in the app.
 
 ```swift
 /// Everything the today screen shows, worked out from the log and the time. No UI.

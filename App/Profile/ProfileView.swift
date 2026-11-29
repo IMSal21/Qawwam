@@ -1,4 +1,4 @@
-import QawwamCore
+import FalahCore
 import SwiftUI
 
 /// The profile screen from the mockup: level, streaks, next bonus, this week, badges, and the city setting.

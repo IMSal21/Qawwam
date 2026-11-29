@@ -1,4 +1,4 @@
-import QawwamCore
+import FalahCore
 import SwiftUI
 
 /// The mockup's strip from bare soil to a fruiting palm, stages 0 to 5. Drawn in the mockup's 342 × 84

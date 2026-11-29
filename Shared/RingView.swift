@@ -1,4 +1,4 @@
-import QawwamCore
+import FalahCore
 import SwiftUI
 
 /// Five arcs for today's prayers, Fajr first, from the top. Runs the reading direction's way.

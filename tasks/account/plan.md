@@ -4,7 +4,7 @@ From [SPEC-account.md](../../SPEC-account.md), approved 2026-11-29.
 
 ## Approach
 
-- **Core first, test-first on Linux.** The merge rule, the account types, the `AccountService` protocol and `AccountState` (every word on the save card, the account row and حسابي) live in `QawwamCore`, so they are tested on Linux in about a minute.
+- **Core first, test-first on Linux.** The merge rule, the account types, the `AccountService` protocol and `AccountState` (every word on the save card, the account row and حسابي) live in `FalahCore`, so they are tested on Linux in about a minute.
 - **The app uses a fake service now.** `FakeAccountService` keeps the "cloud" in memory. Tests and the demo scenes use it. The real Apple, Google and Firebase service is a separate task in the last stage, with the Apple account.
 - **`TodayStore` owns the account.** Signing in merges the logs and takes the cloud city; every log change saves while signed in; signing out and deleting keep the phone's log.
 - **Release builds hide the buttons** until the real service exists (spec assumption 7), behind one flag.

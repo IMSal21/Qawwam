@@ -10,7 +10,7 @@ Tests first (pushed red), then the code (green). Linux and macOS CI must both pa
 - [x] Header: month, palm and fruit counts for the Hijri month, next building and the days left, hidden after the mosque
 - [x] Selected day card: dates, today badge, status and tone for every plot state, five chips, the pray button only while a prayer is due; today is selected by default
 - [x] The mockup scene gives exactly the mockup's text
-- Files: `Sources/QawwamCore/FarmScreen/FarmScreenState.swift`, `Tests/.../FarmScreen/FarmScreenStateTests.swift`
+- Files: `Sources/FalahCore/FarmScreen/FarmScreenState.swift`, `Tests/.../FarmScreen/FarmScreenStateTests.swift`
 
 ## Checkpoint: core done, CI green ✓
 

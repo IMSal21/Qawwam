@@ -6,19 +6,19 @@ Tests first (pushed red), then the code (green). Linux and macOS CI must both pa
 - [x] 26 cities in 13 regions in the mockup's order, unique ids, Arabic and English names, coordinates inside Saudi Arabia
 - [x] Search ignores case, tashkeel, أ/إ/آ/ا, ة/ه and ى/ي: "جده" finds جدة, "الاحساء" finds الأحساء, "riyadh" finds الرياض, "abc" finds nothing, empty text gives all
 - [x] Nearest: a point in Jeddah gives جدة, one near Khamis Mushait gives خميس مشيط
-- Files: `Sources/QawwamCore/Onboarding/SaudiCities.swift`, `Tests/.../Onboarding/SaudiCitiesTests.swift`
+- Files: `Sources/FalahCore/Onboarding/SaudiCities.swift`, `Tests/.../Onboarding/SaudiCitiesTests.swift`
 
 ## Task 2: Settings and words (core)
 - [x] `OnboardingSettings` saves and loads done, city and answers through UserDefaults; an unknown city id reads as not chosen
 - [x] `OnboardingWords`: every line of the three steps, "1 من 3", the region headings, the empty search line, "مواقيت اليوم في جدة · أم القرى", the location error line; and English
-- Files: `Sources/QawwamCore/Onboarding/OnboardingSettings.swift`, `Localization/OnboardingWords.swift`, matching tests
+- Files: `Sources/FalahCore/Onboarding/OnboardingSettings.swift`, `Localization/OnboardingWords.swift`, matching tests
 
 ## Checkpoint: core done, CI green ✓
 
 ## Task 3: The app follows the city (app)
 - [x] `TodayStore` takes a `City`; times, the today title and the farm use it; Riyadh if none is saved
 - [x] App test: a store with Jeddah gives Jeddah's times and "جدة"
-- Files: `App/TodayStore.swift`, `App/QawwamApp.swift`, `App/DemoScene.swift`, `AppTests/TodayStoreCityTests.swift`
+- Files: `App/TodayStore.swift`, `App/FalahApp.swift`, `App/DemoScene.swift`, `AppTests/TodayStoreCityTests.swift`
 
 ## Checkpoint: today and farm screenshots unchanged ✓
 

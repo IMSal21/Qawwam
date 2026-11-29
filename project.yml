@@ -1,12 +1,12 @@
-name: Qawwam
+name: Falah
 options:
-  bundleIdPrefix: com.qawwam
+  bundleIdPrefix: com.imsal21
   developmentLanguage: ar
   deploymentTarget:
     iOS: "18.0"
 packages:
-  QawwamCore:
-    path: QawwamCore
+  FalahCore:
+    path: FalahCore
   # 12.19.3 is the newest Firebase that builds with the CI's Xcode 16.4 (13.x needs Xcode 26.2).
   Firebase:
     url: https://github.com/firebase/firebase-ios-sdk
@@ -17,26 +17,26 @@ settings:
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
 targets:
-  Qawwam:
+  Falah:
     type: application
     platform: iOS
     sources: [App, Shared]
     dependencies:
-      - package: QawwamCore
+      - package: FalahCore
       - package: Firebase
         product: FirebaseAuth
       - package: Firebase
         product: FirebaseFirestore
-      - target: QawwamWidgets
+      - target: FalahWidgets
         embed: true
     entitlements:
-      path: App/Qawwam.entitlements
+      path: App/Falah.entitlements
       properties:
-        com.apple.security.application-groups: [group.com.qawwam.app]
+        com.apple.security.application-groups: [group.com.imsal21.falah]
         com.apple.developer.applesignin: [Default]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.qawwam.app
+        PRODUCT_BUNDLE_IDENTIFIER: com.imsal21.falah
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_KEY_CFBundleDisplayName: فلاح
@@ -51,24 +51,24 @@ targets:
     platform: iOS
     sources: [AppTests]
     dependencies:
-      - target: Qawwam
-      - package: QawwamCore
+      - target: Falah
+      - package: FalahCore
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.qawwam.app.tests
+        PRODUCT_BUNDLE_IDENTIFIER: com.imsal21.falah.tests
         GENERATE_INFOPLIST_FILE: YES
   AppUITests:
     type: bundle.ui-testing
     platform: iOS
     sources: [AppUITests]
     dependencies:
-      - target: Qawwam
+      - target: Falah
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.qawwam.app.uitests
+        PRODUCT_BUNDLE_IDENTIFIER: com.imsal21.falah.uitests
         GENERATE_INFOPLIST_FILE: YES
-        TEST_TARGET_NAME: Qawwam
-  QawwamWidgets:
+        TEST_TARGET_NAME: Falah
+  FalahWidgets:
     type: app-extension
     platform: iOS
     sources:
@@ -77,7 +77,7 @@ targets:
       - path: App/Fonts
         buildPhase: resources
     dependencies:
-      - package: QawwamCore
+      - package: FalahCore
       - sdk: WidgetKit.framework
       - sdk: SwiftUI.framework
     info:
@@ -87,9 +87,9 @@ targets:
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:
-      path: Widgets/QawwamWidgets.entitlements
+      path: Widgets/FalahWidgets.entitlements
       properties:
-        com.apple.security.application-groups: [group.com.qawwam.app]
+        com.apple.security.application-groups: [group.com.imsal21.falah]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.qawwam.app.widgets
+        PRODUCT_BUNDLE_IDENTIFIER: com.imsal21.falah.widgets

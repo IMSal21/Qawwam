@@ -2,7 +2,7 @@
 
 ## Overview
 
-Build the prayer log from [SPEC-prayer-log.md](../../SPEC-prayer-log.md): the record of which prayers the user logged each prayer day, the status of each prayer (upcoming, due, prayed on time or late, missed), the logging rules, and saving the log to a JSON file. Pure Swift in `QawwamCore`, tested on Linux in CI, written test-first.
+Build the prayer log from [SPEC-prayer-log.md](../../SPEC-prayer-log.md): the record of which prayers the user logged each prayer day, the status of each prayer (upcoming, due, prayed on time or late, missed), the logging rules, and saving the log to a JSON file. Pure Swift in `FalahCore`, tested on Linux in CI, written test-first.
 
 This plan sits in `tasks/prayer-log/` so it doesn't replace `tasks/plan.md`, which still holds the unfinished prayer-times Task 6 (golden times for the other 12 regions).
 

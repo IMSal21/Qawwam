@@ -11,9 +11,9 @@ final class AccountTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = [
             "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
-            "-QawwamNow", "2026-11-10T12:20:00Z", "-QawwamScene", "mockup",
+            "-FalahNow", "2026-11-10T12:20:00Z", "-FalahScene", "mockup",
         ]
-        if signedIn { app.launchArguments += ["-QawwamSignedIn", "YES"] }
+        if signedIn { app.launchArguments += ["-FalahSignedIn", "YES"] }
         app.launch()
         return app
     }

@@ -1,4 +1,4 @@
-import QawwamCore
+import FalahCore
 import SwiftUI
 
 /// حسابي: email, sign-in method, last save, sign out, and delete account (which asks first).

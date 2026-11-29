@@ -2,7 +2,7 @@
 
 ## Overview
 
-Build the farm's logic from [SPEC-world.md](../../SPEC-world.md). `FarmBuilder.farm(_:days:at:)` reads the prayer log and the score and returns a `Farm` with today's plot, the five-segment ring, the week (Sunday to Saturday), the Hijri month and the unlocked buildings. Each plot carries an art name so placeholder images can be swapped for the final art. Nothing is stored and nothing is drawn here; drawing happens in the app and widgets later. Pure Swift in `QawwamCore`, tested on Linux in CI, written test-first (tests pushed red, then the code green).
+Build the farm's logic from [SPEC-world.md](../../SPEC-world.md). `FarmBuilder.farm(_:days:at:)` reads the prayer log and the score and returns a `Farm` with today's plot, the five-segment ring, the week (Sunday to Saturday), the Hijri month and the unlocked buildings. Each plot carries an art name so placeholder images can be swapped for the final art. Nothing is stored and nothing is drawn here; drawing happens in the app and widgets later. Pure Swift in `FalahCore`, tested on Linux in CI, written test-first (tests pushed red, then the code green).
 
 ## Architecture Decisions
 

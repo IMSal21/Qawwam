@@ -3,10 +3,10 @@
 Each task is verified in CI on the PR: the Linux core job and the new macOS job must both pass.
 
 ## Task 1: App skeleton and macOS build
-- [x] `project.yml` (XcodeGen) with an iPhone app target `Qawwam` (bundle ID `com.qawwam.app`, iOS 17) that depends on the local `QawwamCore` package
+- [x] `project.yml` (XcodeGen) with an iPhone app target `Falah` (bundle ID `com.imsal21.falah`, iOS 17) that depends on the local `FalahCore` package
 - [x] `App/`: a SwiftUI app with an Arabic-first today screen listing today's five prayer times for Riyadh, using `PrayerTimesCalculator` and `Words`
 - [x] `.github/workflows/ios.yml` on `macos-15`: install XcodeGen, generate, and build for the iOS Simulator without signing
-- Files: `project.yml`, `App/QawwamApp.swift`, `App/TodayView.swift`, `.github/workflows/ios.yml`, `.gitignore`
+- Files: `project.yml`, `App/FalahApp.swift`, `App/TodayView.swift`, `.github/workflows/ios.yml`, `.gitignore`
 - Depends on: none
 
 ## Task 2: App tests
@@ -25,9 +25,9 @@ Each task is verified in CI on the PR: the Linux core job and the new macOS job 
 - [x] Both jobs green; Arabic and English screenshots visible in the PR comment
 
 ## Task 4: Widget extension and App Group
-- [x] Empty widget extension target `QawwamWidgets` (`com.qawwam.app.widgets`) with one placeholder widget
-- [x] App Group `group.com.qawwam.app` declared on both targets
-- Files: `project.yml`, `Widgets/QawwamWidgets.swift`, entitlements files
+- [x] Empty widget extension target `FalahWidgets` (`com.imsal21.falah.widgets`) with one placeholder widget
+- [x] App Group `group.com.imsal21.falah` declared on both targets
+- Files: `project.yml`, `Widgets/FalahWidgets.swift`, entitlements files
 - Depends on: 1
 
 ## Task 5 (blocked until the Apple Developer account exists): TestFlight

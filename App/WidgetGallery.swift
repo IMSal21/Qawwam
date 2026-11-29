@@ -1,4 +1,4 @@
-import QawwamCore
+import FalahCore
 import SwiftUI
 
 /// Every widget at its real size (iPhone 16), so the UI tests can screenshot them. Debug builds only.

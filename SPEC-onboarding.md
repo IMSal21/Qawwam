@@ -1,6 +1,6 @@
 # Spec: onboarding
 
-Third piece of `app-shell` from [CAPABILITY-MAP.md](CAPABILITY-MAP.md). Built from the approved mockups "لماذا قوّام" (OnbWhy), "المدينة" (OnbCity) and "لماذا المزرعة" (OnbFarm) on the [mockups canvas](https://claude.ai/artifact/62Hq1ss3o2dsSs1zjdPDXc).
+Third piece of `app-shell` from [CAPABILITY-MAP.md](CAPABILITY-MAP.md). Built from the approved mockups "لماذا فلاح" (OnbWhy), "المدينة" (OnbCity) and "لماذا المزرعة" (OnbFarm) on the [mockups canvas](https://claude.ai/artifact/62Hq1ss3o2dsSs1zjdPDXc).
 Depends on: `prayer-times`, `localization`, and the today and farm screens' `TodayStore` (all merged).
 Status: **approved by Meshari, 2026-11-18**
 
@@ -8,7 +8,7 @@ Status: **approved by Meshari, 2026-11-18**
 
 1. Onboarding shows **once**, on the first launch, before the tab bar. Finishing it ("ابدأ مزرعتي") saves a "done" flag in the App Group defaults, and from then on the app opens on the today screen.
 2. The city decides the prayer times. Today the app is fixed to Riyadh. After this, `TodayStore` uses the chosen city everywhere: today screen, farm, and (later) widgets, which read the same App Group defaults. Every city is in Saudi Arabia, so the time zone stays Asia/Riyadh and the method stays Umm al-Qura.
-3. The city list is the mockup's: **26 cities in 13 regions**, each with Arabic and English names and coordinates. It lives in `QawwamCore` so it's tested on Linux.
+3. The city list is the mockup's: **26 cities in 13 regions**, each with Arabic and English names and coordinates. It lives in `FalahCore` so it's tested on Linux.
 4. **"استخدم موقعي الحالي"** asks for location once ("while using the app"), then picks the **nearest city on the list** and selects it, so the person sees which city it chose. Only the city is saved, never the exact location, which keeps things private and the times match the city's name on the today screen. If location is refused or fails, a short line says so and the list stays as it is.
 5. **Search** matches Arabic or English names, ignoring case, tashkeel, and the usual spelling variants (أ/إ/آ/ا, ة/ه, ى/ي). With no match it shows the mockup's line: "لم نجد هذه المدينة. جرّب اسماً آخر أو استخدم موقعك."
 6. **Step 1 answers** (why you came) are multi-choice and saved, but nothing uses them yet. Reminders and challenges will read them later. The mockup shows two options already ticked; in the app **nothing is ticked at first**, so we don't put answers in people's mouths, and "التالي" works with none ticked (the step is optional).
@@ -22,8 +22,8 @@ Status: **approved by Meshari, 2026-11-18**
 
 **Every step:** a progress bar of three segments with "1 من 3", "2 من 3", "3 من 3", read out as "الخطوة 1 من 3". A full-width green button at the bottom.
 
-**Step 1 · لماذا قوّام**
-- "أهلاً بك في قوّام" above the title "ما الذي جاء بك إلى قوّام؟".
+**Step 1 · لماذا فلاح**
+- "أهلاً بك في فلاح" above the title "ما الذي جاء بك إلى فلاح؟".
 - "اختر كل ما ينطبق عليك. نستخدم إجابتك لنضبط التذكيرات والتحديات لك."
 - Five cards, each with a title, a line under it, and a tick when chosen:
   - أريد أن أصلي الخمس في وقتها · أصلي، لكن أؤخر الصلاة كثيراً
@@ -62,7 +62,7 @@ English mirrors all of it left-to-right with English words; the growth strip run
 
 ## Interface (draft)
 
-In `QawwamCore` (tested on Linux):
+In `FalahCore` (tested on Linux):
 
 ```swift
 public struct City: Equatable, Identifiable, Sendable {
@@ -95,11 +95,11 @@ In the app:
 
 ## Commands, structure, style
 
-Same as the other screens. Core: `swift test --package-path QawwamCore` and `swift format lint --recursive --strict`. App: CI runs `xcodegen` and `xcodebuild test`. App sources go in `App/Onboarding/`, tests in `AppTests/` and `AppUITests/`.
+Same as the other screens. Core: `swift test --package-path FalahCore` and `swift format lint --recursive --strict`. App: CI runs `xcodegen` and `xcodebuild test`. App sources go in `App/Onboarding/`, tests in `AppTests/` and `AppUITests/`.
 
 ## Testing Strategy
 
-- **Unit tests (test-first)** in `QawwamCore`:
+- **Unit tests (test-first)** in `FalahCore`:
   - the list has 26 cities in 13 regions, in the mockup's order, with unique ids, each inside Saudi Arabia;
   - search: "جده" finds جدة, "الاحساء" finds الأحساء, "riyadh" finds الرياض, "abc" finds nothing, empty text gives the whole list;
   - nearest: a point in Jeddah gives جدة, one near Khamis Mushait gives خميس مشيط;
@@ -110,7 +110,7 @@ Same as the other screens. Core: `swift test --package-path QawwamCore` and `swi
 
 ## Boundaries
 
-- **Always:** match the mockups; keep all wording and city data in `QawwamCore`; save only the city, not the location.
+- **Always:** match the mockups; keep all wording and city data in `FalahCore`; save only the city, not the location.
 - **Ask first:** adding cities beyond the mockup's 26; using the exact location instead of the nearest city; ticking any answer by default.
 - **Never:** send the location or the answers anywhere off the phone; block the app if location is refused.
 

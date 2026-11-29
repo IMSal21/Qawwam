@@ -11,7 +11,7 @@ Tests first (pushed red), then the code (green). Linux and macOS CI must both pa
 - [x] Streaks and best streaks; next bonus at each milestone, hidden after 100
 - [x] The week Sunday to Saturday: bars for on time, late, missed, due and future; "اليوم" for today; one spoken line per day; the Hijri range
 - [x] Badges earned and not, with their lines; the city row
-- Files: `Sources/QawwamCore/Profile/ProfileState.swift`, `Tests/.../Profile/ProfileStateTests.swift`
+- Files: `Sources/FalahCore/Profile/ProfileState.swift`, `Tests/.../Profile/ProfileStateTests.swift`
 
 ## Checkpoint: core done, CI green ✓
 

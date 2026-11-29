@@ -1,4 +1,4 @@
-import QawwamCore
+import FalahCore
 import SwiftUI
 
 /// One prayer: name and time, status pill, and what can be done with it.

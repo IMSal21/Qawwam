@@ -15,7 +15,7 @@ Tests first (pushed red), then the code (green). Linux and macOS CI must both pa
 - [x] Header, streak, ring, prayed count, hero for due and upcoming and all done, today's points
 - [x] Each row: name (الجمعة on Friday), time, pill, actions (pray, undo, set on time, set late, congregation), unlogged earlier prayer
 - [x] The mockup scene gives exactly the mockup's text
-- Files: `Sources/QawwamCore/Today/TodayState.swift`, `Tests/.../Today/TodayStateTests.swift`
+- Files: `Sources/FalahCore/Today/TodayState.swift`, `Tests/.../Today/TodayStateTests.swift`
 
 ## Checkpoint: core done, CI green
 

@@ -69,6 +69,13 @@ final class TodayStore {
         TodayState(log: log, days: days, words: words, city: words.cityName(city), now: now)
     }
 
+    /// What the widgets show, or nil before onboarding, as in the widget extension.
+    var widgetState: WidgetState? {
+        let days = self.days
+        guard isOnboarded, !days.isEmpty else { return nil }
+        return WidgetState(log: log, days: days, words: words, now: now)
+    }
+
     /// The farm screen for the current month, with `selected` (or today) on the day card.
     func farmState(selected: DayKey?) -> FarmScreenState {
         FarmScreenState(log: log, days: days, words: words, now: now, selected: selected)

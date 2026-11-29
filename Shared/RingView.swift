@@ -15,7 +15,9 @@ struct RingView: View {
                 let gap = 0.02
                 Circle()
                     .trim(from: Double(index) / 5 + gap, to: Double(index + 1) / 5 - gap)
-                    .stroke(shades ? Self.shade(segment) : Self.color(segment), style: StrokeStyle(lineWidth: lineWidth, lineCap: .butt))
+                    .stroke(
+                        shades ? Self.shade(segment) : Self.color(segment),
+                        style: StrokeStyle(lineWidth: lineWidth, lineCap: .butt))
             }
         }
         .rotationEffect(.degrees(-90))

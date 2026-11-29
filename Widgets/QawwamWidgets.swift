@@ -32,7 +32,8 @@ struct PrayerProvider: TimelineProvider {
         }
         let dates = WidgetState.timelineDates(from: now, in: today)
         let entries = dates.map { date in
-            PrayerEntry(date: date, state: WidgetState(log: loaded.log, days: loaded.days, words: Self.words, now: date))
+            PrayerEntry(
+                date: date, state: WidgetState(log: loaded.log, days: loaded.days, words: Self.words, now: date))
         }
         completion(Timeline(entries: entries, policy: .after(dates.last ?? now.addingTimeInterval(900))))
     }

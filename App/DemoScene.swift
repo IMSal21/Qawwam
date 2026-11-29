@@ -9,6 +9,15 @@ enum DemoScene {
     /// prayer late. That leaves a streak of 12. Today Fajr is on time in congregation and Dhuhr is late.
     static let fruitDays: Set = [4, 6, 7, 9, 11, 12, 14, 16, 19, 20, 22, 24, 26, 28, 29]
 
+    /// The account the in-memory cloud signs in as, as in the design.
+    static let account = Account(name: "عبدالله", email: "abdullah@icloud.com", method: .apple)
+
+    /// Marks the scene as signed in, last saved two minutes before `now`.
+    static func signIn(_ defaults: UserDefaults, savedAt now: Date) {
+        defaults.set(try? JSONEncoder().encode(account), forKey: TodayStore.accountKey)
+        defaults.set(now.addingTimeInterval(-120), forKey: TodayStore.lastSavedKey)
+    }
+
     static func mockup(now: Date) -> (PrayerLogStore, UserDefaults) {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent("qawwam-demo-\(UUID().uuidString)")
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

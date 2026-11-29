@@ -8,10 +8,11 @@ import Testing
     static let english = Words(.english)
 
     @Test func progress() {
-        #expect(Self.arabic.step(2) == "2 من 3")
-        #expect(Self.arabic.stepLabel(2) == "الخطوة 2 من 3")
-        #expect(Self.english.step(2) == "2 of 3")
-        #expect(Self.english.stepLabel(2) == "Step 2 of 3")
+        #expect(Self.arabic.step(2) == "2 من 4")
+        #expect(Self.arabic.stepLabel(2) == "الخطوة 2 من 4")
+        #expect(Self.english.step(2) == "2 of 4")
+        #expect(Self.english.stepLabel(2) == "Step 2 of 4")
+        #expect(Self.arabic.step(3, of: 3) == "3 من 3")
         #expect(Self.arabic.back == "رجوع")
         #expect(Self.arabic.nextStep == "التالي")
         #expect(Self.english.nextStep == "Next")

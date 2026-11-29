@@ -22,8 +22,19 @@ struct QawwamApp: App {
         }
     }
 
+    /// Sign-in isn't wired to Apple, Google and Firebase yet, so release builds offer none, and debug builds
+    /// use a cloud kept in memory.
+    @MainActor private static var accountService: AccountService? {
+        #if DEBUG
+            InMemoryAccountService(account: DemoScene.account)
+        #else
+            nil
+        #endif
+    }
+
     /// The real store, or for UI tests a fixed time (`-QawwamNow`) and a seeded scene (`-QawwamScene mockup`)
     /// or a fresh install that shows onboarding (`-QawwamScene fresh`, cleared by `-QawwamReset YES`).
+    /// `-QawwamSignedIn YES` starts the mockup scene signed in, saved two minutes ago.
     @MainActor
     private static func makeStore(words: Words) -> TodayStore {
         let arguments = UserDefaults.standard
@@ -32,11 +43,14 @@ struct QawwamApp: App {
 
         if arguments.string(forKey: "QawwamScene") == "mockup", let fixedNow {
             let (store, defaults) = DemoScene.mockup(now: fixedNow)
-            return TodayStore(store: store, defaults: defaults, words: words, clock: clock)
+            if arguments.bool(forKey: "QawwamSignedIn") { DemoScene.signIn(defaults, savedAt: fixedNow) }
+            return TodayStore(
+                store: store, defaults: defaults, words: words, clock: clock, accountService: accountService)
         }
         if arguments.string(forKey: "QawwamScene") == "fresh" {
             let (store, defaults) = DemoScene.fresh(reset: arguments.bool(forKey: "QawwamReset"))
-            return TodayStore(store: store, defaults: defaults, words: words, clock: clock)
+            return TodayStore(
+                store: store, defaults: defaults, words: words, clock: clock, accountService: accountService)
         }
 
         let folder =
@@ -45,6 +59,7 @@ struct QawwamApp: App {
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let file = FilePrayerLogStore(fileURL: folder.appendingPathComponent("prayer-log.json"))
         let defaults = UserDefaults(suiteName: TodayStore.appGroup) ?? .standard
-        return TodayStore(store: file, defaults: defaults, words: words, clock: clock)
+        return TodayStore(
+            store: file, defaults: defaults, words: words, clock: clock, accountService: accountService)
     }
 }

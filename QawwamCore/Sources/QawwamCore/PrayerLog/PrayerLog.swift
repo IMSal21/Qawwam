@@ -6,6 +6,11 @@ public struct PrayerLog: Equatable, Sendable {
 
     public init() {}
 
+    /// The earliest day with a logged prayer, so a restored log shows from where it began.
+    public var firstDay: DayKey? {
+        days.keys.min()
+    }
+
     public var isEmpty: Bool {
         days.isEmpty
     }
@@ -60,6 +65,18 @@ public struct PrayerLog: Equatable, Sendable {
         if days[key]?.isEmpty == true {
             days[key] = nil
         }
+    }
+
+    /// Joins two logs, as on signing in. A prayer in both keeps the entry logged first; a tie keeps this log's.
+    public func merged(with other: PrayerLog) -> PrayerLog {
+        var result = self
+        for (key, entries) in other.days {
+            for (prayer, entry) in entries {
+                if let mine = result.days[key]?[prayer], mine.loggedAt <= entry.loggedAt { continue }
+                result.days[key, default: [:]][prayer] = entry
+            }
+        }
+        return result
     }
 
     private func requireOpen(_ day: PrayerDay, at now: Date) throws {

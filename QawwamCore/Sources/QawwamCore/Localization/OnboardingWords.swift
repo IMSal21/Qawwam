@@ -6,16 +6,19 @@ public struct FarmPoint: Equatable, Sendable {
     public let rest: String
 }
 
-/// Words for the three onboarding steps.
+/// Words for the four onboarding steps.
 extension Words {
     // MARK: Every step
 
-    public func step(_ number: Int) -> String {
-        pick("\(self.number(number)) من 3", "\(self.number(number)) of 3")
+    /// "2 من 4". There are three steps when sign-in isn't offered.
+    public func step(_ number: Int, of total: Int = 4) -> String {
+        pick("\(self.number(number)) من \(self.number(total))", "\(self.number(number)) of \(self.number(total))")
     }
 
-    public func stepLabel(_ number: Int) -> String {
-        pick("الخطوة \(self.number(number)) من 3", "Step \(self.number(number)) of 3")
+    public func stepLabel(_ number: Int, of total: Int = 4) -> String {
+        pick(
+            "الخطوة \(self.number(number)) من \(self.number(total))",
+            "Step \(self.number(number)) of \(self.number(total))")
     }
 
     public var back: String { pick("رجوع", "Back") }

@@ -24,6 +24,12 @@ final class ProfileTests: XCTestCase {
         add(shot)
     }
 
+    /// Swipes up until `element` can be tapped. The save card makes the page longer than one swipe.
+    private func scroll(_ app: XCUIApplication, to element: XCUIElement) {
+        for _ in 0..<4 where !element.isHittable { app.swipeUp() }
+        XCTAssertTrue(element.isHittable)
+    }
+
     func testProfileInArabicAndChangingTheCity() {
         let app = launch(language: "ar", locale: "ar_SA")
         XCTAssertTrue(app.tabBars.buttons["ملفي"].waitForExistence(timeout: 10))
@@ -37,8 +43,7 @@ final class ProfileTests: XCTestCase {
         keepScreenshot(app, name: "profile-ar")
 
         let row = app.buttons["city-row"]
-        app.swipeUp()
-        XCTAssertTrue(row.isHittable)
+        scroll(app, to: row)
         keepScreenshot(app, name: "profile-settings-ar")
         row.tap()
         XCTAssertTrue(app.staticTexts["أين تسكن؟"].waitForExistence(timeout: 5))
@@ -63,8 +68,7 @@ final class ProfileTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["30-day bonus in 18 days"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["This week"].exists)
         keepScreenshot(app, name: "profile-en")
-        app.swipeUp()
-        XCTAssertTrue(app.buttons["city-row"].isHittable)
+        scroll(app, to: app.buttons["city-row"])
         keepScreenshot(app, name: "profile-settings-en")
         app.buttons["city-row"].tap()
         XCTAssertTrue(app.staticTexts["Where do you live?"].waitForExistence(timeout: 5))

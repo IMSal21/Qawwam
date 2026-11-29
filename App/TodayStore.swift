@@ -9,6 +9,8 @@ final class TodayStore {
     static let saudi = TimeZone(identifier: "Asia/Riyadh")!
     static let appGroup = "group.com.qawwam.app"
     private static let firstDayKey = "firstDay"
+    static let accountKey = "account"
+    static let lastSavedKey = "lastSaved"
 
     private let store: PrayerLogStore
     private let defaults: UserDefaults
@@ -21,12 +23,24 @@ final class TodayStore {
     private(set) var isOnboarded: Bool
     private(set) var log: PrayerLog
     private(set) var now: Date
+    /// Sign-in and the cloud backup. Nil while sign-in isn't available, so its buttons are hidden.
+    private let accountService: AccountService?
+    private(set) var account: Account?
+    private(set) var lastSaved: Date?
+    /// The last backup started, so saves run in order and a delete can wait for them.
+    private var pendingBackUp: Task<Void, Never>?
 
     init(
         store: PrayerLogStore, defaults: UserDefaults, words: Words,
-        clock: @escaping @MainActor () -> Date = { Date() }
+        clock: @escaping @MainActor () -> Date = { Date() },
+        accountService: AccountService? = nil
     ) {
         self.store = store
+        self.accountService = accountService
+        self.account =
+            accountService == nil
+            ? nil : defaults.data(forKey: Self.accountKey).flatMap { try? JSONDecoder().decode(Account.self, from: $0) }
+        self.lastSaved = defaults.object(forKey: Self.lastSavedKey) as? Date
         self.defaults = defaults
         self.clock = clock
         self.words = words
@@ -88,6 +102,89 @@ final class TodayStore {
         settings.save(to: defaults)
         self.city = city
         refresh()
+        scheduleBackUp()
+    }
+
+    // MARK: Account
+
+    var canSignIn: Bool { accountService != nil }
+
+    var accountState: AccountState {
+        AccountState(account: account, lastSaved: lastSaved, words: words, now: now)
+    }
+
+    /// Signs in, joins the phone's log with the cloud's, takes the saved city, and backs up the result.
+    func signIn(with method: SignInMethod) async throws {
+        guard let accountService else { return }
+        let signedIn = try await accountService.signIn(with: method)
+        if let backup = try await accountService.load() {
+            let merged = log.merged(with: backup.log)
+            try store.save(merged)
+            log = merged
+            if let first = merged.firstDay, first < firstDay {
+                firstDay = first
+                defaults.set(first.description, forKey: Self.firstDayKey)
+            }
+            if let city = backup.cityID.flatMap(SaudiCities.city(id:)), city != self.city {
+                var settings = OnboardingSettings(defaults: defaults)
+                settings.city = city
+                settings.save(to: defaults)
+                self.city = city
+            }
+        }
+        account = signedIn
+        defaults.set(try JSONEncoder().encode(signedIn), forKey: Self.accountKey)
+        refresh()
+        await backUp()
+    }
+
+    /// Stops the backup. Everything on the phone stays.
+    func signOut() async throws {
+        try await accountService?.signOut()
+        forgetAccount()
+    }
+
+    /// Removes the account and its cloud data. The log stays on the phone. Backups stop first and any save
+    /// already on its way finishes, so nothing reaches the cloud after the delete.
+    func deleteAccount() async throws {
+        let signedIn = account
+        account = nil
+        await pendingBackUp?.value
+        do {
+            try await accountService?.deleteAccount()
+            forgetAccount()
+        } catch {
+            account = signedIn
+            throw error
+        }
+    }
+
+    /// Saves the log and city to the cloud while signed in. A failure waits for the next change.
+    func backUp() async {
+        guard let accountService, account != nil else { return }
+        do {
+            try await accountService.save(CloudBackup(log: log, cityID: city.id))
+            lastSaved = clock()
+            defaults.set(lastSaved, forKey: Self.lastSavedKey)
+        } catch {
+            // Kept on the phone; the next change tries again.
+        }
+    }
+
+    private func scheduleBackUp() {
+        guard account != nil else { return }
+        let previous = pendingBackUp
+        pendingBackUp = Task {
+            await previous?.value
+            await backUp()
+        }
+    }
+
+    private func forgetAccount() {
+        account = nil
+        lastSaved = nil
+        defaults.removeObject(forKey: Self.accountKey)
+        defaults.removeObject(forKey: Self.lastSavedKey)
     }
 
     /// The profile screen.
@@ -131,6 +228,7 @@ final class TodayStore {
             try edit(&updated, day, now)
             try store.save(updated)
             log = updated
+            scheduleBackUp()
         } catch {
             // The log stays as it was; nothing half-saved.
         }

@@ -1,5 +1,5 @@
 import AppIntents
-import QawwamCore
+import FalahCore
 import WidgetKit
 
 /// The widgets' "صلّيت" button: logs the prayer now, in the App Group's log, then redraws the widgets.

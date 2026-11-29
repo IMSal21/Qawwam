@@ -1,8 +1,8 @@
 import Foundation
-import QawwamCore
+import FalahCore
 import Testing
 
-@testable import Qawwam
+@testable import Falah
 
 @MainActor
 @Suite struct TodayStoreCityTests {

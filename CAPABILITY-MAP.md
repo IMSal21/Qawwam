@@ -1,6 +1,6 @@
-# Capability Map: Qawwam iOS MVP
+# Capability Map: Falah iOS MVP
 
-Source plan: [Qawwam iOS MVP Plan](https://claude.ai/artifact/KB1KMBxgz9Ai58yt47cjs5)
+Source plan: [Falah iOS MVP Plan](https://claude.ai/artifact/KB1KMBxgz9Ai58yt47cjs5)
 Status: **approved by Meshari, 2026-11-10** (spec-driven-development, Phase 0)
 
 The MVP bundles several capabilities that can be built and tested on their own, so each
@@ -14,7 +14,7 @@ module below gets its own spec (`SPEC-<module-id>.md`) once this map is approved
 4. Prayer times are in the MVP only to judge "on time" vs "late". Notifications come in v1.1.
 5. Arabic is the default language with right-to-left layout; English is secondary.
 6. Point values and streak rules are the ones in the plan doc (all five prayed keeps the streak, late counts, a missed day resets to zero, no exemptions).
-7. Pure logic (`prayer-times`, `prayer-log`, `scoring`, `world` state) lives in a local Swift package, `QawwamCore`, so it can be unit tested without the UI.
+7. Pure logic (`prayer-times`, `prayer-log`, `scoring`, `world` state) lives in a local Swift package, `FalahCore`, so it can be unit tested without the UI.
 
 ## Modules (MVP)
 

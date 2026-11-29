@@ -4,7 +4,7 @@ From [SPEC-today-screen.md](../../SPEC-today-screen.md), approved 2026-11-15.
 
 ## Approach
 
-- All wording and numbers are worked out in `QawwamCore`, test-first on Linux, where tests are fast. The app only lays them out.
+- All wording and numbers are worked out in `FalahCore`, test-first on Linux, where tests are fast. The app only lays them out.
 - Two small core additions the screen needs: turning congregation on or off after logging, and Arabic and English durations ("ساعة و49 دقيقة").
 - The app keeps the log in the App Group folder and remembers the user's first day, so scoring knows where to start.
 - The screen copies the mockup's layout, colors and fonts. Fonts (IBM Plex Sans Arabic, Reem Kufi, both SIL OFL) are committed with their license.

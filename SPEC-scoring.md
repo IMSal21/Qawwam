@@ -5,10 +5,10 @@ Status: **approved by Meshari, 2026-11-10**. Jumu'ah rule added and approved 202
 
 ## Assumptions
 
-1. Pure Swift inside `QawwamCore`, tested on Linux in CI like the other modules. No UI.
+1. Pure Swift inside `FalahCore`, tested on Linux in CI like the other modules. No UI.
 2. Nothing is stored. Points, streaks, level and badges are worked out from the prayer log every time, so undo and "I prayed it on time" always give the right totals.
 3. The current time is passed in and never read from the clock.
-4. The caller passes every prayer day from the user's first day (the day they started using Qawwam) up to the day containing now. Days before the first day don't count against the user.
+4. The caller passes every prayer day from the user's first day (the day they started using Falah) up to the day containing now. Days before the first day don't count against the user.
 5. The point values and streak rules are the ones in the [MVP plan](https://claude.ai/artifact/KB1KMBxgz9Ai58yt47cjs5), approved earlier.
 
 ## Objective
@@ -99,7 +99,7 @@ public enum Scoring {
 
 ## Commands, structure, style
 
-Same as the other modules: `swift test --package-path QawwamCore`, `swift format lint --recursive --strict`, sources in `Sources/QawwamCore/Scoring/`, tests in `Tests/QawwamCoreTests/Scoring/`.
+Same as the other modules: `swift test --package-path FalahCore`, `swift format lint --recursive --strict`, sources in `Sources/FalahCore/Scoring/`, tests in `Tests/FalahCoreTests/Scoring/`.
 
 ## Testing Strategy
 

@@ -1,5 +1,5 @@
 import AppIntents
-import QawwamCore
+import FalahCore
 import SwiftUI
 import WidgetKit
 

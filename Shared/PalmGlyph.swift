@@ -1,4 +1,4 @@
-import QawwamCore
+import FalahCore
 import SwiftUI
 
 /// A flat drawing of a plot for the widgets, in the 3D farm's colours: soil, then a seed, a sprout and a palm

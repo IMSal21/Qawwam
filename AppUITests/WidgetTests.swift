@@ -12,7 +12,7 @@ final class WidgetTests: XCTestCase {
         let app = XCUIApplication()
         app.launchArguments = [
             "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
-            "-QawwamNow", "2026-11-10T12:20:00Z", "-QawwamScene", "mockup", "-QawwamWidgets", page,
+            "-FalahNow", "2026-11-10T12:20:00Z", "-FalahScene", "mockup", "-FalahWidgets", page,
         ]
         app.launch()
         return app

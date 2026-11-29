@@ -2,7 +2,7 @@
 
 ## Overview
 
-Build the scoring module from [SPEC-scoring.md](../../SPEC-scoring.md): points per day, the streak and best streak, the Fajr streak, streak bonuses, badges and level. Everything is one pure function, `Scoring.score(_:days:at:rules:)`, which reads the prayer log and the prayer days and returns a `Score`. Nothing is stored. Pure Swift in `QawwamCore`, tested on Linux in CI, written test-first (tests pushed red, then the code green).
+Build the scoring module from [SPEC-scoring.md](../../SPEC-scoring.md): points per day, the streak and best streak, the Fajr streak, streak bonuses, badges and level. Everything is one pure function, `Scoring.score(_:days:at:rules:)`, which reads the prayer log and the prayer days and returns a `Score`. Nothing is stored. Pure Swift in `FalahCore`, tested on Linux in CI, written test-first (tests pushed red, then the code green).
 
 ## Architecture Decisions
 

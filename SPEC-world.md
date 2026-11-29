@@ -6,7 +6,7 @@ Status: **approved by Meshari, 2026-11-10**
 ## Assumptions
 
 1. The world is a **farm**, possibly with Islamic building styles (Meshari, 2026-11-10).
-2. This module is the farm's **logic only**: what every plot and building should look like. It returns plain values and asset names. Drawing happens in the app and widgets, which need a Mac. Meshari wants the farm screen **3D and interactive, like Forest** (2026-11-10): the app renders it in 3D (RealityKit or SceneKit) from the same plot data. Widgets can't run 3D, so they show still renders of the same assets. The logic is pure Swift in `QawwamCore`, tested on Linux in CI like the other modules.
+2. This module is the farm's **logic only**: what every plot and building should look like. It returns plain values and asset names. Drawing happens in the app and widgets, which need a Mac. Meshari wants the farm screen **3D and interactive, like Forest** (2026-11-10): the app renders it in 3D (RealityKit or SceneKit) from the same plot data. Widgets can't run 3D, so they show still renders of the same assets. The logic is pure Swift in `FalahCore`, tested on Linux in CI like the other modules.
 3. Nothing is stored. The farm is worked out from the prayer log and the score every time, so it always matches them.
 4. The art isn't made yet. Asset names are stable keys (for example `palm.stage3`) that name a 3D model in the app and a still image in widgets, so placeholders can be swapped for the final art without code changes.
 5. The week starts on Sunday, as in Saudi Arabia.
@@ -98,7 +98,7 @@ public enum FarmBuilder {
 
 ## Commands, structure, style
 
-Same as the other modules: `swift test --package-path QawwamCore`, `swift format lint --recursive --strict`, sources in `Sources/QawwamCore/World/`, tests in `Tests/QawwamCoreTests/World/`.
+Same as the other modules: `swift test --package-path FalahCore`, `swift format lint --recursive --strict`, sources in `Sources/FalahCore/World/`, tests in `Tests/FalahCoreTests/World/`.
 
 ## Testing Strategy
 

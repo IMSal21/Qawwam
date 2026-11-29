@@ -1,4 +1,4 @@
-import QawwamCore
+import FalahCore
 import SwiftUI
 
 /// "المتابعة باستخدام Apple" (black, Apple's style for a custom button). Google's white button comes back when

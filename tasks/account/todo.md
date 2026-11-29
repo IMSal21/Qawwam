@@ -5,7 +5,7 @@ Tests first (pushed red), then the code (green). Linux and macOS CI must both pa
 ## Task 1: Merge rule and account types (core)
 - [x] `PrayerLog.merged(with:)`: only phone, only cloud, both, same prayer in both keeps the one logged first
 - [x] `SignInMethod`, `Account`, `CloudBackup` (Codable round trip), `AccountService` protocol
-- Files: `Sources/QawwamCore/Account/Account.swift`, `Sources/QawwamCore/PrayerLog/PrayerLog+Merge.swift`, `Tests/.../Account/AccountTests.swift`, `Tests/.../PrayerLog/PrayerLogMergeTests.swift`
+- Files: `Sources/FalahCore/Account/Account.swift`, `Sources/FalahCore/PrayerLog/PrayerLog+Merge.swift`, `Tests/.../Account/AccountTests.swift`, `Tests/.../PrayerLog/PrayerLogMergeTests.swift`
 
 ## Task 2: Account words and AccountState (core)
 - [x] احفظ مزرعتك، احفظ تقدمك and its line، المتابعة مع Apple / Google، لاحقاً، ابدأ مزرعتي، the fine print، محفوظ · آخر حفظ قبل …، حسابي، البريد، طريقة الدخول، آخر حفظ، تسجيل الخروج، حذف الحساب and its note and confirm; and English
@@ -40,7 +40,7 @@ Tests first (pushed red), then the code (green). Linux and macOS CI must both pa
 - [ ] App: `SystemAppleAuthorizer`, `FirebaseCloudBackend`, Firebase package, Sign in with Apple entitlement, Google button hidden
 - [ ] `TodayStore.checkSignIn()` on open and on Apple's revoke notice; `signInFailed` alert
 - [ ] App and UI tests; screenshots of the Apple-only buttons
-- Files: `QawwamCore/Sources/QawwamCore/Account/AppleSignIn.swift`, `App/Account/SystemAppleAuthorizer.swift`, `App/Account/FirebaseCloudBackend.swift`, `App/QawwamApp.swift`, `App/TodayStore.swift`, `App/Account/SignInButtons.swift`, `project.yml`, `docs/firebase/`
+- Files: `FalahCore/Sources/FalahCore/Account/AppleSignIn.swift`, `App/Account/SystemAppleAuthorizer.swift`, `App/Account/FirebaseCloudBackend.swift`, `App/FalahApp.swift`, `App/TodayStore.swift`, `App/Account/SignInButtons.swift`, `project.yml`, `docs/firebase/`
 
 ## Task 7: Checked on a real iPhone (needs the Apple Developer account and Firebase project)
 - [ ] Apple and Firebase setup done (steps in `docs/firebase/README.md`)

@@ -2,7 +2,7 @@
 .swiftpm/
 xcuserdata/
 .DS_Store
-Qawwam.xcodeproj/
+Falah.xcodeproj/
 Widgets/Info.plist
 *.entitlements
 # Firebase config, added locally or by CI from a secret. Never committed.

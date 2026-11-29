@@ -24,7 +24,7 @@ jobs:
       - name: Build for the iOS Simulator
         run: |
           set -o pipefail
-          xcodebuild build -project Qawwam.xcodeproj -scheme Qawwam \
+          xcodebuild build -project Falah.xcodeproj -scheme Falah \
             -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO | tail -n 80
       - name: Pick an iPhone simulator
         run: |
@@ -39,14 +39,14 @@ jobs:
           import json, sys
           ios = [r["identifier"] for r in json.load(sys.stdin)["runtimes"] if r["platform"] == "iOS"]
           print(ios[-1])')
-            device=$(xcrun simctl create "Qawwam iPhone" "iPhone 16" "$runtime")
+            device=$(xcrun simctl create "Falah iPhone" "iPhone 16" "$runtime")
           fi
           echo "Using simulator $device"
           echo "SIMULATOR_ID=$device" >> "$GITHUB_ENV"
       - name: Test on an iPhone simulator
         run: |
           set -o pipefail
-          xcodebuild test -project Qawwam.xcodeproj -scheme Qawwam \
+          xcodebuild test -project Falah.xcodeproj -scheme Falah \
             -destination "id=$SIMULATOR_ID" -resultBundlePath build/Results.xcresult \
             CODE_SIGNING_ALLOWED=NO | tail -n 80
       - name: Export screenshots

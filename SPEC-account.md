@@ -38,7 +38,7 @@ English mirrors it left-to-right with English words.
 
 ## Interface (draft)
 
-In `QawwamCore` (`Sources/QawwamCore/Account/`, tested on Linux):
+In `FalahCore` (`Sources/FalahCore/Account/`, tested on Linux):
 
 ```swift
 public enum SignInMethod: String, Codable, Sendable { case apple, google }
@@ -114,12 +114,12 @@ Status: **started 2026-11-29.** Meshari chose Apple only for launch (Google late
 4. **Delete account** asks Apple to confirm once more (Apple's sheet), then revokes the Apple sign-in, deletes the Firestore document and the Firebase user. This is Apple's rule for apps with Sign in with Apple. The log stays on the phone.
 5. **Revoked sign-in.** When the app opens or comes back, it checks with Apple that the sign-in is still valid. If the user removed the app from "Sign in with Apple" in Settings, the app signs out on the phone (the log stays).
 6. **Cancel is quiet.** Closing Apple's sheet does nothing. Any other failure shows "تعذّر تسجيل الدخول. حاول مرة أخرى."
-7. **Switched on only when ready.** The real service runs only when the Firebase config file (`GoogleService-Info.plist`, never in git) is in the app. Without it, release builds hide sign-in as now, and debug builds and UI tests keep the in-memory cloud. `-QawwamApple YES` in a debug build tries the real Apple sheet with the in-memory cloud.
+7. **Switched on only when ready.** The real service runs only when the Firebase config file (`GoogleService-Info.plist`, never in git) is in the app. Without it, release builds hide sign-in as now, and debug builds and UI tests keep the in-memory cloud. `-FalahApple YES` in a debug build tries the real Apple sheet with the in-memory cloud.
 8. **Button wording follows Apple's rules** for a custom button: "المتابعة باستخدام Apple" / "Continue with Apple", black with the Apple logo.
 
 ## Interface
 
-In `QawwamCore/Sources/QawwamCore/Account/` (tested on Linux):
+In `FalahCore/Sources/FalahCore/Account/` (tested on Linux):
 
 ```swift
 public struct AppleCredential: Equatable, Sendable {   // what Apple's sheet returns

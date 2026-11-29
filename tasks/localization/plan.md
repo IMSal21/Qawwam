@@ -2,7 +2,7 @@
 
 ## Overview
 
-Build the words and formats from [SPEC-localization.md](../../SPEC-localization.md): `Words(language)` gives every prayer name, status, date, time, number, badge and building name in Arabic (the default) or English. Pure Swift in `QawwamCore`, tested on Linux in CI, written test-first (tests pushed red, then the code green).
+Build the words and formats from [SPEC-localization.md](../../SPEC-localization.md): `Words(language)` gives every prayer name, status, date, time, number, badge and building name in Arabic (the default) or English. Pure Swift in `FalahCore`, tested on Linux in CI, written test-first (tests pushed red, then the code green).
 
 ## Architecture Decisions
 

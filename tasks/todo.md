@@ -1,13 +1,13 @@
 # Tasks: prayer-times
 
-Plan: [plan.md](plan.md). Test command for every task: `swift test --package-path QawwamCore` (run by CI).
+Plan: [plan.md](plan.md). Test command for every task: `swift test --package-path FalahCore` (run by CI).
 
 ## Task 1: Package skeleton and CI
 
-**Description:** Create the `QawwamCore` Swift package depending on Adhan Swift 1.5.0 (exact), with one placeholder test, plus a GitHub Actions workflow that runs `swift test` in the official Swift Docker image on every push and PR.
+**Description:** Create the `FalahCore` Swift package depending on Adhan Swift 1.5.0 (exact), with one placeholder test, plus a GitHub Actions workflow that runs `swift test` in the official Swift Docker image on every push and PR.
 
 **Acceptance criteria:**
-- [ ] `QawwamCore` builds with Adhan pinned to exactly 1.5.0
+- [ ] `FalahCore` builds with Adhan pinned to exactly 1.5.0
 - [ ] The workflow runs on push and pull_request and fails when a test fails
 
 **Verification:**
@@ -15,7 +15,7 @@ Plan: [plan.md](plan.md). Test command for every task: `swift test --package-pat
 - [ ] Manual check: a deliberately failing test turns CI red (checked once, not committed)
 
 **Dependencies:** None
-**Files likely touched:** `QawwamCore/Package.swift`, `QawwamCore/Sources/QawwamCore/QawwamCore.swift`, `QawwamCore/Tests/QawwamCoreTests/SmokeTests.swift`, `.github/workflows/core-tests.yml`
+**Files likely touched:** `FalahCore/Package.swift`, `FalahCore/Sources/FalahCore/FalahCore.swift`, `FalahCore/Tests/FalahCoreTests/SmokeTests.swift`, `.github/workflows/core-tests.yml`
 **Estimated scope:** Small
 
 ## Task 2: Prayer and settings types
@@ -31,7 +31,7 @@ Plan: [plan.md](plan.md). Test command for every task: `swift test --package-pat
 - [ ] Tests written first and pass in CI
 
 **Dependencies:** Task 1
-**Files likely touched:** `Sources/QawwamCore/PrayerTimes/Prayer.swift`, `Sources/QawwamCore/PrayerTimes/PrayerSettings.swift`, `Tests/QawwamCoreTests/PrayerTimes/PrayerSettingsTests.swift`
+**Files likely touched:** `Sources/FalahCore/PrayerTimes/Prayer.swift`, `Sources/FalahCore/PrayerTimes/PrayerSettings.swift`, `Tests/FalahCoreTests/PrayerTimes/PrayerSettingsTests.swift`
 **Estimated scope:** Small
 
 ## Task 3: Daily times with Ramadan Isha
@@ -47,7 +47,7 @@ Plan: [plan.md](plan.md). Test command for every task: `swift test --package-pat
 - [ ] Tests written first and pass in CI
 
 **Dependencies:** Task 2
-**Files likely touched:** `Sources/QawwamCore/PrayerTimes/PrayerDay.swift`, `Sources/QawwamCore/PrayerTimes/PrayerTimesCalculator.swift`, `Tests/QawwamCoreTests/PrayerTimes/PrayerTimesCalculatorTests.swift`
+**Files likely touched:** `Sources/FalahCore/PrayerTimes/PrayerDay.swift`, `Sources/FalahCore/PrayerTimes/PrayerTimesCalculator.swift`, `Tests/FalahCoreTests/PrayerTimes/PrayerTimesCalculatorTests.swift`
 **Estimated scope:** Medium
 
 ## Checkpoint: Foundation
@@ -67,7 +67,7 @@ Plan: [plan.md](plan.md). Test command for every task: `swift test --package-pat
 - [ ] Tests written first and pass in CI
 
 **Dependencies:** Task 3
-**Files likely touched:** `Sources/QawwamCore/PrayerTimes/PrayerDay.swift`, `Tests/QawwamCoreTests/PrayerTimes/PrayerWindowTests.swift`
+**Files likely touched:** `Sources/FalahCore/PrayerTimes/PrayerDay.swift`, `Tests/FalahCoreTests/PrayerTimes/PrayerWindowTests.swift`
 **Estimated scope:** Small
 
 ## Task 5: Prayer day containing any instant
@@ -82,7 +82,7 @@ Plan: [plan.md](plan.md). Test command for every task: `swift test --package-pat
 - [ ] Tests written first and pass in CI
 
 **Dependencies:** Task 4
-**Files likely touched:** `Sources/QawwamCore/PrayerTimes/PrayerTimesCalculator.swift`, `Tests/QawwamCoreTests/PrayerTimes/PrayerDayLookupTests.swift`
+**Files likely touched:** `Sources/FalahCore/PrayerTimes/PrayerTimesCalculator.swift`, `Tests/FalahCoreTests/PrayerTimes/PrayerDayLookupTests.swift`
 **Estimated scope:** Small
 
 ## Task 6: Golden fixtures for 13 regions × 4 dates
@@ -98,7 +98,7 @@ Plan: [plan.md](plan.md). Test command for every task: `swift test --package-pat
 - [ ] Manual check: spot-check 3 fixtures against the official site
 
 **Dependencies:** Task 3; reference data from ummulqura.org.sa (see plan risks)
-**Files likely touched:** `Tests/QawwamCoreTests/Fixtures/prayer-times/*.json`, `Tests/QawwamCoreTests/PrayerTimes/GoldenTimesTests.swift`, `Package.swift` (test resources)
+**Files likely touched:** `Tests/FalahCoreTests/Fixtures/prayer-times/*.json`, `Tests/FalahCoreTests/PrayerTimes/GoldenTimesTests.swift`, `Package.swift` (test resources)
 **Estimated scope:** Medium
 
 ## Task 7: Edge cases and lint in CI
@@ -113,7 +113,7 @@ Plan: [plan.md](plan.md). Test command for every task: `swift test --package-pat
 - [ ] CI green
 
 **Dependencies:** Tasks 4 to 6
-**Files likely touched:** `Tests/QawwamCoreTests/PrayerTimes/EdgeCaseTests.swift`, `.github/workflows/core-tests.yml`
+**Files likely touched:** `Tests/FalahCoreTests/PrayerTimes/EdgeCaseTests.swift`, `.github/workflows/core-tests.yml`
 **Estimated scope:** Small
 
 ## Checkpoint: Complete

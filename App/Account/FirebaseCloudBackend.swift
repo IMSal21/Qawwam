@@ -2,7 +2,7 @@ import FirebaseAuth
 import FirebaseCore
 import FirebaseFirestore
 import Foundation
-import QawwamCore
+import FalahCore
 
 /// The backup in Firestore at `users/{uid}`, signed in to Firebase Auth with the Apple credential.
 /// Used only when `GoogleService-Info.plist` is in the app (it is never committed).

@@ -4,7 +4,8 @@ The app's name is **فلاح** ("Falah"). It is the word from the adhan, حيّ 
 
 - Home-screen name: فلاح
 - Proposed App Store name: فلاح: صلِّ وازرع (English: Falah: Pray & Plant). Apps called "Falah" and "Falah App" already exist, so the store name needs the subtitle.
-- Bundle IDs, targets and code names stay `Qawwam` for now. Renaming them is a separate change.
+- Bundle ID `com.imsal21.falah` (widgets `com.imsal21.falah.widgets`, App Group `group.com.imsal21.falah`). Targets, the `FalahCore` package and code names all use Falah. The project was called Qawwam (قوّام) before.
+
 
 ## Icon: نافذة الفجر (dawn window)
 

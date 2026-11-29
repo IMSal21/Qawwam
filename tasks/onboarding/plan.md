@@ -4,7 +4,7 @@ From [SPEC-onboarding.md](../../SPEC-onboarding.md), approved 2026-11-18.
 
 ## Approach
 
-- **Core first, test-first on Linux.** `SaudiCities` (the 26 cities, search and nearest), `OnboardingSettings` (saved in the App Group defaults) and `OnboardingWords` (every line on the three steps) live in `QawwamCore`. The app only lays them out.
+- **Core first, test-first on Linux.** `SaudiCities` (the 26 cities, search and nearest), `OnboardingSettings` (saved in the App Group defaults) and `OnboardingWords` (every line on the three steps) live in `FalahCore`. The app only lays them out.
 - **The city flows through one place.** `TodayStore` takes a `City` instead of the fixed Riyadh, so the today screen, the farm and later the widgets all follow it. Riyadh stays the fallback if nothing is saved.
 - **Onboarding sits in front of the tabs.** `RootView` shows `OnboardingView` until `isDone` is true. "ابدأ مزرعتي" saves the city, the answers and the flag, then the tabs appear.
 - **Location is a thin wrapper.** `CityLocator` asks once for one location and hands it to `SaudiCities.nearest`. The exact point is never saved.

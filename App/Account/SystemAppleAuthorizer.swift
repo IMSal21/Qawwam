@@ -1,6 +1,6 @@
 import AuthenticationServices
 import CryptoKit
-import QawwamCore
+import FalahCore
 import UIKit
 
 /// Apple's sign-in sheet. Apple is given the SHA-256 of the nonce; Firebase checks the raw one against it.

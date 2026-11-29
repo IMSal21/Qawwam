@@ -6,7 +6,7 @@ Status: **approved by Meshari, 2026-11-10**
 ## Assumptions
 
 1. Arabic is the default language and English is second. The user can switch in settings.
-2. This module holds the app's **words and formats**: prayer names, statuses, Hijri and Gregorian dates, times, numbers, and the names of badges and buildings. It is pure Swift in `QawwamCore`, tested on Linux in CI like the other modules.
+2. This module holds the app's **words and formats**: prayer names, statuses, Hijri and Gregorian dates, times, numbers, and the names of badges and buildings. It is pure Swift in `FalahCore`, tested on Linux in CI like the other modules.
 3. Screen layout, including right-to-left mirroring, is SwiftUI's job in the app (`app-shell`), which needs a Mac. Longer screen text, such as onboarding and settings, goes into the app's string catalog later and builds on the words defined here.
 4. Every Arabic word and phrase gets reviewed by a knowledgeable person before launch, as the MVP plan says. This spec proposes the wording; it isn't final.
 
@@ -85,7 +85,7 @@ public struct Words: Sendable {
 
 ## Commands, structure, style
 
-Same as the other modules: `swift test --package-path QawwamCore`, `swift format lint --recursive --strict`, sources in `Sources/QawwamCore/Localization/`, tests in `Tests/QawwamCoreTests/Localization/`.
+Same as the other modules: `swift test --package-path FalahCore`, `swift format lint --recursive --strict`, sources in `Sources/FalahCore/Localization/`, tests in `Tests/FalahCoreTests/Localization/`.
 
 ## Testing Strategy
 

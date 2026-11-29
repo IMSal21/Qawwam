@@ -1,5 +1,5 @@
 import Foundation
-import QawwamCore
+import FalahCore
 
 /// Seeded logs for UI tests and screenshots. Written to a temporary folder, never the real log.
 @MainActor
@@ -19,10 +19,10 @@ enum DemoScene {
     }
 
     static func mockup(now: Date) -> (PrayerLogStore, UserDefaults) {
-        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("qawwam-demo-\(UUID().uuidString)")
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("falah-demo-\(UUID().uuidString)")
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let store = FilePrayerLogStore(fileURL: folder.appendingPathComponent("prayer-log.json"))
-        let defaults = UserDefaults(suiteName: "qawwam-demo-\(UUID().uuidString)")!
+        let defaults = UserDefaults(suiteName: "falah-demo-\(UUID().uuidString)")!
         OnboardingSettings(isDone: true, city: SaudiCities.riyadh).save(to: defaults)
 
         let calculator = PrayerTimesCalculator(settings: .ummAlQura)
@@ -60,7 +60,7 @@ enum DemoScene {
     /// A fresh install for the onboarding UI tests. It keeps its log and settings between launches so a
     /// relaunch can be tested; `reset` clears them first.
     static func fresh(reset: Bool) -> (PrayerLogStore, UserDefaults) {
-        let name = "qawwam-fresh"
+        let name = "falah-fresh"
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(name)
         let defaults = UserDefaults(suiteName: name)!
         if reset {

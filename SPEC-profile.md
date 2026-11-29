@@ -43,7 +43,7 @@ English mirrors it left-to-right with English words.
 
 ## Interface (draft)
 
-In `QawwamCore` (`Sources/QawwamCore/Profile/`, tested on Linux):
+In `FalahCore` (`Sources/FalahCore/Profile/`, tested on Linux):
 
 ```swift
 public struct ProfileState: Equatable {

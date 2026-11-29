@@ -1,4 +1,4 @@
-import QawwamCore
+import FalahCore
 import SwiftUI
 import WidgetKit
 
@@ -31,11 +31,11 @@ struct RootView: View {
         .onChange(of: store.isOnboarded) { WidgetCenter.shared.reloadAllTimelines() }
     }
 
-    /// `-QawwamWidgets home` or `lock` opens a widget gallery instead, for the UI tests' screenshots.
+    /// `-FalahWidgets home` or `lock` opens a widget gallery instead, for the UI tests' screenshots.
     /// Debug builds only.
     private static var widgetGallery: WidgetGallery.Page? {
         #if DEBUG
-            UserDefaults.standard.string(forKey: "QawwamWidgets").flatMap(WidgetGallery.Page.init)
+            UserDefaults.standard.string(forKey: "FalahWidgets").flatMap(WidgetGallery.Page.init)
         #else
             nil
         #endif

@@ -5,14 +5,14 @@ Status: **approved by Meshari, 2026-11-10**
 
 ## Assumptions
 
-1. This module is pure Swift logic inside the `QawwamCore` package: no UI, no CoreLocation, no network. Callers pass in coordinates, a time zone and settings.
+1. This module is pure Swift logic inside the `FalahCore` package: no UI, no CoreLocation, no network. Callers pass in coordinates, a time zone and settings.
 2. Calculation uses the [Adhan Swift](https://github.com/batoulapps/adhan-swift) library, pinned to an exact release (version picked and checked against its docs before the first commit).
 3. The time zone comes from the chosen location, not the device, so a manually picked city in another zone shows that city's times.
 4. "On time" means logged within the prayer's window; anything after the window closes but before the day closes is "late".
 
 ## Objective
 
-Give the rest of the app one reliable answer to two questions: *when is each prayer today?* and *was this prayer prayed on time?* Everything in Qawwam that judges a prayer (points, streak, the tree's growth) depends on these answers, so they must match what people see at their local mosque.
+Give the rest of the app one reliable answer to two questions: *when is each prayer today?* and *was this prayer prayed on time?* Everything in Falah that judges a prayer (points, streak, the tree's growth) depends on these answers, so they must match what people see at their local mosque.
 
 **User-facing outcomes**
 
@@ -37,7 +37,7 @@ Give the rest of the app one reliable answer to two questions: *when is each pra
 
 **Coverage (for now): all 13 regions of Saudi Arabia.** Calculation works from coordinates, so any place in the Kingdom gets exact times. The city list the user picks from lives in `app-shell`, and it must include cities from all 13 regions: Riyadh, Makkah, Madinah, Eastern Province, Qassim, Asir, Tabuk, Hail, Northern Borders, Jazan, Najran, Al-Bahah and Al-Jawf. All times use Asia/Riyadh.
 
-**Calculation method:** Umm al-Qura only, since Qawwam is a Saudi app built on Saudi-approved sources. The method stays a field in the settings type so other countries can be added later, but there's no method picker in the MVP.
+**Calculation method:** Umm al-Qura only, since Falah is a Saudi app built on Saudi-approved sources. The method stays a field in the settings type so other countries can be added later, but there's no method picker in the MVP.
 
 **Other settings**
 
@@ -88,9 +88,9 @@ public struct PrayerTimesCalculator: Sendable {
 ## Commands
 
 ```
-Test:   swift test --package-path QawwamCore
-Lint:   swift format lint --recursive --strict QawwamCore
-Format: swift format --in-place --recursive QawwamCore
+Test:   swift test --package-path FalahCore
+Lint:   swift format lint --recursive --strict FalahCore
+Format: swift format --in-place --recursive FalahCore
 ```
 
 These run in the Linux cloud environment (Swift toolchain installed there), so no Mac is needed for this module. App and widget modules will need a macOS CI runner later.
@@ -98,11 +98,11 @@ These run in the Linux cloud environment (Swift toolchain installed there), so n
 ## Project Structure
 
 ```
-QawwamCore/
+FalahCore/
   Package.swift
-  Sources/QawwamCore/PrayerTimes/      → Prayer, PrayerSettings, PrayerDay, PrayerTimesCalculator
-  Tests/QawwamCoreTests/PrayerTimes/   → unit and golden-file tests
-  Tests/QawwamCoreTests/Fixtures/prayer-times/  → reference timetables as JSON
+  Sources/FalahCore/PrayerTimes/      → Prayer, PrayerSettings, PrayerDay, PrayerTimesCalculator
+  Tests/FalahCoreTests/PrayerTimes/   → unit and golden-file tests
+  Tests/FalahCoreTests/Fixtures/prayer-times/  → reference timetables as JSON
 ```
 
 ## Code Style

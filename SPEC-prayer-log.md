@@ -5,14 +5,14 @@ Status: **approved by Meshari, 2026-11-10**
 
 ## Assumptions
 
-1. Pure Swift inside `QawwamCore`, tested on Linux like `prayer-times`. No UI.
+1. Pure Swift inside `FalahCore`, tested on Linux like `prayer-times`. No UI.
 2. The current time is always passed in, never read from the clock, so every rule is testable.
 3. The log is saved as a small JSON file. In the app, that file lives in the shared App Group folder so widgets can read it. This replaces SwiftData from the first plan, because SwiftData only runs on Apple devices and couldn't be tested here (see open question 4).
 4. A "day" is a prayer day from `prayer-times`: Fajr to the next Fajr.
 
 ## Objective
 
-Remember, for every prayer of every day, whether the user prayed it, and if so whether on time or late. Everything else in Qawwam (points, the streak, how the day's tree grows, the widget) reads from this log, so its rules must be simple and strict.
+Remember, for every prayer of every day, whether the user prayed it, and if so whether on time or late. Everything else in Falah (points, the streak, how the day's tree grows, the widget) reads from this log, so its rules must be simple and strict.
 
 **User-facing outcomes**
 
@@ -84,7 +84,7 @@ public struct FilePrayerLogStore: PrayerLogStore {
 
 ## Commands, structure, style
 
-Same as `SPEC-prayer-times.md`: `swift test --package-path QawwamCore`, `swift format lint --strict`, sources in `Sources/QawwamCore/PrayerLog/`, tests in `Tests/QawwamCoreTests/PrayerLog/`.
+Same as `SPEC-prayer-times.md`: `swift test --package-path FalahCore`, `swift format lint --strict`, sources in `Sources/FalahCore/PrayerLog/`, tests in `Tests/FalahCoreTests/PrayerLog/`.
 
 ## Testing Strategy
 

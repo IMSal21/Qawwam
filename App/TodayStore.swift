@@ -1,6 +1,6 @@
 import Foundation
 import Observation
-import QawwamCore
+import FalahCore
 
 /// Holds the prayer log for the today screen: loads it, saves every change, and re-reads the clock.
 @MainActor

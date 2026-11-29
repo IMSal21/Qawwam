@@ -7,14 +7,14 @@ final class OnboardingTests: XCTestCase {
         continueAfterFailure = false
     }
 
-    /// `-QawwamScene fresh` keeps its log and settings between launches; `-QawwamReset YES` clears them.
+    /// `-FalahScene fresh` keeps its log and settings between launches; `-FalahReset YES` clears them.
     private func launch(language: String, locale: String, reset: Bool = true) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
             "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
-            "-QawwamNow", "2026-11-10T12:20:00Z", "-QawwamScene", "fresh",
+            "-FalahNow", "2026-11-10T12:20:00Z", "-FalahScene", "fresh",
         ]
-        if reset { app.launchArguments += ["-QawwamReset", "YES"] }
+        if reset { app.launchArguments += ["-FalahReset", "YES"] }
         app.launch()
         return app
     }
@@ -32,7 +32,7 @@ final class OnboardingTests: XCTestCase {
 
     func testOnboardingInArabic() {
         let app = launch(language: "ar", locale: "ar_SA")
-        XCTAssertTrue(app.staticTexts["ما الذي جاء بك إلى قوّام؟"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["ما الذي جاء بك إلى فلاح؟"].waitForExistence(timeout: 10))
         XCTAssertTrue(app.staticTexts["1 من 4"].exists)
         app.buttons["reason-onTime"].tap()
         app.buttons["reason-fajr"].tap()
@@ -72,7 +72,7 @@ final class OnboardingTests: XCTestCase {
         app.terminate()
         let again = launch(language: "ar", locale: "ar_SA", reset: false)
         XCTAssertTrue(again.tabBars.buttons["المزرعة"].waitForExistence(timeout: 10))
-        XCTAssertFalse(again.staticTexts["ما الذي جاء بك إلى قوّام؟"].exists)
+        XCTAssertFalse(again.staticTexts["ما الذي جاء بك إلى فلاح؟"].exists)
         XCTAssertTrue(again.staticTexts.matching(label(containing: "جدة")).firstMatch.exists)
         again.tabBars.buttons["ملفي"].tap()
         XCTAssertTrue(again.buttons["account-row"].waitForExistence(timeout: 5))
@@ -80,7 +80,7 @@ final class OnboardingTests: XCTestCase {
 
     func testOnboardingInEnglish() {
         let app = launch(language: "en", locale: "en_SA")
-        XCTAssertTrue(app.staticTexts["What brings you to Qawwam?"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["What brings you to Falah?"].waitForExistence(timeout: 10))
         app.buttons["reason-onTime"].tap()
         app.buttons["reason-fajr"].tap()
         keepScreenshot(app, name: "onb-why-en")

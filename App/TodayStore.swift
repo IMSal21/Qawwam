@@ -81,6 +81,20 @@ final class TodayStore {
         isOnboarded = true
     }
 
+    /// Switches the city from the profile. The answers, first day and log stay as they are.
+    func changeCity(_ city: City) {
+        var settings = OnboardingSettings(defaults: defaults)
+        settings.city = city
+        settings.save(to: defaults)
+        self.city = city
+        refresh()
+    }
+
+    /// The profile screen.
+    var profileState: ProfileState {
+        ProfileState(log: log, days: days, words: words, city: city, now: now)
+    }
+
     /// Today's prayer day in `city`, for the onboarding preview.
     func previewDay(in city: City) -> PrayerDay? {
         try? calculator.prayerDay(containing: clock(), at: city.location, in: Self.saudi)

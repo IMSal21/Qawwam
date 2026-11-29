@@ -52,4 +52,18 @@ import Testing
         #expect(restarted.city == jeddah)
         #expect(OnboardingSettings(defaults: defaults).reasons == [.fajr, .jamaah])
     }
+
+    @Test func changingTheCityFromTheProfileIsSaved() throws {
+        let store = try makeStore()
+        store.finishOnboarding(city: SaudiCities.riyadh, reasons: [.fajr])
+        store.changeCity(jeddah)
+
+        #expect(store.city == jeddah)
+        #expect(store.state.gregorianLine.hasSuffix("جدة"))
+        #expect(store.profileState.cityText == "جدة")
+        let restarted = try makeStore()
+        #expect(restarted.city == jeddah)
+        #expect(restarted.isOnboarded)
+        #expect(OnboardingSettings(defaults: defaults).reasons == [.fajr])
+    }
 }

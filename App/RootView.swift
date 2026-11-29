@@ -1,7 +1,7 @@
 import QawwamCore
 import SwiftUI
 
-/// Onboarding on the first launch, then the tab bar: today, farm, profile. Profile is a placeholder until its own spec.
+/// Onboarding on the first launch, then the tab bar: today, farm, profile.
 struct RootView: View {
     let store: TodayStore
     @Environment(\.scenePhase) private var scenePhase
@@ -28,24 +28,9 @@ struct RootView: View {
                 .tabItem { Label(words.today, systemImage: "checkmark.circle") }
             FarmView(store: store)
                 .tabItem { Label(words.farm, systemImage: "leaf") }
-            Placeholder(title: words.profile, words: words)
+            ProfileView(store: store)
                 .tabItem { Label(words.profile, systemImage: "person") }
         }
         .tint(Theme.palm)
-    }
-}
-
-private struct Placeholder: View {
-    let title: String
-    let words: Words
-
-    var body: some View {
-        VStack(spacing: 8) {
-            Text(title).font(Theme.heading(30))
-            Text(words.comingSoon).font(Theme.text(15)).foregroundStyle(Theme.muted)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Theme.ground)
-        .foregroundStyle(Theme.ink)
     }
 }

@@ -62,6 +62,18 @@ public struct PrayerLog: Equatable, Sendable {
         }
     }
 
+    /// Joins two logs, as on signing in. A prayer in both keeps the entry logged first; a tie keeps this log's.
+    public func merged(with other: PrayerLog) -> PrayerLog {
+        var result = self
+        for (key, entries) in other.days {
+            for (prayer, entry) in entries {
+                if let mine = result.days[key]?[prayer], mine.loggedAt <= entry.loggedAt { continue }
+                result.days[key, default: [:]][prayer] = entry
+            }
+        }
+        return result
+    }
+
     private func requireOpen(_ day: PrayerDay, at now: Date) throws {
         guard now < day.nextFajr else { throw PrayerLogError.dayClosed }
     }

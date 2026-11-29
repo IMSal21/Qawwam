@@ -113,7 +113,7 @@ import Testing
 
     @Test func aRevokedAppleSignInSignsOutAndKeepsTheLog() async throws {
         let apple = AppleAccountService(
-            authorizer: FakeAuthorizer(), backend: InMemoryCloudBackend(), defaults: defaults)
+            authorizer: FakeAuthorizer(), backend: InMemoryCloudBackend(), defaultsSuite: UUID().uuidString)
         let store = try makeStore(apple)
         try await store.signIn(with: .apple)
         store.markPrayed(.dhuhr, inCongregation: false)
@@ -137,13 +137,15 @@ import Testing
 
     @Test func aFailedSignInShowsAMessageButACancelDoesNot() async throws {
         let canceled = AppleAccountService(
-            authorizer: FakeAuthorizer(error: .canceled), backend: InMemoryCloudBackend(), defaults: defaults)
+            authorizer: FakeAuthorizer(error: .canceled), backend: InMemoryCloudBackend(),
+            defaultsSuite: UUID().uuidString)
         let store = try makeStore(canceled)
         await store.signInFromButton(with: .apple)
         #expect(!store.signInFailed)
 
         let failing = AppleAccountService(
-            authorizer: FakeAuthorizer(error: .missingToken), backend: InMemoryCloudBackend(), defaults: defaults)
+            authorizer: FakeAuthorizer(error: .missingToken), backend: InMemoryCloudBackend(),
+            defaultsSuite: UUID().uuidString)
         let other = try makeStore(failing)
         await other.signInFromButton(with: .apple)
         #expect(other.signInFailed)

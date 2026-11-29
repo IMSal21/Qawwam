@@ -36,10 +36,10 @@ private func token(_ claims: [String: Any]) throws -> String {
 }
 
 @Suite struct AppleSignInTests {
-    let defaults = UserDefaults(suiteName: UUID().uuidString)!
+    let suite = UUID().uuidString
 
     private func service(_ authorizer: FakeAppleAuthorizer, _ backend: InMemoryCloudBackend) -> AppleAccountService {
-        AppleAccountService(authorizer: authorizer, backend: backend, defaults: defaults, makeNonce: { "nonce-1" })
+        AppleAccountService(authorizer: authorizer, backend: backend, defaultsSuite: suite, makeNonce: { "nonce-1" })
     }
 
     private func firstTime() throws -> AppleCredential {

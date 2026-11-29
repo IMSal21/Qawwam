@@ -51,13 +51,14 @@ public actor AppleAccountService: AccountService {
     private let defaults: UserDefaults
     private let makeNonce: @Sendable () -> String
 
+    /// `defaultsSuite` names where the name and email are remembered; nil is the app's standard defaults.
     public init(
-        authorizer: AppleAuthorizing, backend: CloudBackend, defaults: UserDefaults,
+        authorizer: AppleAuthorizing, backend: CloudBackend, defaultsSuite: String? = nil,
         makeNonce: @escaping @Sendable () -> String = { SignInNonce.make() }
     ) {
         self.authorizer = authorizer
         self.backend = backend
-        self.defaults = defaults
+        self.defaults = defaultsSuite.flatMap(UserDefaults.init(suiteName:)) ?? .standard
         self.makeNonce = makeNonce
     }
 

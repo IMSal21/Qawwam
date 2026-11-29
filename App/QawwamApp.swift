@@ -42,7 +42,7 @@ struct QawwamApp: App {
     /// the in-memory cloud; `-QawwamApple YES` in a debug build tries Apple's real sheet with it.
     @MainActor private static func accountService(_ arguments: UserDefaults) -> AccountService? {
         func apple(_ backend: CloudBackend) -> AccountService {
-            AppleAccountService(authorizer: SystemAppleAuthorizer(), backend: backend, defaults: .standard)
+            AppleAccountService(authorizer: SystemAppleAuthorizer(), backend: backend)
         }
         #if DEBUG
             if arguments.string(forKey: "QawwamScene") != nil { return InMemoryAccountService(account: DemoScene.account) }

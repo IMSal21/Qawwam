@@ -199,6 +199,13 @@ final class TodayStore {
         now = clock()
     }
 
+    /// Reads the log again, for prayers logged from a widget while the app was in the background.
+    func reloadLog() {
+        guard let saved = try? store.load(), saved != log else { return }
+        log = saved
+        scheduleBackUp()
+    }
+
     func markPrayed(_ prayer: Prayer, inCongregation: Bool) {
         change { log, day, now in try log.markPrayed(prayer, in: day, at: now, inCongregation: inCongregation) }
     }

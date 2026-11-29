@@ -24,10 +24,16 @@ extension Words {
     public var openToStart: String { pick("افتح فلاح لتبدأ", "Open Falah to start") }
     public var nextPrayerWidget: String { pick("الصلاة القادمة", "Next prayer") }
     public var nextPrayerWidgetHint: String {
-        pick("الصلاة القادمة والوقت الباقي عليها", "The next prayer and the time left until it")
+        pick("الصلاة القادمة والوقت الباقي عليها، وزر صلّيت", "The next prayer, the time left, and a Prayed button")
     }
     public var todayWidget: String { pick("صلوات اليوم", "Today's prayers") }
     public var todayWidgetHint: String {
         pick("صلوات اليوم الخمس والسلسلة", "Today's five prayers and your streak")
+    }
+    public var farmWidget: String { pick("مزرعتي", "My farm") }
+    public var farmWidgetHint: String {
+        pick(
+            "نخلة لكل يوم من الشهر، وسجّل صلاتك من الشاشة الرئيسية",
+            "A palm for every day of the month, and log prayers from the home screen")
     }
 }

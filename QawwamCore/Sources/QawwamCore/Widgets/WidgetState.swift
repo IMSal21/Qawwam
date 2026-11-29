@@ -14,6 +14,10 @@ public struct WidgetState: Equatable, Sendable {
 
     /// True while a prayer's time is in and it isn't logged yet.
     public let isDue: Bool
+    /// The prayer the widget's "صلّيت" button logs: the one due now, else one whose time passed unlogged.
+    public let prayer: Prayer?
+    /// "صلّيت العصر", while there is a prayer to log.
+    public let prayButtonText: String?
     /// "حان وقت العصر" or "التالي: المغرب".
     public let headline: String
     /// The prayer the headline is about: "العصر".
@@ -58,6 +62,9 @@ public struct WidgetState: Equatable, Sendable {
             log.status(of: prayer, in: day, at: now) == .due && now < day.window(for: prayer).end
         }
         let upcoming = Prayer.allCases.first { log.status(of: $0, in: day, at: now) == .upcoming }
+        let loggable = current ?? Prayer.allCases.first { log.status(of: $0, in: day, at: now) == .due }
+        prayer = loggable
+        prayButtonText = loggable.map { words.prayed(words.name(of: $0, in: day, log: log, at: now)) }
         if let current {
             let end = day.window(for: current).end
             let minutes = Self.minutes(from: now, to: end)

@@ -169,3 +169,66 @@ private func mockupScene() -> (PrayerLog, [PrayerDay], Date) {
         #expect(dates.allSatisfy { $0 <= day.nextFajr })
     }
 }
+
+@Suite struct WidgetPrayButtonTests {
+    @Test func theButtonLogsTheDuePrayer() {
+        let (log, days, now) = mockupScene()
+
+        let state = WidgetState(log: log, days: days, words: Words(.arabic), now: now)
+
+        #expect(state.prayer == .asr)
+        #expect(state.prayButtonText == "صلّيت العصر")
+    }
+
+    @Test func noButtonWhenNothingIsDue() {
+        var (log, days, now) = mockupScene()
+        try? log.markPrayed(.asr, in: days.last!, at: now)
+
+        let state = WidgetState(log: log, days: days, words: Words(.english), now: now)
+
+        #expect(state.prayer == nil)
+        #expect(state.prayButtonText == nil)
+    }
+
+    @Test func anUnloggedPrayerWhoseTimePassedCanStillBeLogged() {
+        let today = DayKey(year: 2026, month: 11, day: 10)
+        let now = riyadhTime(11, 10, 13, 0)
+        let days = calculator.days(from: today, upTo: now, at: riyadh, in: saudi)
+
+        let state = WidgetState(log: PrayerLog(), days: days, words: Words(.arabic), now: now)
+
+        #expect(state.headline == "حان وقت الظهر")
+        #expect(state.prayer == .dhuhr)
+        let afterSunrise = WidgetState(
+            log: PrayerLog(), days: days, words: Words(.arabic), now: days.last!.sunrise.addingTimeInterval(60))
+        #expect(afterSunrise.prayer == .fajr)
+        #expect(afterSunrise.headline == "التالي: الظهر")
+    }
+
+    @Test func markingFromTheWidgetSavesOnTime() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let store = FilePrayerLogStore(fileURL: folder.appendingPathComponent(SharedStorage.logFileName))
+        let (log, days, now) = mockupScene()
+        try store.save(log)
+
+        try WidgetActions.markPrayed(.asr, in: store, at: riyadh, now: now)
+
+        let saved = try store.load()
+        #expect(saved.status(of: .asr, in: days.last!, at: now) == .prayed(.onTime))
+        #expect(saved.status(of: .dhuhr, in: days.last!, at: now) == .prayed(.late))
+    }
+
+    @Test func aBrokenLogIsNeverOverwritten() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        let file = folder.appendingPathComponent(SharedStorage.logFileName)
+        try Data("not json".utf8).write(to: file)
+
+        #expect(throws: (any Error).self) {
+            try WidgetActions.markPrayed(
+                .asr, in: FilePrayerLogStore(fileURL: file), at: riyadh, now: riyadhTime(11, 10, 15, 20))
+        }
+        #expect(try Data(contentsOf: file) == Data("not json".utf8))
+    }
+}

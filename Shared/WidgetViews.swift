@@ -1,3 +1,4 @@
+import AppIntents
 import QawwamCore
 import SwiftUI
 import WidgetKit
@@ -15,7 +16,10 @@ struct NextPrayerSmallView: View {
             VStack(alignment: .leading, spacing: 0) {
                 WidgetTopRow(state: state)
                 Spacer(minLength: 4)
-                NextPrayerText(state: state)
+                NextPrayerText(state: state, showsTime: state.prayer == nil)
+                if let prayer = state.prayer, let text = state.prayButtonText {
+                    PrayButton(prayer: prayer, text: text).padding(.top, 6)
+                }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
         } else {
@@ -35,7 +39,10 @@ struct TodayMediumView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     WidgetTopRow(state: state)
                     Spacer(minLength: 4)
-                    NextPrayerText(state: state)
+                    NextPrayerText(state: state, showsTime: state.prayer == nil)
+                    if let prayer = state.prayer, let text = state.prayButtonText {
+                        PrayButton(prayer: prayer, text: text).padding(.top, 6)
+                    }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 Rectangle().fill(Theme.line).frame(width: 1)
@@ -153,15 +160,18 @@ private struct WidgetTopRow: View {
 /// "حان وقت العصر", "حتى 5:09 م", "باقي ساعة و49 دقيقة".
 private struct NextPrayerText: View {
     let state: WidgetState
+    var showsTime = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(state.headline)
                 .font(Theme.heading(19))
                 .foregroundStyle(state.isDue ? Theme.palm : Theme.ink)
-            Text(state.timeText)
-                .font(Theme.text(16, .semibold))
-                .foregroundStyle(Theme.ink)
+            if showsTime {
+                Text(state.timeText)
+                    .font(Theme.text(16, .semibold))
+                    .foregroundStyle(Theme.ink)
+            }
             Text(state.countdown)
                 .font(Theme.text(12, .medium))
                 .foregroundStyle(state.isDue ? Theme.goldText : Theme.muted)
@@ -192,6 +202,119 @@ private struct SlotRow: View {
         .lineLimit(1)
         .minimumScaleFactor(0.8)
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// "صلّيت العصر": logs the prayer from the widget without opening the app.
+struct PrayButton: View {
+    let prayer: Prayer
+    let text: String
+
+    var body: some View {
+        Button(intent: MarkPrayedIntent(prayer: prayer)) {
+            Label(text, systemImage: "checkmark")
+                .font(Theme.text(13, .bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .foregroundStyle(.white)
+                .padding(.horizontal, 10)
+                .padding(.vertical, 5)
+                .frame(maxWidth: .infinity)
+                .background(Theme.palm, in: .capsule)
+        }
+        .buttonStyle(.plain)
+    }
+}
+
+/// Large home-screen widget: this Hijri month's farm, a plot a day, and today's button.
+struct FarmLargeView: View {
+    let state: FarmScreenState?
+    let widget: WidgetState?
+    let words: Words
+
+    var body: some View {
+        if let state, let widget {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(state.title).font(Theme.heading(20)).foregroundStyle(Theme.ink)
+                    Spacer()
+                    Text(state.monthText).font(Theme.text(12, .semibold)).foregroundStyle(Theme.muted)
+                }
+                HStack(spacing: 6) {
+                    FarmPill(text: state.palmsText, background: Theme.surface, foreground: Theme.ink)
+                    FarmPill(text: state.fruitText, background: Theme.goldSoft, foreground: Theme.fruitText)
+                    Spacer(minLength: 0)
+                    Image(systemName: "flame.fill").font(.system(size: 11)).foregroundStyle(Theme.gold)
+                    Text(widget.streakText).font(Theme.text(12, .semibold)).foregroundStyle(Theme.goldText)
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                FarmGrid(plots: state.plots)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(state.sceneLabel)
+                HStack(spacing: 8) {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(widget.headline).font(Theme.text(13, .bold))
+                            .foregroundStyle(widget.isDue ? Theme.palm : Theme.ink)
+                        Text(state.selected.statusText).font(Theme.text(11)).foregroundStyle(Theme.muted)
+                    }
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    if let prayer = widget.prayer, let text = widget.prayButtonText {
+                        PrayButton(prayer: prayer, text: text).frame(width: 130)
+                    }
+                }
+            }
+        } else {
+            NotReadyView(words: words)
+        }
+    }
+}
+
+/// The month as a calendar page: seven columns, Sunday first, in the reading direction.
+private struct FarmGrid: View {
+    let plots: [Plot]
+
+    var body: some View {
+        let rows = (plots.map(\.position.row).max() ?? 0) + 1
+        Grid(horizontalSpacing: 3, verticalSpacing: 3) {
+            ForEach(0..<rows, id: \.self) { row in
+                GridRow {
+                    ForEach(0..<7, id: \.self) { column in
+                        if let plot = plots.first(where: { $0.position.row == row && $0.position.column == column }) {
+                            PalmGlyph(plot: plot)
+                                .background(
+                                    plot.isToday ? Theme.goldSoft : Theme.surface.opacity(0.6),
+                                    in: RoundedRectangle(cornerRadius: 6))
+                                .overlay {
+                                    if plot.isToday {
+                                        RoundedRectangle(cornerRadius: 6).stroke(Theme.gold, lineWidth: 1.5)
+                                    }
+                                }
+                        } else {
+                            Color.clear
+                        }
+                    }
+                }
+            }
+        }
+        .frame(maxHeight: .infinity)
+    }
+}
+
+private struct FarmPill: View {
+    let text: String
+    let background: Color
+    let foreground: Color
+
+    var body: some View {
+        Text(text)
+            .font(Theme.text(11, .semibold))
+            .foregroundStyle(foreground)
+            .padding(.horizontal, 8)
+            .padding(.vertical, 2)
+            .background(background, in: .capsule)
     }
 }
 

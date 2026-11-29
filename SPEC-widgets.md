@@ -5,8 +5,8 @@ Status: **draft, 2026-11-29**. Scope kept to launch needs (Meshari is short on t
 
 ## Assumptions
 
-1. Launch scope is **next prayer with a countdown** and **today's five prayers with the streak**. Adhkar and dua widgets are after launch. The large month-farm widget waits for the final farm art.
-2. Widgets only **read**. Tapping a widget opens the app on the today screen. A "Prayed" button inside the widget (App Intent) is a follow-up after launch.
+1. Launch scope (Meshari, 2026-11-29): **next prayer with a countdown**, **today's five prayers with the streak**, the **month farm**, and a **"صلّيت" button** in the widgets. Adhkar and dua widgets are after launch.
+2. The "صلّيت" button (an App Intent) logs the due prayer from the widget, exactly as the app's button does. Tapping anywhere else opens the app. The farm is drawn flat in SwiftUI from the same plot data, because widgets can't run the 3D scene; final art replaces it under the same names.
 3. Widgets read the same data as the app from the App Group `group.com.qawwam.app`: the log file `prayer-log.json`, the chosen city and the first day in the shared settings. Nothing new is stored.
 4. Prayer times are Umm al-Qura in the city chosen in onboarding, always in Asia/Riyadh time, as in the app.
 5. Arabic first with right-to-left layout; English when the phone's first language is English. Western digits, IBM Plex Sans Arabic and Reem Kufi, the today screen's colours.
@@ -18,6 +18,9 @@ Status: **draft, 2026-11-29**. Scope kept to launch needs (Meshari is short on t
 |---|---|---|
 | Next prayer | small, lock screen rectangular, lock screen inline | The prayer that is due now ("حان وقت العصر", time left before the next one) or the next one ("التالي: المغرب", its time and how long until it starts). After Isha it is tomorrow's Fajr. |
 | Today | medium, lock screen circular | The ring of five prayers (on time, late, due, upcoming, missed), "2 من 5", the streak, and on medium the five prayers with their times, next to the next-prayer card. |
+| My farm | large | This Hijri month as a calendar of plots (soil, seed, sprout, palm stages, dates on all-on-time days, wilted on missed days), today outlined, palms and fruiting counts, the streak, today's status. |
+
+Small, medium and large show **"صلّيت العصر"** while a prayer can be logged: the one due now, else one whose time passed unlogged (it then counts as late). The app re-reads the log when it comes to the front.
 
 Before onboarding is done, every widget says "افتح فلاح لتبدأ" / "Open Falah to start".
 
@@ -34,6 +37,6 @@ Before onboarding is done, every widget says "افتح فلاح لتبدأ" / "O
 
 ## Boundaries
 
-- Always: read only from the App Group, never write the log from the widget.
-- Ask first: interactive widgets (App Intents), Live Activities, adhkar.
+- Always: the widget writes the log only through `WidgetActions.markPrayed`, which never overwrites a log it can't read.
+- Ask first: Live Activities, adhkar.
 - Never: network calls from the widget.

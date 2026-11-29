@@ -6,21 +6,45 @@ import WidgetKit
 struct PrayerEntry: TimelineEntry {
     let date: Date
     let state: WidgetState?
+    /// Only for the farm widget.
+    var farm: FarmScreenState? = nil
 }
 
 /// Reads the log, city and first day the app keeps in the App Group, and works out a minute-by-minute timeline.
 struct PrayerProvider: TimelineProvider {
+    /// The farm widget also needs the month's plots.
+    var includesFarm = false
     static let words = Words(Locale.preferredLanguages.first?.hasPrefix("en") == true ? .english : .arabic)
     private static let calculator = PrayerTimesCalculator(settings: .ummAlQura)
 
     func placeholder(in context: Context) -> PrayerEntry {
-        PrayerEntry(date: Date(), state: Self.sample(at: Date()))
+        sampleEntry(at: Date())
     }
 
     func getSnapshot(in context: Context, completion: @escaping (PrayerEntry) -> Void) {
         let now = Date()
-        let state = Self.load(at: now).map { WidgetState(log: $0.log, days: $0.days, words: Self.words, now: now) }
-        completion(PrayerEntry(date: now, state: state ?? (context.isPreview ? Self.sample(at: now) : nil)))
+        if let loaded = Self.load(at: now) {
+            completion(entry(at: now, log: loaded.log, days: loaded.days))
+        } else {
+            completion(context.isPreview ? sampleEntry(at: now) : PrayerEntry(date: now, state: nil))
+        }
+    }
+
+    private func entry(at date: Date, log: PrayerLog, days: [PrayerDay]) -> PrayerEntry {
+        PrayerEntry(
+            date: date, state: WidgetState(log: log, days: days, words: Self.words, now: date),
+            farm: includesFarm
+                ? FarmScreenState(log: log, days: days, words: Self.words, now: date, selected: nil) : nil)
+    }
+
+    /// Riyadh today with nothing logged, for the widget gallery on the home screen.
+    private func sampleEntry(at now: Date) -> PrayerEntry {
+        let days = Self.calculator.days(
+            from: DayKey(year: 2026, month: 1, day: 1), upTo: now, at: SaudiCities.riyadh.location,
+            in: SharedStorage.timeZone
+        ).suffix(1)
+        guard !days.isEmpty else { return PrayerEntry(date: now, state: nil) }
+        return entry(at: now, log: PrayerLog(), days: Array(days))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<PrayerEntry>) -> Void) {
@@ -31,10 +55,7 @@ struct PrayerProvider: TimelineProvider {
             return
         }
         let dates = WidgetState.timelineDates(from: now, in: today)
-        let entries = dates.map { date in
-            PrayerEntry(
-                date: date, state: WidgetState(log: loaded.log, days: loaded.days, words: Self.words, now: date))
-        }
+        let entries = dates.map { entry(at: $0, log: loaded.log, days: loaded.days) }
         completion(Timeline(entries: entries, policy: .after(dates.last ?? now.addingTimeInterval(900))))
     }
 
@@ -53,15 +74,6 @@ struct PrayerProvider: TimelineProvider {
         let days = calculator.days(
             from: first ?? DayKey(today), upTo: now, at: city.location, in: SharedStorage.timeZone)
         return days.isEmpty ? nil : (log, days)
-    }
-
-    /// Riyadh with nothing logged, for the widget gallery on the home screen.
-    static func sample(at now: Date) -> WidgetState? {
-        let days = calculator.days(
-            from: DayKey(year: 2026, month: 1, day: 1), upTo: now, at: SaudiCities.riyadh.location,
-            in: SharedStorage.timeZone
-        ).suffix(1)
-        return days.isEmpty ? nil : WidgetState(log: PrayerLog(), days: Array(days), words: words, now: now)
     }
 }
 
@@ -134,6 +146,20 @@ private struct TodayFace: View {
     }
 }
 
+struct FarmWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "farm", provider: PrayerProvider(includesFarm: true)) { entry in
+            WidgetFace {
+                FarmLargeView(state: entry.farm, widget: entry.state, words: PrayerProvider.words)
+            }
+            .containerBackground(for: .widget) { Theme.ground }
+        }
+        .configurationDisplayName(PrayerProvider.words.farmWidget)
+        .description(PrayerProvider.words.farmWidgetHint)
+        .supportedFamilies([.systemLarge])
+    }
+}
+
 @main
 struct QawwamWidgets: WidgetBundle {
     init() {
@@ -143,5 +169,6 @@ struct QawwamWidgets: WidgetBundle {
     var body: some Widget {
         NextPrayerWidget()
         TodayWidget()
+        FarmWidget()
     }
 }

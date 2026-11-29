@@ -6,9 +6,9 @@ import QawwamCore
 @MainActor
 @Observable
 final class TodayStore {
-    static let saudi = TimeZone(identifier: "Asia/Riyadh")!
-    static let appGroup = "group.com.qawwam.app"
-    private static let firstDayKey = "firstDay"
+    static let saudi = SharedStorage.timeZone
+    static let appGroup = SharedStorage.appGroup
+    private static let firstDayKey = SharedStorage.firstDayKey
     static let accountKey = "account"
     static let lastSavedKey = "lastSaved"
 
@@ -62,16 +62,7 @@ final class TodayStore {
 
     /// Prayer days from the first day up to the one containing now.
     var days: [PrayerDay] {
-        guard let today = try? calculator.prayerDay(containing: now, at: city.location, in: Self.saudi) else { return [] }
-        var result: [PrayerDay] = []
-        var key = min(firstDay, DayKey(today))
-        while key < DayKey(today) {
-            let components = DateComponents(year: key.year, month: key.month, day: key.day)
-            if let day = try? calculator.day(components, at: city.location, in: Self.saudi) { result.append(day) }
-            key = key.adding(days: 1)
-        }
-        result.append(today)
-        return result
+        calculator.days(from: firstDay, upTo: now, at: city.location, in: Self.saudi)
     }
 
     var state: TodayState {

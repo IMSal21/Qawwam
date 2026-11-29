@@ -57,7 +57,7 @@ struct QawwamApp: App {
             FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: TodayStore.appGroup)
             ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-        let file = FilePrayerLogStore(fileURL: folder.appendingPathComponent("prayer-log.json"))
+        let file = FilePrayerLogStore(fileURL: folder.appendingPathComponent(SharedStorage.logFileName))
         let defaults = UserDefaults(suiteName: TodayStore.appGroup) ?? .standard
         return TodayStore(
             store: file, defaults: defaults, words: words, clock: clock, accountService: accountService)

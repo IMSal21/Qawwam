@@ -48,7 +48,10 @@ jobs:
           set -o pipefail
           xcodebuild test -project Qawwam.xcodeproj -scheme Qawwam \
             -destination "id=$SIMULATOR_ID" -resultBundlePath build/Results.xcresult \
-            CODE_SIGNING_ALLOWED=NO | tail -n 80
+            CODE_SIGNING_ALLOWED=NO | tee build-test.log | tail -n 80
+      - name: Show test errors
+        if: failure()
+        run: grep -nE "error:|: failed|✘|Fatal error|crashed" build-test.log | head -n 120 || true
       - name: Export screenshots
         if: success()
         run: |

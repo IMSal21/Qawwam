@@ -59,3 +59,25 @@ private let day = PrayerDay(
         #expect(phone.merged(with: cloud).entry(for: .asr, in: day)?.inCongregation == true)
     }
 }
+
+@Suite struct PrayerLogFirstDayTests {
+    @Test func anEmptyLogHasNoFirstDay() {
+        #expect(PrayerLog().firstDay == nil)
+    }
+
+    @Test func theFirstDayIsTheEarliestLoggedDay() throws {
+        let later = PrayerDay(
+            date: DateComponents(year: 2026, month: 1, day: 3),
+            times: [
+                .fajr: at(53, 20), .dhuhr: at(60, 0), .asr: at(63, 10),
+                .maghrib: at(65, 30), .isha: at(67, 0),
+            ],
+            sunrise: at(54, 40),
+            nextFajr: at(77, 20))
+        var log = PrayerLog()
+        try log.markPrayed(.fajr, in: later, at: at(53, 30))
+        try log.markPrayed(.isha, in: day, at: at(19, 10))
+
+        #expect(log.firstDay == DayKey(year: 2026, month: 1, day: 1))
+    }
+}

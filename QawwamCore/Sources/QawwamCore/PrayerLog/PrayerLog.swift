@@ -6,6 +6,11 @@ public struct PrayerLog: Equatable, Sendable {
 
     public init() {}
 
+    /// The earliest day with a logged prayer, so a restored log shows from where it began.
+    public var firstDay: DayKey? {
+        days.keys.min()
+    }
+
     public var isEmpty: Bool {
         days.isEmpty
     }

@@ -305,11 +305,16 @@ private struct FarmGrid: View {
                         if let plot = plots.first(where: { $0.position.row == row && $0.position.column == column }) {
                             PalmGlyph(plot: plot)
                                 .background(
-                                    plot.isToday ? Theme.goldSoft : Theme.surface.opacity(0.6),
+                                    plot.isToday || plot.state == .fruiting
+                                        ? Theme.goldSoft : Theme.surface.opacity(0.6),
                                     in: RoundedRectangle(cornerRadius: 6))
                                 .overlay {
+                                    // Today in gold; a fruiting day in the farm's date-bunch frame, so it stands
+                                    // out from a plain palm at a glance.
                                     if plot.isToday {
                                         RoundedRectangle(cornerRadius: 6).stroke(Theme.gold, lineWidth: 1.5)
+                                    } else if plot.state == .fruiting {
+                                        RoundedRectangle(cornerRadius: 6).stroke(Theme.fruitFrame, lineWidth: 1.5)
                                     }
                                 }
                         } else {

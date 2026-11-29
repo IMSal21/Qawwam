@@ -55,9 +55,9 @@ struct PalmGlyph: View {
                     frond(&context, from: top, dx: reach * dx, dy: droop + lift, color: color)
                 }
                 if plot.state == .fruiting {
-                    for dx in [CGFloat(-0.07), 0, 0.07] {
+                    for dx in [CGFloat(-0.09), 0, 0.09] {
                         let dot = CGRect(
-                            x: top.x + w * dx - w * 0.04, y: top.y + h * 0.03, width: w * 0.08, height: w * 0.08)
+                            x: top.x + w * dx - w * 0.055, y: top.y + h * 0.02, width: w * 0.11, height: w * 0.11)
                         context.fill(Path(ellipseIn: dot), with: .color(Theme.dates))
                     }
                 }

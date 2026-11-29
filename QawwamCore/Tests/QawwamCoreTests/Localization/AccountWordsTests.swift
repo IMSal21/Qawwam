@@ -12,12 +12,18 @@ import Testing
             Self.arabic.saveFarmSubtitle
                 == "سجّل دخولك لتبقى صلواتك ومزرعتك محفوظة، وترجع لك لو غيّرت جوالك أو حذفت التطبيق.")
         #expect(Self.english.saveFarmTitle == "Save your farm")
-        #expect(Self.arabic.continueWith(.apple) == "المتابعة مع Apple")
-        #expect(Self.arabic.continueWith(.google) == "المتابعة مع Google")
+        #expect(Self.arabic.continueWith(.apple) == "المتابعة باستخدام Apple")
+        #expect(Self.arabic.continueWith(.google) == "المتابعة باستخدام Google")
         #expect(Self.english.continueWith(.apple) == "Continue with Apple")
         #expect(Self.arabic.later == "لاحقًا، ابدأ مزرعتي")
         #expect(Self.english.later == "Later, start my farm")
         #expect(Self.arabic.termsNote == "بالمتابعة توافق على الشروط وسياسة الخصوصية")
+    }
+
+    @Test func signInFailure() {
+        #expect(Self.arabic.signInFailed == "تعذّر تسجيل الدخول. حاول مرة أخرى.")
+        #expect(Self.english.signInFailed == "Couldn't sign in. Please try again.")
+        #expect(Self.arabic.ok == "حسنًا")
     }
 
     @Test func saveCard() {

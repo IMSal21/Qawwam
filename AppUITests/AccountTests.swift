@@ -30,9 +30,10 @@ final class AccountTests: XCTestCase {
         XCTAssertTrue(app.tabBars.buttons["ملفي"].waitForExistence(timeout: 10))
         app.tabBars.buttons["ملفي"].tap()
         XCTAssertTrue(app.staticTexts["احفظ تقدمك"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["sign-in-google"].exists)
+        XCTAssertTrue(app.buttons["sign-in-apple"].exists)
+        XCTAssertFalse(app.buttons["sign-in-google"].exists)
 
-        app.buttons["sign-in-google"].tap()
+        app.buttons["sign-in-apple"].tap()
 
         XCTAssertTrue(app.buttons["account-row"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.staticTexts["احفظ تقدمك"].exists)

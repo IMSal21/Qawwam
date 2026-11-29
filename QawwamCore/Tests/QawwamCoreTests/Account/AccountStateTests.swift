@@ -11,8 +11,8 @@ import Testing
         let state = AccountState(account: nil, lastSaved: nil, words: Words(.arabic), now: Self.now)
 
         #expect(state.saveCard?.title == "احفظ تقدمك")
-        #expect(state.saveCard?.apple == "المتابعة مع Apple")
-        #expect(state.saveCard?.google == "المتابعة مع Google")
+        #expect(state.saveCard?.apple == "المتابعة باستخدام Apple")
+        #expect(state.saveCard?.google == "المتابعة باستخدام Google")
         #expect(state.signedIn == nil)
     }
 
@@ -55,6 +55,18 @@ import Testing
         let signedIn = try #require(state.signedIn)
         #expect(signedIn.name == "x•••@privaterelay.appleid.com")
         #expect(signedIn.initial == "X")
+    }
+
+    @Test func noNameAndNoEmailShowsTheMethod() throws {
+        let account = Account(name: "", email: "", method: .apple, userID: "001.abc")
+
+        let arabic = try #require(
+            AccountState(account: account, lastSaved: nil, words: Words(.arabic), now: Self.now).signedIn)
+        let english = try #require(
+            AccountState(account: account, lastSaved: nil, words: Words(.english), now: Self.now).signedIn)
+
+        #expect(arabic.name == "حساب Apple")
+        #expect(english.name == "Apple account")
     }
 
     @Test func maskedEmail() {

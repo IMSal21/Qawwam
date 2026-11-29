@@ -110,4 +110,55 @@ import Testing
         #expect(store.log == log)
         #expect(try await service.load() == nil)
     }
+
+    @Test func aRevokedAppleSignInSignsOutAndKeepsTheLog() async throws {
+        let apple = AppleAccountService(
+            authorizer: FakeAuthorizer(), backend: InMemoryCloudBackend(), defaults: defaults)
+        let store = try makeStore(apple)
+        try await store.signIn(with: .apple)
+        store.markPrayed(.dhuhr, inCongregation: false)
+        let log = store.log
+        #expect(store.account?.userID == "001.abc")
+
+        await store.checkSignIn()
+
+        #expect(store.account == nil)
+        #expect(store.log == log)
+    }
+
+    @Test func aValidSignInStays() async throws {
+        let store = try makeStore(InMemoryAccountService(account: account))
+        try await store.signIn(with: .apple)
+
+        await store.checkSignIn()
+
+        #expect(store.account == account)
+    }
+
+    @Test func aFailedSignInShowsAMessageButACancelDoesNot() async throws {
+        let canceled = AppleAccountService(
+            authorizer: FakeAuthorizer(error: .canceled), backend: InMemoryCloudBackend(), defaults: defaults)
+        let store = try makeStore(canceled)
+        await store.signInFromButton(with: .apple)
+        #expect(!store.signInFailed)
+
+        let failing = AppleAccountService(
+            authorizer: FakeAuthorizer(error: .missingToken), backend: InMemoryCloudBackend(), defaults: defaults)
+        let other = try makeStore(failing)
+        await other.signInFromButton(with: .apple)
+        #expect(other.signInFailed)
+        #expect(other.account == nil)
+    }
+}
+
+/// Apple's sheet signing in as "001.abc", or failing; the sign-in always reads as revoked afterwards.
+private struct FakeAuthorizer: AppleAuthorizing {
+    var error: AccountError?
+
+    func authorize(nonce: String) async throws -> AppleCredential {
+        if let error { throw error }
+        return AppleCredential(userID: "001.abc", name: "عبدالله", email: "abdullah@icloud.com", identityToken: "a.b.c")
+    }
+
+    func isAuthorized(userID: String) async -> Bool { false }
 }

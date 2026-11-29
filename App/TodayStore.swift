@@ -27,6 +27,8 @@ final class TodayStore {
     private let accountService: AccountService?
     private(set) var account: Account?
     private(set) var lastSaved: Date?
+    /// The last backup started, so saves run in order and a delete can wait for them.
+    private var pendingBackUp: Task<Void, Never>?
 
     init(
         store: PrayerLogStore, defaults: UserDefaults, words: Words,
@@ -142,10 +144,19 @@ final class TodayStore {
         forgetAccount()
     }
 
-    /// Removes the account and its cloud data. The log stays on the phone.
+    /// Removes the account and its cloud data. The log stays on the phone. Backups stop first and any save
+    /// already on its way finishes, so nothing reaches the cloud after the delete.
     func deleteAccount() async throws {
-        try await accountService?.deleteAccount()
-        forgetAccount()
+        let signedIn = account
+        account = nil
+        await pendingBackUp?.value
+        do {
+            try await accountService?.deleteAccount()
+            forgetAccount()
+        } catch {
+            account = signedIn
+            throw error
+        }
     }
 
     /// Saves the log and city to the cloud while signed in. A failure waits for the next change.
@@ -162,7 +173,11 @@ final class TodayStore {
 
     private func scheduleBackUp() {
         guard account != nil else { return }
-        Task { await backUp() }
+        let previous = pendingBackUp
+        pendingBackUp = Task {
+            await previous?.value
+            await backUp()
+        }
     }
 
     private func forgetAccount() {

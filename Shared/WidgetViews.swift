@@ -14,7 +14,7 @@ struct NextPrayerSmallView: View {
     var body: some View {
         if let state {
             VStack(alignment: .leading, spacing: 0) {
-                WidgetTopRow(state: state)
+                WidgetTopRow(state: state, showsOfFive: false)
                 Spacer(minLength: 4)
                 NextPrayerText(state: state)
                 AdhanLines(state: state).padding(.top, 3)
@@ -127,6 +127,8 @@ struct NextPrayerInlineView: View {
 /// The ring with "2 من 5", and the streak.
 private struct WidgetTopRow: View {
     let state: WidgetState
+    /// The small widget has no room for "2 من 5" beside the streak; the ring's number says it.
+    var showsOfFive = true
 
     var body: some View {
         HStack(alignment: .center, spacing: 6) {
@@ -139,10 +141,12 @@ private struct WidgetTopRow: View {
             .frame(width: 30, height: 30)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(state.ringLabel)
-            Text(state.ofFiveText)
-                .font(Theme.text(12, .medium))
-                .foregroundStyle(Theme.muted)
-                .accessibilityHidden(true)
+            if showsOfFive {
+                Text(state.ofFiveText)
+                    .font(Theme.text(12, .medium))
+                    .foregroundStyle(Theme.muted)
+                    .accessibilityHidden(true)
+            }
             Spacer(minLength: 4)
             HStack(spacing: 2) {
                 Image(systemName: "flame.fill")

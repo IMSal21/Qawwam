@@ -4,7 +4,9 @@ import SwiftUI
 /// Five arcs for today's prayers, Fajr first, from the top. Runs the reading direction's way.
 struct RingView: View {
     let segments: [RingSegment]
-    let lineWidth: CGFloat = 11
+    var lineWidth: CGFloat = 11
+    /// The today screen's colours, or shades of one colour for the lock screen.
+    var shades = false
     @Environment(\.layoutDirection) private var direction
 
     var body: some View {
@@ -13,7 +15,9 @@ struct RingView: View {
                 let gap = 0.02
                 Circle()
                     .trim(from: Double(index) / 5 + gap, to: Double(index + 1) / 5 - gap)
-                    .stroke(Self.color(segment), style: StrokeStyle(lineWidth: lineWidth, lineCap: .butt))
+                    .stroke(
+                        shades ? Self.shade(segment) : Self.color(segment),
+                        style: StrokeStyle(lineWidth: lineWidth, lineCap: .butt))
             }
         }
         .rotationEffect(.degrees(-90))
@@ -30,6 +34,15 @@ struct RingView: View {
         case .due: Theme.dueRing
         case .upcoming: Theme.line
         case .missed: Theme.missed
+        }
+    }
+
+    static func shade(_ segment: RingSegment) -> Color {
+        switch segment {
+        case .onTime: .primary
+        case .late: .primary.opacity(0.7)
+        case .due: .primary.opacity(0.45)
+        case .upcoming, .missed: .primary.opacity(0.2)
         }
     }
 }

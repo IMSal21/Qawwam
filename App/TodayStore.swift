@@ -6,9 +6,9 @@ import QawwamCore
 @MainActor
 @Observable
 final class TodayStore {
-    static let saudi = TimeZone(identifier: "Asia/Riyadh")!
-    static let appGroup = "group.com.qawwam.app"
-    private static let firstDayKey = "firstDay"
+    static let saudi = SharedStorage.timeZone
+    static let appGroup = SharedStorage.appGroup
+    private static let firstDayKey = SharedStorage.firstDayKey
     static let accountKey = "account"
     static let lastSavedKey = "lastSaved"
 
@@ -62,20 +62,18 @@ final class TodayStore {
 
     /// Prayer days from the first day up to the one containing now.
     var days: [PrayerDay] {
-        guard let today = try? calculator.prayerDay(containing: now, at: city.location, in: Self.saudi) else { return [] }
-        var result: [PrayerDay] = []
-        var key = min(firstDay, DayKey(today))
-        while key < DayKey(today) {
-            let components = DateComponents(year: key.year, month: key.month, day: key.day)
-            if let day = try? calculator.day(components, at: city.location, in: Self.saudi) { result.append(day) }
-            key = key.adding(days: 1)
-        }
-        result.append(today)
-        return result
+        calculator.days(from: firstDay, upTo: now, at: city.location, in: Self.saudi)
     }
 
     var state: TodayState {
         TodayState(log: log, days: days, words: words, city: words.cityName(city), now: now)
+    }
+
+    /// What the widgets show, or nil before onboarding, as in the widget extension.
+    var widgetState: WidgetState? {
+        let days = self.days
+        guard isOnboarded, !days.isEmpty else { return nil }
+        return WidgetState(log: log, days: days, words: words, now: now)
     }
 
     /// The farm screen for the current month, with `selected` (or today) on the day card.
@@ -199,6 +197,13 @@ final class TodayStore {
 
     func refresh() {
         now = clock()
+    }
+
+    /// Reads the log again, for prayers logged from a widget while the app was in the background.
+    func reloadLog() {
+        guard let saved = try? store.load(), saved != log else { return }
+        log = saved
+        scheduleBackUp()
     }
 
     func markPrayed(_ prayer: Prayer, inCongregation: Bool) {

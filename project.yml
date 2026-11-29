@@ -16,7 +16,7 @@ targets:
   Qawwam:
     type: application
     platform: iOS
-    sources: [App]
+    sources: [App, Shared]
     dependencies:
       - package: QawwamCore
       - target: QawwamWidgets
@@ -62,7 +62,11 @@ targets:
   QawwamWidgets:
     type: app-extension
     platform: iOS
-    sources: [Widgets]
+    sources:
+      - Widgets
+      - Shared
+      - path: App/Fonts
+        buildPhase: resources
     dependencies:
       - package: QawwamCore
       - sdk: WidgetKit.framework

@@ -1,5 +1,6 @@
 import QawwamCore
 import SwiftUI
+import WidgetKit
 
 /// Onboarding on the first launch, then the tab bar: today, farm, profile.
 struct RootView: View {
@@ -9,7 +10,9 @@ struct RootView: View {
 
     var body: some View {
         Group {
-            if store.isOnboarded {
+            if let gallery = Self.widgetGallery {
+                WidgetGallery(store: store, page: gallery)
+            } else if store.isOnboarded {
                 tabs
             } else {
                 OnboardingView(store: store)
@@ -17,8 +20,25 @@ struct RootView: View {
         }
         .onReceive(minute) { _ in store.refresh() }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { store.refresh() }
+            if phase == .active {
+                store.reloadLog()
+                store.refresh()
+            }
         }
+        // The widgets read the same log and city, so redraw them on every change.
+        .onChange(of: store.log) { WidgetCenter.shared.reloadAllTimelines() }
+        .onChange(of: store.city) { WidgetCenter.shared.reloadAllTimelines() }
+        .onChange(of: store.isOnboarded) { WidgetCenter.shared.reloadAllTimelines() }
+    }
+
+    /// `-QawwamWidgets home` or `lock` opens a widget gallery instead, for the UI tests' screenshots.
+    /// Debug builds only.
+    private static var widgetGallery: WidgetGallery.Page? {
+        #if DEBUG
+            UserDefaults.standard.string(forKey: "QawwamWidgets").flatMap(WidgetGallery.Page.init)
+        #else
+            nil
+        #endif
     }
 
     private var tabs: some View {

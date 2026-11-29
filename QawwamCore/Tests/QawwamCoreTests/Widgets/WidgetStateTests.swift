@@ -232,3 +232,39 @@ private func mockupScene() -> (PrayerLog, [PrayerDay], Date) {
         #expect(try Data(contentsOf: file) == Data("not json".utf8))
     }
 }
+
+@Suite struct WidgetAdhanTests {
+    @Test func showsThePreviousAndNextAdhan() {
+        let (log, days, now) = mockupScene()
+        let words = Words(.arabic)
+        let day = days.last!
+
+        let state = WidgetState(log: log, days: days, words: words, now: now)
+
+        #expect(state.previousAdhan == "السابق: العصر \(words.time(day.time(of: .asr)))")
+        #expect(state.nextAdhan == "التالي: المغرب \(words.time(day.time(of: .maghrib)))")
+    }
+
+    @Test func afterIshaTheNextAdhanIsTomorrowsFajr() {
+        let today = DayKey(year: 2026, month: 11, day: 10)
+        let now = riyadhTime(11, 10, 23, 0)
+        let days = calculator.days(from: today, upTo: now, at: riyadh, in: saudi)
+        let words = Words(.english)
+
+        let state = WidgetState(log: PrayerLog(), days: days, words: words, now: now)
+
+        #expect(state.previousAdhan == "Previous: Isha \(words.time(days.last!.time(of: .isha)))")
+        #expect(state.nextAdhan == "Next: Fajr \(words.time(days.last!.nextFajr))")
+    }
+
+    @Test func onFridayAfterSunriseThePreviousIsFajrAndNextIsJumuah() {
+        let friday = DayKey(year: 2026, month: 11, day: 13)
+        let now = riyadhTime(11, 13, 8, 0)
+        let days = calculator.days(from: friday, upTo: now, at: riyadh, in: saudi)
+
+        let state = WidgetState(log: PrayerLog(), days: days, words: Words(.arabic), now: now)
+
+        #expect(state.previousAdhan.hasPrefix("السابق: الفجر "))
+        #expect(state.nextAdhan.hasPrefix("التالي: الجمعة "))
+    }
+}

@@ -36,4 +36,14 @@ extension Words {
             "نخلة لكل يوم من الشهر، وسجّل صلاتك من الشاشة الرئيسية",
             "A palm for every day of the month, and log prayers from the home screen")
     }
+
+    /// "السابق: العصر 2:58 م" / "Previous: Asr 2:58 PM".
+    public func previousAdhan(_ prayerName: String, at time: String) -> String {
+        pick("السابق: \(prayerName) \(time)", "Previous: \(prayerName) \(time)")
+    }
+
+    /// "التالي: المغرب 5:09 م" / "Next: Maghrib 5:09 PM".
+    public func nextAdhan(_ prayerName: String, at time: String) -> String {
+        pick("التالي: \(prayerName) \(time)", "Next: \(prayerName) \(time)")
+    }
 }

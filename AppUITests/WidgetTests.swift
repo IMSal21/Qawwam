@@ -35,7 +35,8 @@ final class WidgetTests: XCTestCase {
         XCTAssertTrue(element(app, containing: "باقي ساعة و").exists)
         XCTAssertTrue(element(app, containing: "صُلّيت 2 من 5 صلوات اليوم").exists)
         XCTAssertTrue(element(app, containing: "12 يومًا").exists)
-        XCTAssertTrue(element(app, containing: "المغرب").exists)
+        XCTAssertTrue(element(app, containing: "السابق: العصر").exists)
+        XCTAssertTrue(element(app, containing: "التالي: المغرب").exists)
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "صلّيت العصر")).count >= 3)
         XCTAssertTrue(element(app, containing: "مزرعتي").exists)
         XCTAssertTrue(element(app, containing: "15 مثمرة").exists)
@@ -49,6 +50,8 @@ final class WidgetTests: XCTestCase {
         XCTAssertTrue(element(app, containing: "2 of 5 prayers prayed today").exists)
         XCTAssertTrue(element(app, containing: "12 days").exists)
         XCTAssertTrue(element(app, containing: "Prayed Asr").exists)
+        XCTAssertTrue(element(app, containing: "Previous: Asr").exists)
+        XCTAssertTrue(element(app, containing: "Next: Maghrib").exists)
         XCTAssertTrue(element(app, containing: "My farm").exists)
         keepScreenshot(app, name: "widgets-en")
     }

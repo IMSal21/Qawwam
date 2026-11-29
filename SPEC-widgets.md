@@ -20,6 +20,8 @@ Status: **draft, 2026-11-29**. Scope kept to launch needs (Meshari is short on t
 | Today | medium, lock screen circular | The ring of five prayers (on time, late, due, upcoming, missed), "2 من 5", the streak, and on medium the five prayers with their times, next to the next-prayer card. |
 | My farm | large | This Hijri month as a calendar of plots (soil, seed, sprout, palm stages, dates on all-on-time days, wilted on missed days), today outlined, palms and fruiting counts, the streak, today's status. |
 
+Small, medium and large also show the **previous and next adhan** ("السابق: العصر 2:58 م", "التالي: المغرب 5:09 م"; after Isha the next is tomorrow's Fajr), so the widget doubles as a prayer-times widget (Meshari, 2026-11-29). The lock screen rectangle shows the countdown and the adhan its headline doesn't name.
+
 Small, medium and large show **"صلّيت العصر"** while a prayer can be logged: the one due now, else one whose time passed unlogged (it then counts as late). The app re-reads the log when it comes to the front.
 
 Before onboarding is done, every widget says "افتح فلاح لتبدأ" / "Open Falah to start".

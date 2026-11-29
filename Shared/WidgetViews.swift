@@ -16,7 +16,8 @@ struct NextPrayerSmallView: View {
             VStack(alignment: .leading, spacing: 0) {
                 WidgetTopRow(state: state)
                 Spacer(minLength: 4)
-                NextPrayerText(state: state, showsTime: state.prayer == nil)
+                NextPrayerText(state: state)
+                AdhanLines(state: state).padding(.top, 3)
                 if let prayer = state.prayer, let text = state.prayButtonText {
                     PrayButton(prayer: prayer, text: text).padding(.top, 6)
                 }
@@ -39,7 +40,8 @@ struct TodayMediumView: View {
                 VStack(alignment: .leading, spacing: 0) {
                     WidgetTopRow(state: state)
                     Spacer(minLength: 4)
-                    NextPrayerText(state: state, showsTime: state.prayer == nil)
+                    NextPrayerText(state: state)
+                    AdhanLines(state: state).padding(.top, 3)
                     if let prayer = state.prayer, let text = state.prayButtonText {
                         PrayButton(prayer: prayer, text: text).padding(.top, 6)
                     }
@@ -93,9 +95,10 @@ struct NextPrayerRectangularView: View {
                 Text(state.headline)
                     .font(Theme.text(15, .bold))
                     .widgetAccentable()
-                Text(state.timeText)
-                    .font(Theme.text(13, .medium))
                 Text(state.countdown)
+                    .font(Theme.text(13, .medium))
+                // The headline names one adhan, so this line gives the other.
+                Text(state.isDue ? state.nextAdhan : state.previousAdhan)
                     .font(Theme.text(12))
             }
             .lineLimit(1)
@@ -133,7 +136,7 @@ private struct WidgetTopRow: View {
                     .font(Theme.text(12, .bold))
                     .foregroundStyle(Theme.ink)
             }
-            .frame(width: 34, height: 34)
+            .frame(width: 30, height: 30)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(state.ringLabel)
             Text(state.ofFiveText)
@@ -157,25 +160,36 @@ private struct WidgetTopRow: View {
     }
 }
 
-/// "حان وقت العصر", "حتى 5:09 م", "باقي ساعة و49 دقيقة".
+/// "حان وقت العصر", "باقي ساعة و49 دقيقة".
 private struct NextPrayerText: View {
     let state: WidgetState
-    var showsTime = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(state.headline)
-                .font(Theme.heading(19))
+                .font(Theme.heading(18))
                 .foregroundStyle(state.isDue ? Theme.palm : Theme.ink)
-            if showsTime {
-                Text(state.timeText)
-                    .font(Theme.text(16, .semibold))
-                    .foregroundStyle(Theme.ink)
-            }
             Text(state.countdown)
                 .font(Theme.text(12, .medium))
                 .foregroundStyle(state.isDue ? Theme.goldText : Theme.muted)
         }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// "السابق: العصر 2:58 م" and "التالي: المغرب 5:09 م".
+private struct AdhanLines: View {
+    let state: WidgetState
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(state.previousAdhan)
+            Text(state.nextAdhan)
+        }
+        .font(Theme.text(11))
+        .foregroundStyle(Theme.muted)
         .lineLimit(1)
         .minimumScaleFactor(0.7)
         .accessibilityElement(children: .combine)
@@ -218,7 +232,7 @@ struct PrayButton: View {
                 .minimumScaleFactor(0.7)
                 .foregroundStyle(.white)
                 .padding(.horizontal, 10)
-                .padding(.vertical, 5)
+                .padding(.vertical, 4)
                 .frame(maxWidth: .infinity)
                 .background(Theme.palm, in: .capsule)
         }
@@ -256,7 +270,9 @@ struct FarmLargeView: View {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(widget.headline).font(Theme.text(13, .bold))
                             .foregroundStyle(widget.isDue ? Theme.palm : Theme.ink)
-                        Text(state.selected.statusText).font(Theme.text(11)).foregroundStyle(Theme.muted)
+                        Text(widget.countdown).font(Theme.text(11, .medium))
+                            .foregroundStyle(widget.isDue ? Theme.goldText : Theme.muted)
+                        AdhanLines(state: widget)
                     }
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)

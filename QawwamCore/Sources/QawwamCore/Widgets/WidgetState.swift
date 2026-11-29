@@ -28,6 +28,10 @@ public struct WidgetState: Equatable, Sendable {
     public let countdown: String
     /// For the inline lock screen widget: "العصر · باقي 49 دقيقة" or "المغرب 5:09 م".
     public let inline: String
+    /// The last adhan that has been called: "السابق: العصر 2:58 م".
+    public let previousAdhan: String
+    /// The next adhan, tomorrow's Fajr after Isha: "التالي: المغرب 5:09 م".
+    public let nextAdhan: String
     public let ring: [RingSegment]
     public let prayedCount: Int
     /// "2 من 5".
@@ -56,6 +60,15 @@ public struct WidgetState: Equatable, Sendable {
             Slot(
                 prayer: prayer, name: words.name(of: prayer, in: day, log: log, at: now),
                 time: words.time(day.time(of: prayer)), segment: segment)
+        }
+
+        let started = Prayer.allCases.last { day.time(of: $0) <= now } ?? .fajr
+        previousAdhan = words.previousAdhan(
+            words.name(of: started, in: day, log: log, at: now), at: words.time(day.time(of: started)))
+        if let coming = Prayer.allCases.first(where: { day.time(of: $0) > now }) {
+            nextAdhan = words.nextAdhan(words.name(of: coming, on: key), at: words.time(day.time(of: coming)))
+        } else {
+            nextAdhan = words.nextAdhan(words.name(of: .fajr, on: key.adding(days: 1)), at: words.time(day.nextFajr))
         }
 
         let current = Prayer.allCases.first { prayer in

@@ -62,6 +62,7 @@ final class OnboardingTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["احفظ مزرعتك"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["4 من 4"].exists)
         XCTAssertTrue(app.buttons["لاحقًا، ابدأ مزرعتي"].exists)
+        XCTAssertFalse(app.buttons["sign-in-google"].exists)
         keepScreenshot(app, name: "onb-save-ar")
         app.buttons["sign-in-apple"].tap()
 

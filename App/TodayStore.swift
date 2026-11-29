@@ -27,6 +27,8 @@ final class TodayStore {
     private let accountService: AccountService?
     private(set) var account: Account?
     private(set) var lastSaved: Date?
+    /// Set when sign-in failed for a reason other than closing Apple's sheet, so the app shows a message.
+    var signInFailed = false
     /// The last backup started, so saves run in order and a delete can wait for them.
     private var pendingBackUp: Task<Void, Never>?
 
@@ -134,6 +136,26 @@ final class TodayStore {
         defaults.set(try JSONEncoder().encode(signedIn), forKey: Self.accountKey)
         refresh()
         await backUp()
+    }
+
+    /// Signs in from a button: closing Apple's sheet is quiet, any other failure shows a message.
+    func signInFromButton(with method: SignInMethod) async {
+        do {
+            try await signIn(with: method)
+        } catch AccountError.canceled {
+            // The user closed the sheet.
+        } catch {
+            signInFailed = true
+        }
+    }
+
+    /// Signs out on the phone when the provider says the sign-in was revoked (for example from Settings).
+    /// The log stays.
+    func checkSignIn() async {
+        guard let accountService, let signedIn = account else { return }
+        guard !(await accountService.isStillSignedIn(signedIn)), account == signedIn else { return }
+        try? await accountService.signOut()
+        forgetAccount()
     }
 
     /// Stops the backup. Everything on the phone stays.

@@ -35,7 +35,7 @@ public struct AccountState: Equatable, Sendable {
         saveCard = nil
         let email = Self.masked(account.email)
         let trimmed = account.name.trimmingCharacters(in: .whitespacesAndNewlines)
-        let name = trimmed.isEmpty ? email : trimmed
+        let name = !trimmed.isEmpty ? trimmed : !email.isEmpty ? email : words.accountName(account.method)
         let seconds = lastSaved.map { max(0, Int(now.timeIntervalSince($0))) }
         signedIn = SignedIn(
             initial: name.first.map { String($0).uppercased() } ?? "",

@@ -35,6 +35,13 @@ Tests first (pushed red), then the code (green). Linux and macOS CI must both pa
 - [ ] Screenshots match the design (Meshari's look)
 - [x] All tests green; PR ready
 
-## Task 6: Real sign-in and backup (last stage, with the Apple account)
-- [ ] Sign in with Apple, Google Sign-In, Firebase Auth and Firestore behind `AccountService`; config files kept out of git
-- [ ] Checked on a real phone
+## Task 6: Real Sign in with Apple and Firebase backup (stage 2a, spec section "Stage 2a")
+- [ ] Core, tests first: `AppleCredential`, `AppleAuthorizing`, `CloudBackend`, `AppleAccountService`, `SignInNonce`, `IdentityToken`, `Account.userID`, `isStillSignedIn`, button wording and the failure message
+- [ ] App: `SystemAppleAuthorizer`, `FirebaseCloudBackend`, Firebase package, Sign in with Apple entitlement, Google button hidden
+- [ ] `TodayStore.checkSignIn()` on open and on Apple's revoke notice; `signInFailed` alert
+- [ ] App and UI tests; screenshots of the Apple-only buttons
+- Files: `QawwamCore/Sources/QawwamCore/Account/AppleSignIn.swift`, `App/Account/SystemAppleAuthorizer.swift`, `App/Account/FirebaseCloudBackend.swift`, `App/QawwamApp.swift`, `App/TodayStore.swift`, `App/Account/SignInButtons.swift`, `project.yml`, `docs/firebase/`
+
+## Task 7: Checked on a real iPhone (needs the Apple Developer account and Firebase project)
+- [ ] Apple and Firebase setup done (steps in `docs/firebase/README.md`)
+- [ ] Sign in, back up, sign out, sign in again, delete, revoke in Settings; Google later

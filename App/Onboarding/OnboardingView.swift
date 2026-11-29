@@ -203,7 +203,7 @@ struct OnboardingView: View {
             Spacer(minLength: 0)
             SignInButtons(words: words) { method in
                 finish()
-                Task { try? await store.signIn(with: method) }
+                Task { await store.signInFromButton(with: method) }
             }
             Button(words.later) { finish() }
                 .font(Theme.text(16, .semibold))

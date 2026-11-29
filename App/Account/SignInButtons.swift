@@ -1,18 +1,28 @@
 import QawwamCore
 import SwiftUI
 
-/// "المتابعة مع Apple" (black) and "المتابعة مع Google" (white), as in the design.
+/// "المتابعة باستخدام Apple" (black, Apple's style for a custom button). Google's white button comes back when
+/// Google sign-in is wired; for launch only Apple is offered.
 struct SignInButtons: View {
+    static let offered: [SignInMethod] = [.apple]
+
     let words: Words
+    var methods: [SignInMethod] = Self.offered
     let action: (SignInMethod) -> Void
 
     var body: some View {
         VStack(spacing: 10) {
-            button(.apple) {
-                Image(systemName: "apple.logo").font(.system(size: 18, weight: .semibold))
-            }
-            button(.google) {
-                Text("G").font(.system(size: 18, weight: .bold)).foregroundStyle(Color(hex: 0x4285F4))
+            ForEach(methods, id: \.self) { method in
+                switch method {
+                case .apple:
+                    button(.apple) {
+                        Image(systemName: "apple.logo").font(.system(size: 18, weight: .semibold))
+                    }
+                case .google:
+                    button(.google) {
+                        Text("G").font(.system(size: 18, weight: .bold)).foregroundStyle(Color(hex: 0x4285F4))
+                    }
+                }
             }
         }
     }

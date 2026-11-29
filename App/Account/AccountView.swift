@@ -73,7 +73,8 @@ struct AccountView: View {
         .alert(words.deleteConfirmTitle, isPresented: $confirmingDelete) {
             Button(words.delete, role: .destructive) {
                 Task {
-                    try? await store.deleteAccount()
+                    // Closing Apple's confirm sheet keeps the account and the page.
+                    guard (try? await store.deleteAccount()) != nil else { return }
                     dismiss()
                 }
             }

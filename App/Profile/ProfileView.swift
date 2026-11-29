@@ -62,7 +62,7 @@ struct ProfileView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 SignInButtons(words: store.words) { method in
-                    Task { try? await store.signIn(with: method) }
+                    Task { await store.signInFromButton(with: method) }
                 }
             }
             .padding(16)

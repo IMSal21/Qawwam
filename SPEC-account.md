@@ -99,3 +99,61 @@ In the app: `SaveFarmStep` (onboarding step 4), the save card and account row in
 ## Open questions
 
 1. Google sign-in and Firebase don't need the Apple account. They could be wired earlier than Apple sign-in, but that means creating the Firebase project now. My suggestion is to keep both for the last stage, as decided.
+
+---
+
+# Stage 2a: real Sign in with Apple and the Firebase backup
+
+Status: **started 2026-11-29.** Meshari chose Apple only for launch (Google later, so its button is hidden), and Firebase for the backup (decision card, 2026-11-29). The app is iPhone only.
+
+## Assumptions
+
+1. **Apple only.** The Google button is removed from the save card and welcome step 4. `SignInMethod.google` stays in the code for later.
+2. **Firebase Auth signs in with the Apple credential** (identity token plus a one-time nonce), and **Firestore keeps one document per user**: `users/{uid}` with the backup (the log and the city, as JSON) and the time it was saved. Security rules let each user read and write only their own document (`docs/firebase/firestore.rules`).
+3. **Name and email.** Apple shares the name and email only on the first sign-in. The app remembers them on the phone for the next sign-in. The email is also read from Apple's identity token. If the user hides their email, Apple's relay address is shown masked.
+4. **Delete account** asks Apple to confirm once more (Apple's sheet), then revokes the Apple sign-in, deletes the Firestore document and the Firebase user. This is Apple's rule for apps with Sign in with Apple. The log stays on the phone.
+5. **Revoked sign-in.** When the app opens or comes back, it checks with Apple that the sign-in is still valid. If the user removed the app from "Sign in with Apple" in Settings, the app signs out on the phone (the log stays).
+6. **Cancel is quiet.** Closing Apple's sheet does nothing. Any other failure shows "تعذّر تسجيل الدخول. حاول مرة أخرى."
+7. **Switched on only when ready.** The real service runs only when the Firebase config file (`GoogleService-Info.plist`, never in git) is in the app. Without it, release builds hide sign-in as now, and debug builds and UI tests keep the in-memory cloud. `-QawwamApple YES` in a debug build tries the real Apple sheet with the in-memory cloud.
+8. **Button wording follows Apple's rules** for a custom button: "المتابعة باستخدام Apple" / "Continue with Apple", black with the Apple logo.
+
+## Interface
+
+In `QawwamCore/Sources/QawwamCore/Account/` (tested on Linux):
+
+```swift
+public struct AppleCredential: Equatable, Sendable {   // what Apple's sheet returns
+    public let userID: String, name: String?, email: String?, identityToken: String?, authorizationCode: String?
+}
+public protocol AppleAuthorizing: Sendable {           // Apple's sheet and credential state
+    func authorize(nonce: String) async throws -> AppleCredential
+    func isAuthorized(userID: String) async -> Bool
+}
+public protocol CloudBackend: Sendable {               // Firebase in the app, in memory in tests
+    func signIn(with credential: AppleCredential, nonce: String) async throws
+    func signOut() async throws
+    func deleteAccount(confirmedWith credential: AppleCredential, nonce: String) async throws
+    func load() async throws -> CloudBackup?
+    func save(_ backup: CloudBackup) async throws
+}
+public actor AppleAccountService: AccountService { init(authorizer:backend:defaults:) }
+public enum AccountError: Error { case canceled, unavailable, missingToken }
+public enum SignInNonce { static func make(length:using:) -> String }
+public enum IdentityToken { static func email(in token: String) -> String? }
+```
+
+`Account` gains `userID: String?`, and `AccountService` gains `isStillSignedIn(_:)` (true by default).
+
+In the app: `SystemAppleAuthorizer` (AuthenticationServices, SHA-256 nonce), `FirebaseCloudBackend` (FirebaseAuth, FirebaseFirestore, pinned at 12.19.3, the newest that builds with the CI's Xcode 16.4), and `TodayStore.checkSignIn()` and `signInFailed`.
+
+## Testing Strategy
+
+- **Core, test-first:** remembered name and email; email from the token; Google unavailable; delete confirms with Apple and clears what was remembered; sign-out keeps it; a revoked sign-in reports signed out; nonce length and characters; token parsing (good, no email, broken).
+- **App tests:** a revoked sign-in signs out and keeps the log; a failure sets `signInFailed`, a cancel doesn't.
+- **UI tests and screenshots:** the save card and step 4 with the Apple button only, in Arabic and English.
+- **Not testable here:** the real Apple sheet and Firebase. Checked on a real iPhone once the Apple and Firebase accounts exist.
+
+## Boundaries
+
+- **Never:** commit `GoogleService-Info.plist`, Apple keys (.p8) or certificates.
+- **Ask first:** anything stored beyond the log and the city.

@@ -9,8 +9,19 @@ extension Words {
             "Sign in to keep your prayers and farm safe, and get them back if you change or delete the app.")
     }
 
+    /// Apple's own wording for a custom "Continue with Apple" button.
     public func continueWith(_ method: SignInMethod) -> String {
-        pick("المتابعة مع \(self.method(method))", "Continue with \(self.method(method))")
+        pick("المتابعة باستخدام \(self.method(method))", "Continue with \(self.method(method))")
+    }
+
+    public var signInFailed: String {
+        pick("تعذّر تسجيل الدخول. حاول مرة أخرى.", "Couldn't sign in. Please try again.")
+    }
+    public var ok: String { pick("حسنًا", "OK") }
+
+    /// Shown in place of the name when Apple shared neither the name nor the email.
+    public func accountName(_ method: SignInMethod) -> String {
+        pick("حساب \(self.method(method))", "\(self.method(method)) account")
     }
 
     public var later: String { pick("لاحقًا، ابدأ مزرعتي", "Later, start my farm") }

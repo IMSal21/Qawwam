@@ -7,6 +7,10 @@ options:
 packages:
   QawwamCore:
     path: QawwamCore
+  # 12.19.3 is the newest Firebase that builds with the CI's Xcode 16.4 (13.x needs Xcode 26.2).
+  Firebase:
+    url: https://github.com/firebase/firebase-ios-sdk
+    exactVersion: 12.19.3
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -19,12 +23,17 @@ targets:
     sources: [App]
     dependencies:
       - package: QawwamCore
+      - package: Firebase
+        product: FirebaseAuth
+      - package: Firebase
+        product: FirebaseFirestore
       - target: QawwamWidgets
         embed: true
     entitlements:
       path: App/Qawwam.entitlements
       properties:
         com.apple.security.application-groups: [group.com.qawwam.app]
+        com.apple.developer.applesignin: [Default]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.qawwam.app

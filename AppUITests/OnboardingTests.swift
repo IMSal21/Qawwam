@@ -1,6 +1,6 @@
 import XCTest
 
-/// Walks through the three onboarding steps on a fresh install and keeps screenshots for the pull request.
+/// Walks through the four onboarding steps on a fresh install and keeps screenshots for the pull request.
 @MainActor
 final class OnboardingTests: XCTestCase {
     override func setUp() async throws {
@@ -33,7 +33,7 @@ final class OnboardingTests: XCTestCase {
     func testOnboardingInArabic() {
         let app = launch(language: "ar", locale: "ar_SA")
         XCTAssertTrue(app.staticTexts["ما الذي جاء بك إلى قوّام؟"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["1 من 3"].exists)
+        XCTAssertTrue(app.staticTexts["1 من 4"].exists)
         app.buttons["reason-onTime"].tap()
         app.buttons["reason-fajr"].tap()
         keepScreenshot(app, name: "onb-why-ar")
@@ -55,9 +55,15 @@ final class OnboardingTests: XCTestCase {
         app.buttons["التالي"].tap()
 
         XCTAssertTrue(app.staticTexts["مزرعتك تكبر مع صلاتك"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["3 من 3"].exists)
+        XCTAssertTrue(app.staticTexts["3 من 4"].exists)
         keepScreenshot(app, name: "onb-farm-ar")
-        app.buttons["ابدأ مزرعتي"].tap()
+        app.buttons["التالي"].tap()
+
+        XCTAssertTrue(app.staticTexts["احفظ مزرعتك"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["4 من 4"].exists)
+        XCTAssertTrue(app.buttons["لاحقًا، ابدأ مزرعتي"].exists)
+        keepScreenshot(app, name: "onb-save-ar")
+        app.buttons["sign-in-apple"].tap()
 
         XCTAssertTrue(app.staticTexts.matching(label(containing: "جدة")).firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(app.tabBars.buttons["المزرعة"].exists)
@@ -67,6 +73,8 @@ final class OnboardingTests: XCTestCase {
         XCTAssertTrue(again.tabBars.buttons["المزرعة"].waitForExistence(timeout: 10))
         XCTAssertFalse(again.staticTexts["ما الذي جاء بك إلى قوّام؟"].exists)
         XCTAssertTrue(again.staticTexts.matching(label(containing: "جدة")).firstMatch.exists)
+        again.tabBars.buttons["ملفي"].tap()
+        XCTAssertTrue(again.buttons["account-row"].waitForExistence(timeout: 5))
     }
 
     func testOnboardingInEnglish() {
@@ -85,8 +93,14 @@ final class OnboardingTests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["Your farm grows with your prayers"].waitForExistence(timeout: 5))
         keepScreenshot(app, name: "onb-farm-en")
-        app.buttons["Start my farm"].tap()
+        app.buttons["Next"].tap()
+
+        XCTAssertTrue(app.staticTexts["Save your farm"].waitForExistence(timeout: 5))
+        keepScreenshot(app, name: "onb-save-en")
+        app.buttons["sign-in-later"].tap()
         XCTAssertTrue(app.tabBars.buttons["Farm"].waitForExistence(timeout: 5))
+        app.tabBars.buttons["Profile"].tap()
+        XCTAssertTrue(app.otherElements["save-card"].waitForExistence(timeout: 5))
     }
 
     func testBackKeepsTheChoices() {

@@ -5,16 +5,26 @@ import SwiftUI
 struct ProfileView: View {
     let store: TodayStore
     @State private var pickingCity = false
+    @State private var showingAccount = false
 
     private static let gold = Color(hex: 0xF2C766)
     private static let paleOnDark = Color(hex: 0xCFDCD6)
 
     var body: some View {
+        NavigationStack {
+            content
+                .toolbar(.hidden, for: .navigationBar)
+                .navigationDestination(isPresented: $showingAccount) { AccountView(store: store) }
+        }
+    }
+
+    private var content: some View {
         let state = store.profileState
-        ScrollView {
+        return ScrollView {
             VStack(alignment: .leading, spacing: 12) {
                 Text(state.title).font(Theme.heading(30)).accessibilityAddTraits(.isHeader)
                     .padding(.top, 8).padding(.horizontal, 4)
+                if store.canSignIn { account(store.accountState) }
                 levelCard(state.level)
                 streaks(state)
                 if let bonus = state.nextBonus {
@@ -39,6 +49,52 @@ struct ProfileView: View {
         .foregroundStyle(Theme.ink)
         .sheet(isPresented: $pickingCity) {
             CitySheet(store: store)
+        }
+    }
+
+    @ViewBuilder
+    private func account(_ account: AccountState) -> some View {
+        if let card = account.saveCard {
+            VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(card.title).font(Theme.text(17, .bold))
+                    Text(card.body).font(Theme.text(14)).foregroundStyle(Theme.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                SignInButtons(words: store.words) { method in
+                    Task { try? await store.signIn(with: method) }
+                }
+            }
+            .padding(16)
+            .background(Theme.goldSoft, in: .rect(cornerRadius: 20))
+            .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(Color(hex: 0xE8D3A6), lineWidth: 1))
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier("save-card")
+        } else if let signedIn = account.signedIn {
+            Button {
+                showingAccount = true
+            } label: {
+                HStack(spacing: 12) {
+                    AccountAvatar(initial: signedIn.initial)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(signedIn.name).font(Theme.text(16, .bold))
+                        HStack(spacing: 4) {
+                            Image(systemName: "checkmark.icloud").foregroundStyle(Theme.palm)
+                            Text(signedIn.status)
+                        }
+                        .font(Theme.text(13))
+                        .foregroundStyle(Theme.muted)
+                    }
+                    Spacer()
+                    Image(systemName: "chevron.forward").font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Theme.muted)
+                }
+                .padding(12)
+                .background(.white, in: .rect(cornerRadius: 16))
+                .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("account-row")
         }
     }
 

@@ -1,7 +1,8 @@
 import QawwamCore
 import SwiftUI
 
-/// The three onboarding steps from the mockups: why you came, your city, and why a farm.
+/// The onboarding steps from the mockups: why you came, your city, why a farm, and (when sign-in is offered)
+/// saving the farm.
 struct OnboardingView: View {
     let store: TodayStore
     @State private var step = 1
@@ -9,6 +10,7 @@ struct OnboardingView: View {
     @State private var city: City?
 
     private var words: Words { store.words }
+    private var total: Int { store.canSignIn ? 4 : 3 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -16,9 +18,10 @@ struct OnboardingView: View {
             switch step {
             case 1: whyStep
             case 2: cityStep
-            default: farmStep
+            case 3: farmStep
+            default: saveStep
             }
-            primaryButton
+            if step < 4 { primaryButton }
         }
         .padding(.horizontal, 20)
         .padding(.top, 12)
@@ -45,13 +48,13 @@ struct OnboardingView: View {
                 .padding(.leading, -10)
             }
             HStack(spacing: 6) {
-                ForEach(1...3, id: \.self) { index in
+                ForEach(1...total, id: \.self) { index in
                     Capsule().fill(index <= step ? Theme.palm : Theme.line).frame(height: 5)
                 }
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(words.stepLabel(step))
-            Text(words.step(step)).font(Theme.text(13)).foregroundStyle(Theme.muted)
+            .accessibilityLabel(words.stepLabel(step, of: total))
+            Text(words.step(step, of: total)).font(Theme.text(13)).foregroundStyle(Theme.muted)
         }
         .frame(minHeight: 24)
     }
@@ -59,18 +62,19 @@ struct OnboardingView: View {
     private var primaryButton: some View {
         let disabled = step == 2 && city == nil
         return Button {
-            switch step {
-            case 1, 2: step += 1
-            default: store.finishOnboarding(city: city ?? SaudiCities.riyadh, reasons: reasons)
-            }
+            if step < total { step += 1 } else { finish() }
         } label: {
-            Text(step == 3 ? words.startMyFarm : words.nextStep)
+            Text(step == total ? words.startMyFarm : words.nextStep)
                 .font(Theme.text(17, .bold))
                 .frame(maxWidth: .infinity, minHeight: 54)
                 .foregroundStyle(.white)
                 .background(Theme.palm.opacity(disabled ? 0.4 : 1), in: .rect(cornerRadius: 16))
         }
         .disabled(disabled)
+    }
+
+    private func finish() {
+        store.finishOnboarding(city: city ?? SaudiCities.riyadh, reasons: reasons)
     }
 
     private func titles(_ title: String, _ subtitle: String) -> some View {
@@ -179,6 +183,36 @@ struct OnboardingView: View {
                 .accessibilityHidden(true)
             (Text(point.bold).font(Theme.text(15, .bold)) + Text(point.rest).font(Theme.text(15)))
                 .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    // MARK: Step 4
+
+    /// Sign in or skip. Both open the app; signing in then brings back any saved log and city.
+    private var saveStep: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            Spacer(minLength: 0)
+            Image(systemName: "checkmark.icloud")
+                .font(.system(size: 44, weight: .semibold))
+                .foregroundStyle(Theme.palm)
+                .frame(width: 88, height: 88)
+                .background(Theme.onTimeSoft, in: .circle)
+                .frame(maxWidth: .infinity)
+                .accessibilityHidden(true)
+            titles(words.saveFarmTitle, words.saveFarmSubtitle)
+            Spacer(minLength: 0)
+            SignInButtons(words: words) { method in
+                finish()
+                Task { try? await store.signIn(with: method) }
+            }
+            Button(words.later) { finish() }
+                .font(Theme.text(16, .semibold))
+                .foregroundStyle(Theme.palm)
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .accessibilityIdentifier("sign-in-later")
+            Text(words.termsNote).font(Theme.text(12)).foregroundStyle(Theme.muted)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
         }
     }
 }

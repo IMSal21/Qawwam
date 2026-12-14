@@ -27,6 +27,12 @@ jobs:
           set -o pipefail
           xcodebuild build -project Falah.xcodeproj -scheme Falah \
             -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO | tail -n 80
+      - name: Check the privacy manifests are in the app
+        run: |
+          app=$(find ~/Library/Developer/Xcode/DerivedData -type d -name Falah.app -path "*iphonesimulator*" | head -1)
+          test -f "$app/PrivacyInfo.xcprivacy"
+          test -f "$app/PlugIns/FalahWidgets.appex/PrivacyInfo.xcprivacy"
+          echo "Both privacy manifests are in $app"
       - name: Pick an iPhone simulator
         # The iPhone 17 Pro Max has the 6.9-inch screen the App Store asks screenshots for, so every screenshot
         # CI takes is store-sized. Falls back to the newest iPhone if that model is missing.

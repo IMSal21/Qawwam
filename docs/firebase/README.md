@@ -50,6 +50,7 @@ before `xcodegen generate`, and signing certificates. That comes with the TestFl
 
 ## App Store Connect notes
 
-- App Privacy: "Email address" and "Name" (from Apple, for the account) and "Other user content" (the prayer log),
-  linked to the user, not used for tracking.
+- App Privacy: see [docs/app-store/privacy-answers.md](../app-store/privacy-answers.md). In short: "Email address"
+  (from Apple, kept by Firebase Auth), "User ID" and "Other user content" (the prayer log and city), linked to the
+  user, for app functionality, not used for tracking. The name from Apple stays on the phone, so it is not collected.
 - Account deletion is in ملفي → حسابي → حذف الحساب (guideline 5.1.1(v)).

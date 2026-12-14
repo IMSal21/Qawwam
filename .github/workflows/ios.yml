@@ -12,7 +12,8 @@ permissions:
 jobs:
   build:
     name: iOS app (macOS)
-    runs-on: macos-15
+    # macOS 26 images default to Xcode 26, which Apple requires for App Store uploads since 28 April 2026.
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - name: Show Xcode
@@ -27,22 +28,32 @@ jobs:
           xcodebuild build -project Falah.xcodeproj -scheme Falah \
             -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO | tail -n 80
       - name: Pick an iPhone simulator
+        # The iPhone 17 Pro Max has the 6.9-inch screen the App Store asks screenshots for, so every screenshot
+        # CI takes is store-sized. Falls back to the newest iPhone if that model is missing.
         run: |
           device=$(xcrun simctl list devices available -j | python3 -c '
           import json, sys
           devices = json.load(sys.stdin)["devices"]
-          ios = sorted((runtime, d["udid"]) for runtime, list_ in devices.items() if "iOS" in runtime
-                       for d in list_ if d["name"].startswith("iPhone"))
-          print(ios[-1][1] if ios else "")')
+          ios = sorted((runtime, d["name"] == "iPhone 17 Pro Max", d["udid"]) for runtime, list_ in devices.items()
+                       if "iOS" in runtime for d in list_ if d["name"].startswith("iPhone"))
+          print(ios[-1][2] if ios else "")')
           if [ -z "$device" ]; then
             runtime=$(xcrun simctl list runtimes available -j | python3 -c '
           import json, sys
           ios = [r["identifier"] for r in json.load(sys.stdin)["runtimes"] if r["platform"] == "iOS"]
           print(ios[-1])')
-            device=$(xcrun simctl create "Falah iPhone" "iPhone 16" "$runtime")
+            device=$(xcrun simctl create "Falah iPhone" "iPhone 17 Pro Max" "$runtime")
           fi
           echo "Using simulator $device"
           echo "SIMULATOR_ID=$device" >> "$GITHUB_ENV"
+      - name: Boot the simulator
+        # Booting before the tests avoids the UI test runner failing to start on a cold simulator
+        # (AXDisableAccessibilityOnTermination), and the status bar override keeps screenshots store-ready.
+        run: |
+          xcrun simctl boot "$SIMULATOR_ID" || true
+          xcrun simctl bootstatus "$SIMULATOR_ID" -b
+          xcrun simctl status_bar "$SIMULATOR_ID" override --time 9:41 --batteryState charged --batteryLevel 100 \
+            --cellularMode active --cellularBars 4 --wifiBars 3
       - name: Test on an iPhone simulator
         run: |
           set -o pipefail

@@ -30,8 +30,12 @@ Each task is verified in CI on the PR: the Linux core job and the new macOS job 
 - Files: `project.yml`, `Widgets/FalahWidgets.swift`, entitlements files
 - Depends on: 1
 
-## Task 5 (blocked until the Apple Developer account exists): TestFlight
-- [ ] Signed release build with cloud-managed signing and the App Store Connect key from GitHub secrets
-- [ ] Upload to TestFlight on merge to main or by hand
+## Task 5: TestFlight (workflow written; first real run needs Meshari's account and secrets)
+- [x] Signed release build with cloud-managed signing and the App Store Connect key from GitHub secrets (`testflight.yml`)
+- [x] Upload to TestFlight on merge to main or by hand; skips with a notice until the secrets exist
+- [ ] First build opens on Meshari's iPhone
+
+## Task 6: Xcode 26 (Apple's upload rule since 28 April 2026)
+- [x] Both macOS jobs on `macos-26` (Xcode 26); Firebase 13.3.0; screenshots on the 6.9-inch iPhone 17 Pro Max
 - Files: `.github/workflows/testflight.yml`
 - Depends on: 1–4 and Meshari's account and secrets

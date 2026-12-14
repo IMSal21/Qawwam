@@ -242,8 +242,28 @@ struct ProfileView: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("city-row")
+            linkRow(store.words.privacyPolicy, to: AppLinks.privacy, id: "privacy-row")
+            linkRow(store.words.support, to: AppLinks.support, id: "support-row")
         }
         .padding(.top, 4)
+    }
+
+    /// A settings row that opens a web page in Safari.
+    private func linkRow(_ title: String, to url: URL, id: String) -> some View {
+        Link(destination: url) {
+            HStack {
+                Text(title).font(Theme.text(15, .semibold))
+                Spacer()
+                Image(systemName: "arrow.up.forward").font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Theme.muted)
+            }
+            .padding(.horizontal, 14)
+            .frame(minHeight: 48)
+            .background(.white, in: .rect(cornerRadius: 14))
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(id)
     }
 
     static func color(_ segment: RingSegment) -> Color {

@@ -84,6 +84,8 @@ extension Words {
 
     public var settings: String { pick("الإعدادات", "Settings") }
     public var cityRow: String { pick("المدينة", "City") }
+    public var privacyPolicy: String { pick("سياسة الخصوصية", "Privacy Policy") }
+    public var support: String { pick("الدعم والتواصل", "Support") }
 
     static let arabicShortWeekdays = ["أحد", "إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"]
     static let englishShortWeekdays = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]

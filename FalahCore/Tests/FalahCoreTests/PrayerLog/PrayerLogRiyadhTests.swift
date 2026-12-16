@@ -13,7 +13,7 @@ private func riyadhInstant(_ year: Int, _ month: Int, _ day: Int, _ hour: Int, _
 }
 
 @Suite struct PrayerLogRiyadhTests {
-    @Test func ishaLoggedAfterMidnightBelongsToThePreviousPrayerDayAndIsOnTime() throws {
+    @Test func ishaLoggedAfterMidnightBelongsToThePreviousPrayerDayAndIsLate() throws {
         let calculator = PrayerTimesCalculator(settings: .ummAlQura)
         let halfPastMidnight = riyadhInstant(2027, 1, 16, 0, 30)
         let day = try calculator.prayerDay(containing: halfPastMidnight, at: riyadh, in: riyadhTime)
@@ -22,7 +22,8 @@ private func riyadhInstant(_ year: Int, _ month: Int, _ day: Int, _ hour: Int, _
         try log.markPrayed(.isha, in: day, at: halfPastMidnight)
 
         #expect(DayKey(day) == DayKey(year: 2027, month: 1, day: 15))
-        #expect(log.status(of: .isha, in: day, at: halfPastMidnight) == .prayed(.onTime))
+        // Isha's time ends at the middle of the night (about 11:20 PM in Riyadh in January).
+        #expect(log.status(of: .isha, in: day, at: halfPastMidnight) == .prayed(.late))
     }
 
     @Test func afterMidnightTheDayIsStillOpenUntilFajr() throws {

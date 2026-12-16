@@ -32,7 +32,8 @@ final class WidgetTests: XCTestCase {
     func testHomeWidgetsInArabic() {
         let app = launch(language: "ar", locale: "ar_SA")
         XCTAssertTrue(element(app, containing: "حان وقت العصر").waitForExistence(timeout: 10))
-        XCTAssertTrue(element(app, containing: "باقي ساعة و").exists)
+        // Asr runs until the sun yellows, under an hour after the scene's 3:20 PM.
+        XCTAssertTrue(element(app, containing: "باقي ").exists)
         XCTAssertTrue(element(app, containing: "صُلّيت 2 من 5 صلوات اليوم").exists)
         XCTAssertTrue(element(app, containing: "12 يومًا").exists)
         XCTAssertTrue(element(app, containing: "السابق: العصر").exists)

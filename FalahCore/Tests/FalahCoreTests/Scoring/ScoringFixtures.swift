@@ -24,6 +24,7 @@ enum ScoringFixtures {
                 .fajr: at(index, 5, 20), .dhuhr: at(index, 12), .asr: at(index, 15, 10),
                 .maghrib: at(index, 17, 30), .isha: at(index, 19),
             ],
+            asrEnd: at(index, 16, 40),
             sunrise: at(index, 6, 40),
             nextFajr: at(index + 1, 5, 20)
         )

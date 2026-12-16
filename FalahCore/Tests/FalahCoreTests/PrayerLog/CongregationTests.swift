@@ -14,6 +14,7 @@ private let day = PrayerDay(
         .fajr: at(5, 20), .dhuhr: at(12, 0), .asr: at(15, 10),
         .maghrib: at(17, 30), .isha: at(19, 0),
     ],
+    asrEnd: at(16, 40),
     sunrise: at(6, 40),
     nextFajr: at(29, 20)
 )

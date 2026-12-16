@@ -28,6 +28,10 @@ import Testing
         #expect(Self.arabic.timeFor("العصر") == "حان وقت العصر")
         #expect(Self.arabic.next("المغرب") == "التالي: المغرب")
         #expect(Self.arabic.remaining(minutes: 109, before: "المغرب") == "باقي ساعة و49 دقيقة قبل المغرب")
+        #expect(Self.arabic.sunYellowing == "اصفرار الشمس")
+        #expect(Self.arabic.midnight == "منتصف الليل")
+        #expect(Self.english.sunYellowing == "the sun yellows")
+        #expect(Self.english.midnight == "midnight")
         #expect(Self.arabic.starts(at: "5:09 م", in: 109) == "يبدأ 5:09 م · بعد ساعة و49 دقيقة")
         #expect(Self.arabic.allPrayedToday == "أتممت صلوات اليوم")
 

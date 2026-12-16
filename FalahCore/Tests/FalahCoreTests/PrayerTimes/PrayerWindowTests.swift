@@ -16,6 +16,7 @@ private let day = PrayerDay(
         .fajr: at(5, 20), .dhuhr: at(12, 0), .asr: at(15, 10),
         .maghrib: at(17, 30), .isha: at(19, 0),
     ],
+    asrEnd: at(16, 40),
     sunrise: at(6, 40),
     nextFajr: at(29, 20)
 )
@@ -24,11 +25,11 @@ private let day = PrayerDay(
     @Test(arguments: [
         (Prayer.fajr, at(5, 20), at(6, 40)),
         (.dhuhr, at(12, 0), at(15, 10)),
-        (.asr, at(15, 10), at(17, 30)),
+        (.asr, at(15, 10), at(16, 40)),
         (.maghrib, at(17, 30), at(19, 0)),
-        (.isha, at(19, 0), at(29, 20)),
+        (.isha, at(19, 0), at(23, 25)),
     ])
-    func windowRunsFromThePrayerToTheNextBoundary(prayer: Prayer, opens: Date, closes: Date) {
+    func windowRunsFromThePrayerToTheEndOfItsTime(prayer: Prayer, opens: Date, closes: Date) {
         let window = day.window(for: prayer)
 
         #expect(window.start == opens)
@@ -43,6 +44,16 @@ private let day = PrayerDay(
         #expect(day.timing(of: .asr, loggedAt: at(18, 0)) == .late)
     }
 
+    @Test func asrAfterTheSunYellowsIsLate() {
+        #expect(day.timing(of: .asr, loggedAt: at(16, 39)) == .onTime)
+        #expect(day.timing(of: .asr, loggedAt: at(16, 40)) == .late)
+    }
+
+    @Test func midnightIsHalfwayFromMaghribToTheNextFajr() {
+        // 17:30 to 05:20 is 11 h 50 min, so the middle is 5 h 55 min after Maghrib.
+        #expect(day.midnight == at(23, 25))
+    }
+
     @Test func loggedExactlyAtTheStartIsOnTime() {
         #expect(day.timing(of: .dhuhr, loggedAt: at(12, 0)) == .onTime)
     }
@@ -51,8 +62,13 @@ private let day = PrayerDay(
         #expect(day.timing(of: .fajr, loggedAt: at(6, 40)) == .late)
     }
 
-    @Test func ishaAfterMidnightIsStillOnTime() {
-        #expect(day.timing(of: .isha, loggedAt: at(25, 30)) == .onTime)
+    @Test func ishaBeforeTheMiddleOfTheNightIsOnTime() {
+        #expect(day.timing(of: .isha, loggedAt: at(23, 24)) == .onTime)
+    }
+
+    @Test func ishaAfterTheMiddleOfTheNightIsLate() {
+        #expect(day.timing(of: .isha, loggedAt: at(23, 25)) == .late)
+        #expect(day.timing(of: .isha, loggedAt: at(25, 30)) == .late)
     }
 
     @Test func fajrAfterSunriseIsLate() {

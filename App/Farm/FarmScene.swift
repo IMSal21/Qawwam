@@ -23,15 +23,7 @@ final class FarmScene {
     init(plots: [Plot], buildings: [Building]) {
         signature = Self.signature(plots, buildings)
         let rows = (plots.map(\.position.row).max() ?? 4) + 1
-        let frontEdge = Self.z(row: rows - 1) + 0.7
-        let backEdge: Float = -4.5
-        let depth = frontEdge - backEdge
-        let centre = (frontEdge + backEdge) / 2
-
-        root.addChild(
-            PlaceholderArt.box([8.5, 0.5, depth], UIColor(hex: 0xE3CFA8), at: [0, -0.25, centre]))
-        root.addChild(
-            PlaceholderArt.box([7.6, 0.45, depth - 0.9], UIColor(hex: 0xA9865E), at: [0, -0.72, centre]))
+        if let ground = FarmModels.ground(rows: rows) { root.addChild(ground) }
 
         for plot in plots {
             let entity = Self.plotEntity(plot)
@@ -41,14 +33,9 @@ final class FarmScene {
         }
 
         for building in buildings {
-            let entity = PlaceholderArt.entity(for: building.artName)
+            let entity = FarmModels.entity(for: building.artName)
             entity.position = Self.place(of: building)
             root.addChild(entity)
-        }
-        for spot: SIMD3<Float> in [[0.3, 0, -3.9], [-1.2, 0, -3.4]] {
-            let palm = PlaceholderArt.entity(for: "palm.stage5")
-            palm.position = spot - [0, PlaceholderArt.tileTop, 0]
-            root.addChild(palm)
         }
     }
 
@@ -101,13 +88,15 @@ final class FarmScene {
     static func x(column: Int) -> Float { Float(3 - column) * spacing }
     static func z(row: Int) -> Float { Float(row - 2) * spacing + 0.5 }
 
+    /// Where each building stands: along the back of the island, and the gate on the left edge.
+    /// `tools/farm-art` keeps the island's shrubs and stones clear of these spots.
     static func place(of building: Building) -> SIMD3<Float> {
         switch building {
-        case .well: [-2.6, 0, -3.7]
-        case .farmhouse: [2.4, 0, -3.65]
-        case .courtyard: [-0.6, 0, -3.6]
-        case .gate: [-3.45, 0, -2.2]
-        case .mosque: [3.45, 0, -2.0]
+        case .well: [-3.35, 0, -3.4]
+        case .farmhouse: [0.95, 0, -3.5]
+        case .courtyard: [-1.55, 0, -3.45]
+        case .gate: [-3.98, 0, 0.4]
+        case .mosque: [3.15, 0, -3.45]
         }
     }
 
@@ -116,9 +105,9 @@ final class FarmScene {
         entity.name = "plot-\(plot.day.description)"
         entity.position = [x(column: plot.position.column), 0, z(row: plot.position.row)]
 
-        let (top, side) = tileColours(plot.state)
-        let tile = PlaceholderArt.box([tileSize, 0.08, tileSize], top, at: [0, 0.04, 0])
-        tile.addChild(PlaceholderArt.box([tileSize + 0.002, 0.06, tileSize + 0.002], side, at: [0, -0.012, 0]))
+        let tile = Entity()
+        tile.name = "tile"
+        if let model = FarmModels.tile(for: plot.state) { tile.addChild(model) }
         tile.components.set(CollisionComponent(shapes: [.generateBox(size: [tileSize, 0.6, tileSize])]))
         tile.components.set(InputTargetComponent())
         entity.addChild(tile)
@@ -129,29 +118,21 @@ final class FarmScene {
             entity.addChild(frame(color: UIColor(hex: 0x1E6B4E), width: 0.05))
         }
 
-        let art = PlaceholderArt.entity(for: plot.artName)
+        let art = FarmModels.entity(for: plot.artName)
         art.name = "art"
         entity.addChild(art)
         return entity
-    }
-
-    private static func tileColours(_ state: PlotState) -> (UIColor, UIColor) {
-        switch state {
-        case .unused: (UIColor(hex: 0xD8C49C), UIColor(hex: 0xC4AC82))
-        case .wilted: (UIColor(hex: 0xA99A86), UIColor(hex: 0x8F826F))
-        default: (UIColor(hex: 0x9C6B43), UIColor(hex: 0x7E5434))
-        }
     }
 
     /// A thin square outline lying on top of a tile.
     private static func frame(color: UIColor, width: Float) -> Entity {
         let frame = Entity()
         let half = tileSize / 2 - width / 2
-        let y = PlaceholderArt.tileTop + 0.006
-        frame.addChild(PlaceholderArt.box([tileSize, 0.012, width], color, at: [0, y, half]))
-        frame.addChild(PlaceholderArt.box([tileSize, 0.012, width], color, at: [0, y, -half]))
-        frame.addChild(PlaceholderArt.box([width, 0.012, tileSize], color, at: [half, y, 0]))
-        frame.addChild(PlaceholderArt.box([width, 0.012, tileSize], color, at: [-half, y, 0]))
+        let y = FarmModels.tileTop + 0.006
+        frame.addChild(FarmModels.box([tileSize, 0.012, width], color, at: [0, y, half]))
+        frame.addChild(FarmModels.box([tileSize, 0.012, width], color, at: [0, y, -half]))
+        frame.addChild(FarmModels.box([width, 0.012, tileSize], color, at: [half, y, 0]))
+        frame.addChild(FarmModels.box([width, 0.012, tileSize], color, at: [-half, y, 0]))
         return frame
     }
 }

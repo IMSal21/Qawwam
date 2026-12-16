@@ -75,7 +75,7 @@ In the app:
 
 - `FarmView`: the header, the card with the scene, the controls and the day card.
 - `FarmSceneView`: a RealityKit `RealityView`. It builds one entity per plot and building, and handles camera turning, zooming and tapping.
-- `PlaceholderArt`: makes the low-poly shape for each art name. It throws no errors: an unknown name gets plain soil.
+- `FarmModels`: loads the low-poly model for each art name from `App/Farm/Art` (drawn by `tools/farm-art`). It throws no errors: an unknown name gets plain soil.
 
 ## Commands, structure, style
 
@@ -90,7 +90,7 @@ Same as the today screen. Core: `swift test --package-path FalahCore` and `swift
   - the pray button only while a prayer is due;
   - selecting another day;
   - the mockup scene giving exactly the mockup's text.
-- **App tests:** `PlaceholderArt` returns a shape for every name in `FarmArt.allNames`, and the scene has one plot entity per day of the month.
+- **App tests:** `FarmModels` returns a model for every name in `FarmArt.allNames`, and the scene has one plot entity per day of the month.
 - **UI tests:** open the farm tab, tap "صلّيت العصر", and see the status turn to "المرحلة 3 من 5". Arabic and English screenshots of the mockup scene go on each pull request.
 
 ## Boundaries

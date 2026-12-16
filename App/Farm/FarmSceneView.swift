@@ -1,6 +1,7 @@
 import FalahCore
 import RealityKit
 import SwiftUI
+import UIKit
 
 /// How the farm is being looked at: turned by `yaw`, tilted by `pitch`, and zoomed.
 struct FarmCamera: Equatable {
@@ -41,6 +42,9 @@ struct FarmSceneView: View {
 
             let key = DirectionalLight()
             key.light.intensity = 2600
+            key.light.color = UIColor(hex: 0xFFF4E0)
+            // Soft shadows under the palms and buildings give the farm its depth.
+            key.shadow = DirectionalLightComponent.Shadow(maximumDistance: 40, depthBias: 2)
             key.look(at: .zero, from: [-4.5, 8, 4], relativeTo: nil)
             content.add(key)
             let fill = DirectionalLight()

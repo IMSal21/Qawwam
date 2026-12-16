@@ -5,6 +5,11 @@ on:
     branches-ignore: [screenshots]
   workflow_dispatch:
 
+# A newer push to the same branch replaces the run still going.
+concurrency:
+  group: ios-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: write
   pull-requests: write
@@ -12,7 +17,8 @@ permissions:
 jobs:
   build:
     name: iOS app (macOS)
-    runs-on: macos-15
+    # macOS 26 images default to Xcode 26, which Apple requires for App Store uploads since 28 April 2026.
+    runs-on: macos-26
     steps:
       - uses: actions/checkout@v4
       - name: Show Xcode
@@ -26,23 +32,39 @@ jobs:
           set -o pipefail
           xcodebuild build -project Falah.xcodeproj -scheme Falah \
             -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO | tail -n 80
+      - name: Check the privacy manifests are in the app
+        run: |
+          app=$(find ~/Library/Developer/Xcode/DerivedData -type d -name Falah.app -path "*iphonesimulator*" | head -1)
+          test -f "$app/PrivacyInfo.xcprivacy"
+          test -f "$app/PlugIns/FalahWidgets.appex/PrivacyInfo.xcprivacy"
+          echo "Both privacy manifests are in $app"
       - name: Pick an iPhone simulator
+        # The iPhone 17 Pro Max has the 6.9-inch screen the App Store asks screenshots for, so every screenshot
+        # CI takes is store-sized. Falls back to the newest iPhone if that model is missing.
         run: |
           device=$(xcrun simctl list devices available -j | python3 -c '
           import json, sys
           devices = json.load(sys.stdin)["devices"]
-          ios = sorted((runtime, d["udid"]) for runtime, list_ in devices.items() if "iOS" in runtime
-                       for d in list_ if d["name"].startswith("iPhone"))
-          print(ios[-1][1] if ios else "")')
+          ios = sorted((runtime, d["name"] == "iPhone 17 Pro Max", d["udid"]) for runtime, list_ in devices.items()
+                       if "iOS" in runtime for d in list_ if d["name"].startswith("iPhone"))
+          print(ios[-1][2] if ios else "")')
           if [ -z "$device" ]; then
             runtime=$(xcrun simctl list runtimes available -j | python3 -c '
           import json, sys
           ios = [r["identifier"] for r in json.load(sys.stdin)["runtimes"] if r["platform"] == "iOS"]
           print(ios[-1])')
-            device=$(xcrun simctl create "Falah iPhone" "iPhone 16" "$runtime")
+            device=$(xcrun simctl create "Falah iPhone" "iPhone 17 Pro Max" "$runtime")
           fi
           echo "Using simulator $device"
           echo "SIMULATOR_ID=$device" >> "$GITHUB_ENV"
+      - name: Boot the simulator
+        # Booting before the tests avoids the UI test runner failing to start on a cold simulator
+        # (AXDisableAccessibilityOnTermination), and the status bar override keeps screenshots store-ready.
+        run: |
+          xcrun simctl boot "$SIMULATOR_ID" || true
+          xcrun simctl bootstatus "$SIMULATOR_ID" -b
+          xcrun simctl status_bar "$SIMULATOR_ID" override --time 9:41 --batteryState charged --batteryLevel 100 \
+            --cellularMode active --cellularBars 4 --wifiBars 3
       - name: Test on an iPhone simulator
         run: |
           set -o pipefail
@@ -78,12 +100,19 @@ jobs:
           shots="$RUNNER_TEMP/shots"
           git init -q "$shots" && cd "$shots"
           git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          if git fetch -q --depth 1 origin screenshots; then git checkout -q -b screenshots FETCH_HEAD; else git checkout -q --orphan screenshots; fi
-          mkdir -p "$GITHUB_SHA" && cp "$GITHUB_WORKSPACE"/build/screenshots/*.png "$GITHUB_SHA"/
-          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" add -A
-          git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" \
-            commit -q -m "Screenshots for ${GITHUB_SHA}"
-          git push -q origin screenshots
+          # Runs on other branches push to the same branch at the same time, so a rejected push starts again from
+          # the new tip. Each run only adds its own folder, so there is never a conflict.
+          for attempt in 1 2 3 4 5; do
+            if git fetch -q --depth 1 origin screenshots; then git checkout -q -B screenshots FETCH_HEAD; else git checkout -q --orphan screenshots; fi
+            mkdir -p "$GITHUB_SHA" && cp "$GITHUB_WORKSPACE"/build/screenshots/*.png "$GITHUB_SHA"/
+            git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" add -A
+            git -c user.name="github-actions" -c user.email="github-actions@users.noreply.github.com" \
+              commit -q -m "Screenshots for ${GITHUB_SHA}"
+            if git push -q origin screenshots; then break; fi
+            [ "$attempt" -lt 5 ] || exit 1
+            echo "Push rejected, trying again from the new tip ($attempt)"
+            sleep $((attempt * 3))
+          done
           base="https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/screenshots/${GITHUB_SHA}"
           {
             echo "### Screenshots for ${GITHUB_SHA:0:7}"

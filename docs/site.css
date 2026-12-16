@@ -1,0 +1,15 @@
+:root { --ink: #2B2A26; --muted: #6E6A60; --bg: #FBF7EF; --line: #E6DDCB; --accent: #2F6B4F; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 17px/1.75 "IBM Plex Sans Arabic", -apple-system, "SF Arabic", "Segoe UI", Tahoma, sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 40px 22px 64px; }
+header { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+header img { width: 56px; height: 56px; border-radius: 13px; }
+h1 { font-size: 28px; margin: 0; }
+h2 { font-size: 20px; margin: 32px 0 6px; color: var(--accent); }
+p, li { margin: 6px 0; }
+.muted { color: var(--muted); font-size: 15px; }
+nav { margin: 18px 0 8px; font-size: 15px; }
+nav a { color: var(--accent); }
+section[lang="en"] { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 24px; }
+a { color: var(--accent); }

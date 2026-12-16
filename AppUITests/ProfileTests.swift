@@ -43,7 +43,9 @@ final class ProfileTests: XCTestCase {
         keepScreenshot(app, name: "profile-ar")
 
         let row = app.buttons["city-row"]
-        scroll(app, to: row)
+        scroll(app, to: app.descendants(matching: .any)["support-row"])
+        XCTAssertTrue(app.descendants(matching: .any)["privacy-row"].exists)
+        XCTAssertTrue(app.descendants(matching: .any)["support-row"].label.contains("الدعم والتواصل"))
         keepScreenshot(app, name: "profile-settings-ar")
         row.tap()
         XCTAssertTrue(app.staticTexts["أين تسكن؟"].waitForExistence(timeout: 5))
@@ -68,7 +70,8 @@ final class ProfileTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["30-day bonus in 18 days"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["This week"].exists)
         keepScreenshot(app, name: "profile-en")
-        scroll(app, to: app.buttons["city-row"])
+        scroll(app, to: app.descendants(matching: .any)["support-row"])
+        XCTAssertTrue(app.descendants(matching: .any)["privacy-row"].label.contains("Privacy Policy"))
         keepScreenshot(app, name: "profile-settings-en")
         app.buttons["city-row"].tap()
         XCTAssertTrue(app.staticTexts["Where do you live?"].waitForExistence(timeout: 5))

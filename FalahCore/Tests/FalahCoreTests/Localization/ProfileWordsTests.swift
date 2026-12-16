@@ -59,5 +59,9 @@ import Testing
         #expect(Self.arabic.cityRow == "المدينة")
         #expect(Self.english.settings == "Settings")
         #expect(Self.english.cityRow == "City")
+        #expect(Self.arabic.privacyPolicy == "سياسة الخصوصية")
+        #expect(Self.arabic.support == "الدعم والتواصل")
+        #expect(Self.english.privacyPolicy == "Privacy Policy")
+        #expect(Self.english.support == "Support")
     }
 }

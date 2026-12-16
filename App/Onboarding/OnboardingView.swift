@@ -210,7 +210,8 @@ struct OnboardingView: View {
                 .foregroundStyle(Theme.palm)
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .accessibilityIdentifier("sign-in-later")
-            Text(words.termsNote).font(Theme.text(12)).foregroundStyle(Theme.muted)
+            Link(destination: AppLinks.privacy) { Text(words.termsNote).underline() }
+                .font(Theme.text(12)).foregroundStyle(Theme.muted)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
         }

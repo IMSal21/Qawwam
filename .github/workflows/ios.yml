@@ -73,7 +73,8 @@ jobs:
             CODE_SIGNING_ALLOWED=NO | tee "$RUNNER_TEMP/test.log" | tail -n 80
       - name: Show failed assertions
         if: failure()
-        run: grep -E "error: |failed \(" "$RUNNER_TEMP/test.log" | head -n 60 || true
+        run: |
+          grep -E "error: |failed \(" "$RUNNER_TEMP/test.log" | head -n 60 || true
       - name: Export screenshots
         if: success()
         run: |

@@ -18,11 +18,13 @@ struct FarmCamera: Equatable {
 }
 
 /// The 3D farm. Drag to turn and tilt, pinch to zoom, tap a plot to select its day.
+/// With `turnOnly`, as on the main screen, only a sideways drag turns it, so an up-and-down drag still scrolls.
 struct FarmSceneView: View {
     let plots: [Plot]
     let buildings: [Building]
     let selected: DayKey
     @Binding var camera: FarmCamera
+    var turnOnly = false
     let onSelect: (DayKey) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -80,12 +82,13 @@ struct FarmSceneView: View {
                 }
         )
         .simultaneousGesture(
-            DragGesture(minimumDistance: 6)
+            DragGesture(minimumDistance: turnOnly ? 12 : 6)
                 .onChanged { value in
+                    if turnOnly && abs(value.translation.width) < abs(value.translation.height) { return }
                     let dx = Float(value.translation.width - dragStart.width)
                     let dy = Float(value.translation.height - dragStart.height)
                     camera.turn(by: dx * 0.011)
-                    camera.tilt(by: dy * 0.006)
+                    if !turnOnly { camera.tilt(by: dy * 0.006) }
                     dragStart = value.translation
                 }
                 .onEnded { _ in dragStart = .zero }

@@ -67,11 +67,12 @@ final class OnboardingTests: XCTestCase {
         app.buttons["sign-in-apple"].tap()
 
         XCTAssertTrue(app.staticTexts.matching(label(containing: "جدة")).firstMatch.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.tabBars.buttons["المزرعة"].exists)
+        XCTAssertTrue(app.tabBars.buttons["اليوم"].exists)
+        XCTAssertFalse(app.tabBars.buttons["المزرعة"].exists)
 
         app.terminate()
         let again = launch(language: "ar", locale: "ar_SA", reset: false)
-        XCTAssertTrue(again.tabBars.buttons["المزرعة"].waitForExistence(timeout: 10))
+        XCTAssertTrue(again.tabBars.buttons["اليوم"].waitForExistence(timeout: 10))
         XCTAssertFalse(again.staticTexts["ما الذي جاء بك إلى فلاح؟"].exists)
         XCTAssertTrue(again.staticTexts.matching(label(containing: "جدة")).firstMatch.exists)
         again.tabBars.buttons["ملفي"].tap()
@@ -99,7 +100,7 @@ final class OnboardingTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Save your farm"].waitForExistence(timeout: 5))
         keepScreenshot(app, name: "onb-save-en")
         app.buttons["sign-in-later"].tap()
-        XCTAssertTrue(app.tabBars.buttons["Farm"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.tabBars.buttons["Today"].waitForExistence(timeout: 5))
         app.tabBars.buttons["Profile"].tap()
         XCTAssertTrue(app.otherElements["save-card"].waitForExistence(timeout: 5))
     }

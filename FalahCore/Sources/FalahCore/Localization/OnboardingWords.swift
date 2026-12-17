@@ -26,6 +26,10 @@ extension Words {
 
     // MARK: Step 1
 
+    /// The app's slogan, from the adhan. It stays in Arabic in both languages.
+    public var slogan: String { "حيّ على الفلاح" }
+    /// What the slogan means, shown under it in English only.
+    public var sloganMeaning: String? { language == .arabic ? nil : "Come to success" }
     public var welcome: String { pick("أهلاً بك في فلاح", "Welcome to Falah") }
     public var whyTitle: String { pick("ما الذي جاء بك إلى فلاح؟", "What brings you to Falah?") }
     public var whySubtitle: String {

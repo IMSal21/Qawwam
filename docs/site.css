@@ -13,3 +13,4 @@ nav { margin: 18px 0 8px; font-size: 15px; }
 nav a { color: var(--accent); }
 section[lang="en"] { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 24px; }
 a { color: var(--accent); }
+.slogan { font-family: "Reem Kufi", "IBM Plex Sans Arabic", serif; font-size: 22px; font-weight: 600; color: #7A520B; margin: 4px 0 12px; }

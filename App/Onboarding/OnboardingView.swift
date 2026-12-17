@@ -89,6 +89,7 @@ struct OnboardingView: View {
     private var whyStep: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 10) {
+                slogan
                 Text(words.welcome).font(Theme.text(15, .semibold)).foregroundStyle(Theme.palm)
                 titles(words.whyTitle, words.whySubtitle)
                 ForEach(OnboardingReason.allCases, id: \.self) { reason in
@@ -97,6 +98,20 @@ struct OnboardingView: View {
             }
         }
         .scrollBounceBehavior(.basedOnSize)
+    }
+
+    /// حيّ على الفلاح, with its meaning under it in English.
+    private var slogan: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(words.slogan)
+                .font(Theme.heading(22))
+                .foregroundStyle(Theme.goldText)
+            if let meaning = words.sloganMeaning {
+                Text(meaning).font(Theme.text(13)).foregroundStyle(Theme.muted)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityIdentifier("slogan")
     }
 
     private func reasonCard(_ reason: OnboardingReason) -> some View {

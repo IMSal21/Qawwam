@@ -23,7 +23,7 @@ struct NextPrayerSmallView: View {
                 HStack(alignment: .center, spacing: 6) {
                     VStack(alignment: .leading, spacing: 0) {
                         Text(state.hijriDate).font(Theme.text(12, .bold)).foregroundStyle(Theme.ink)
-                        Text("\(state.weekday) · \(state.gregorianShort)")
+                        Text(verbatim: "\(state.weekday) · \(state.gregorianShort)")
                             .font(Theme.text(11, .medium)).foregroundStyle(Theme.muted)
                     }
                     .lineLimit(1)
@@ -65,7 +65,7 @@ struct HijriDateSmallView: View {
                     .font(Theme.heading(18))
                     .foregroundStyle(Theme.goldSoft)
                     .padding(.top, -6)
-                Text("\(state.hijriYear) · \(state.gregorianShort)")
+                Text(verbatim: "\(state.hijriYear) · \(state.gregorianShort)")
                     .font(Theme.text(11, .medium))
                     .foregroundStyle(.white.opacity(0.7))
                 Spacer(minLength: 4)

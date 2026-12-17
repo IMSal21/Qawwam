@@ -2,7 +2,7 @@ import FalahCore
 import SwiftUI
 import WidgetKit
 
-/// Onboarding on the first launch, then the tab bar: today, farm, profile.
+/// Onboarding on the first launch, then the tab bar: the main screen (today and the farm) and the profile.
 struct RootView: View {
     let store: TodayStore
     @Environment(\.scenePhase) private var scenePhase
@@ -57,10 +57,8 @@ struct RootView: View {
     private var tabs: some View {
         let words = store.words
         return TabView {
-            TodayView(store: store)
+            HomeView(store: store)
                 .tabItem { Label(words.today, systemImage: "checkmark.circle") }
-            FarmView(store: store)
-                .tabItem { Label(words.farm, systemImage: "leaf") }
             ProfileView(store: store)
                 .tabItem { Label(words.profile, systemImage: "person") }
         }

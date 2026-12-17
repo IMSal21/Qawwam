@@ -71,6 +71,11 @@ final class TodayStore {
         TodayState(log: log, days: days, words: words, city: words.cityName(city), now: now)
     }
 
+    /// What the main screen adds to `state`: the sky, the arc, the action card and this week.
+    var homeState: HomeState {
+        HomeState(log: log, days: days, words: words, now: now)
+    }
+
     /// What the widgets show, or nil before onboarding, as in the widget extension.
     var widgetState: WidgetState? {
         let days = self.days

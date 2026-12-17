@@ -70,11 +70,22 @@ jobs:
           set -o pipefail
           xcodebuild test -project Falah.xcodeproj -scheme Falah \
             -destination "id=$SIMULATOR_ID" -resultBundlePath build/Results.xcresult \
-            CODE_SIGNING_ALLOWED=NO | tee "$RUNNER_TEMP/test.log" | tail -n 80
-      - name: Show failed assertions
+            CODE_SIGNING_ALLOWED=NO | tail -n 80
+      - name: Show why tests failed
         if: failure()
         run: |
-          grep -E "error: |failed \(" "$RUNNER_TEMP/test.log" | head -n 60 || true
+          xcrun xcresulttool get test-results tests --path build/Results.xcresult --compact \
+            | python3 -c '
+          import json, sys
+          def walk(node, test=""):
+              if node.get("nodeType") == "Test Case":
+                  test = node.get("name", "")
+              if node.get("nodeType") == "Failure Message":
+                  print(test, "->", node.get("name", ""))
+              for child in node.get("children", []):
+                  walk(child, test)
+          for node in json.load(sys.stdin).get("testNodes", []):
+              walk(node)' || true
       - name: Export screenshots
         if: success()
         run: |

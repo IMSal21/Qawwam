@@ -70,7 +70,7 @@ struct HomeView: View {
                 ) { day in
                     selectedDay = day
                 }
-                .frame(height: 236)
+                .frame(height: 220)
                 .brightness(home.sky == .night ? -0.22 : 0)
                 .onTapGesture(count: 2) { withAnimation(.easeOut(duration: 0.3)) { camera = Self.startCamera } }
                 .accessibilityElement(children: .ignore)
@@ -108,7 +108,7 @@ struct HomeView: View {
                     .accessibilityAddTraits(.isModal)
             }
         }
-        .frame(height: 444)
+        .frame(height: 428)
         .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 34, bottomTrailingRadius: 34))
         .animation(.easeOut(duration: 0.25), value: selectedDay)
     }

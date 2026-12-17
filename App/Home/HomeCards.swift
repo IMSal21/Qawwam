@@ -146,7 +146,8 @@ struct PrayerStripView: View {
                 }
                 .buttonStyle(.plain)
                 .disabled(row.pill == .upcoming)
-                .accessibilityLabel("\(row.name)، \(row.pillText)")
+                .accessibilityLabel(row.name)
+                .accessibilityValue(row.pillText)
                 .accessibilityIdentifier("prayer-\(row.prayer)")
             }
         }

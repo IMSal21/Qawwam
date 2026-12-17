@@ -25,6 +25,11 @@ final class ScreenshotTests: XCTestCase {
         add(shot)
     }
 
+    /// A prayer's status as the strip reads it out.
+    private func status(_ app: XCUIApplication, _ id: String) -> String {
+        app.buttons[id].value as? String ?? ""
+    }
+
     func testTodayInArabic() {
         let app = launch(language: "ar", locale: "ar_SA")
         XCTAssertTrue(app.staticTexts["حان وقت العصر"].waitForExistence(timeout: 10))
@@ -51,7 +56,7 @@ final class ScreenshotTests: XCTestCase {
     func testPrayingAsrGrowsTodaysPalm() {
         let app = launch(language: "ar", locale: "ar_SA")
         XCTAssertTrue(app.buttons["صلّيت"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.buttons["prayer-asr"].label.hasPrefix("العصر، حان وقتها"))
+        XCTAssertTrue(status(app, "prayer-asr").hasPrefix("حان وقتها"))
 
         app.buttons["صلّيت"].tap()
 
@@ -59,7 +64,7 @@ final class ScreenshotTests: XCTestCase {
         keepScreenshot(app, name: "today-ar-after")
         XCTAssertTrue(app.staticTexts["التالي: المغرب"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["صلاتان وتكتمل نخلة اليوم"].exists)
-        XCTAssertEqual(app.buttons["prayer-asr"].label, "العصر، في وقتها")
+        XCTAssertEqual(status(app, "prayer-asr"), "في وقتها")
         XCTAssertFalse(app.buttons["صلّيت"].exists)
     }
 
@@ -74,7 +79,7 @@ final class ScreenshotTests: XCTestCase {
         keepScreenshot(app, name: "prayer-sheet-ar")
         undo.tap()
         XCTAssertTrue(app.buttons["prayer-fajr"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.buttons["prayer-fajr"].label.hasPrefix("الفجر، لم تُسجَّل"))
+        XCTAssertTrue(status(app, "prayer-fajr").hasPrefix("لم تُسجَّل"))
     }
 
     func testUpcomingPrayersCantBeOpened() {

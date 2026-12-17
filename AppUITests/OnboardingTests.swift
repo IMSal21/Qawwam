@@ -72,7 +72,7 @@ final class OnboardingTests: XCTestCase {
 
         app.terminate()
         let again = launch(language: "ar", locale: "ar_SA", reset: false)
-        XCTAssertTrue(again.tabBars.buttons["المزرعة"].waitForExistence(timeout: 10))
+        XCTAssertTrue(again.tabBars.buttons["اليوم"].waitForExistence(timeout: 10))
         XCTAssertFalse(again.staticTexts["ما الذي جاء بك إلى فلاح؟"].exists)
         XCTAssertTrue(again.staticTexts.matching(label(containing: "جدة")).firstMatch.exists)
         again.tabBars.buttons["ملفي"].tap()

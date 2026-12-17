@@ -1,0 +1,150 @@
+import Foundation
+import Testing
+
+@testable import FalahCore
+
+private typealias F = ScoringFixtures
+private let arabic = Words(.arabic)
+private let english = Words(.english)
+
+private func home(_ log: PrayerLog, days count: Int, at now: Date, words: Words = arabic) -> HomeState {
+    HomeState(log: log, days: F.days(count), words: words, now: now)
+}
+
+@Suite struct HomeStateTests {
+    // MARK: Sky and sun
+
+    @Test func skyFollowsThePrayerTimes() {
+        let log = PrayerLog()
+        #expect(home(log, days: 1, at: F.at(0, 5, 30)).sky == .dawn)
+        #expect(home(log, days: 1, at: F.at(0, 9)).sky == .day)
+        #expect(home(log, days: 1, at: F.at(0, 15, 30)).sky == .afternoon)
+        #expect(home(log, days: 1, at: F.at(0, 18)).sky == .sunset)
+        #expect(home(log, days: 1, at: F.at(0, 20)).sky == .night)
+        #expect(home(log, days: 1, at: F.at(0, 26)).sky == .night)
+    }
+
+    @Test func sunMovesBetweenTheStops() {
+        let log = PrayerLog()
+        #expect(home(log, days: 1, at: F.at(0, 5, 20)).sunPosition == 0)
+        #expect(home(log, days: 1, at: F.at(0, 12)).sunPosition == 1)
+        // Halfway from Asr (15:10) to Maghrib (17:30).
+        #expect(home(log, days: 1, at: F.at(0, 16, 20)).sunPosition == 2.5)
+        #expect(home(log, days: 1, at: F.at(0, 21)).sunPosition == 4)
+    }
+
+    @Test func stopsAreColouredByStatus() {
+        var log = PrayerLog()
+        F.pray(.fajr, on: 0, in: &log)
+        F.pray(.dhuhr, on: 0, .late, in: &log)
+        let state = home(log, days: 1, at: F.at(0, 15, 30))
+        #expect(state.stops.map(\.segment) == [.onTime, .late, .due, .upcoming, .upcoming])
+        #expect(state.stops.map(\.name) == ["الفجر", "الظهر", "العصر", "المغرب", "العشاء"])
+        #expect(state.todayStage == 2)
+    }
+
+    // MARK: Action card
+
+    @Test func duePrayerShowsWhatItEarns() {
+        var log = PrayerLog()
+        F.pray(.fajr, on: 0, in: &log)
+        F.pray(.dhuhr, on: 0, .late, in: &log)
+        let action = home(log, days: 1, at: F.at(0, 15, 30)).action
+        #expect(action.prayer == .asr)
+        #expect(action.title == "حان وقت العصر")
+        #expect(action.subtitle == "باقي ساعة و10 دقائق قبل اصفرار الشمس")
+        #expect(action.stake == "تكبر نخلتك للمرحلة 3 · +10")
+        #expect(action.tone == .grow)
+    }
+
+    @Test func aPrayerPastItsTimeEarnsLatePoints() {
+        var log = PrayerLog()
+        F.pray(.fajr, on: 0, in: &log)
+        F.pray(.dhuhr, on: 0, in: &log)
+        let action = home(log, days: 1, at: F.at(0, 16, 50)).action
+        #expect(action.prayer == .asr)
+        #expect(action.title == "لم تُسجَّل العصر · تُحسب متأخرة")
+        #expect(action.subtitle == "التالي: المغرب")
+        #expect(action.stake == "تكبر نخلتك للمرحلة 3 · +5")
+    }
+
+    @Test func betweenPrayersCountsWhatIsLeft() {
+        var log = PrayerLog()
+        for prayer in [Prayer.fajr, .dhuhr, .asr] { F.pray(prayer, on: 0, in: &log) }
+        let action = home(log, days: 1, at: F.at(0, 16)).action
+        #expect(action.prayer == nil)
+        #expect(action.title == "التالي: المغرب")
+        #expect(action.stake == "صلاتان وتكتمل نخلة اليوم")
+    }
+
+    @Test func allFiveOnTimeIsAFruitingDay() {
+        var log = PrayerLog()
+        F.prayAll(on: [0], in: &log)
+        let action = home(log, days: 1, at: F.at(0, 20)).action
+        #expect(action.prayer == nil)
+        #expect(action.title == "أتممت صلوات اليوم")
+        #expect(action.subtitle == "+75 نقطة اليوم")
+        #expect(action.stake == "نخلة مثمرة اليوم")
+        #expect(action.tone == .gold)
+    }
+
+    @Test func allFiveWithOneLateIsACompletePalm() {
+        var log = PrayerLog()
+        F.prayAll(on: [0], in: &log)
+        F.pray(.isha, on: 0, .late, in: &log)
+        let action = home(log, days: 1, at: F.at(0, 20), words: english).action
+        #expect(action.stake == "Today's palm is complete")
+        #expect(action.subtitle == "+45 points today")
+    }
+
+    @Test func jumuahEarnsFiveTimesAsMuch() {
+        var log = PrayerLog()
+        F.prayAll(on: [0], in: &log)
+        F.pray(.fajr, on: 1, in: &log)
+        // Day 1 is Friday 2 January 2026.
+        let action = home(log, days: 2, at: F.at(1, 12, 30)).action
+        #expect(action.title == "حان وقت الجمعة")
+        #expect(action.stake == "تكبر نخلتك للمرحلة 2 · +50")
+    }
+
+    // MARK: Week and goal
+
+    @Test func weekShowsTheLastSevenDays() {
+        var log = PrayerLog()
+        F.prayAll(on: 0..<9, in: &log)
+        try! log.unmark(.isha, in: F.day(4), at: F.at(4, 19, 5))
+        F.pray(.dhuhr, on: 7, .late, in: &log)
+        F.pray(.fajr, on: 9, in: &log)
+        let state = home(log, days: 10, at: F.at(9, 9))
+        // Days 3 to 9: Sunday 4 January to Saturday 10 January 2026.
+        #expect(state.week.map(\.label) == ["أحد", "إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "اليوم"])
+        #expect(state.week.map(\.state) == [.fruiting, .wilted, .fruiting, .fruiting, .grown, .fruiting, .growing])
+        #expect(state.week.map(\.isToday) == [false, false, false, false, false, false, true])
+        #expect(state.week[1].spoken == "الاثنين: ذابلة · فاتت صلاة واحدة")
+        #expect(state.week[6].spoken == "السبت: نبتة تنمو · المرحلة 1 من 5")
+    }
+
+    @Test func daysBeforeTheFirstDayAreBareSoil() {
+        let state = home(PrayerLog(), days: 2, at: F.at(1, 9), words: english)
+        #expect(state.week.map(\.state) == [.unused, .unused, .unused, .unused, .unused, .wilted, .growing])
+        #expect(state.week.last?.label == "Today")
+        #expect(state.week.first?.label == "Sat")
+    }
+
+    @Test func goalCountsTowardTheNextBuilding() {
+        var log = PrayerLog()
+        F.prayAll(on: 0..<12, in: &log)
+        let state = home(log, days: 13, at: F.at(12, 9))
+        #expect(state.streakText == "12 يومًا متتالية")
+        #expect(state.goalText == "الفناء بعد 18 يومًا")
+        #expect(abs(state.goalProgress - 5.0 / 23.0) < 0.0001)
+    }
+
+    @Test func noGoalOnceTheMosqueIsBuilt() {
+        var log = PrayerLog()
+        F.prayAll(on: 0..<100, in: &log)
+        let state = home(log, days: 101, at: F.at(100, 9))
+        #expect(state.goalText == nil)
+        #expect(state.goalProgress == 1)
+    }
+}

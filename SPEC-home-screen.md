@@ -1,0 +1,113 @@
+# Spec: home screen (the farm on the main screen)
+
+Replaces the today screen and the farm tab with one main screen built around the farm.
+Built from the clickable prototype Meshari approved on 2026-12-17 ([Falah main screen prototype](https://claude.ai/artifact/MANEEEpG6tmXtxbxTVaWsY)).
+Depends on: `today-screen`, `farm-screen`, `world`, `scoring`, `localization` (all merged).
+Status: **approved by Meshari, 2026-12-17** (prototype and interactive farm)
+
+## Objective
+
+Meshari found the farm, which sat on its own tab, wasn't engaging enough next to prayer logging. The new main screen shows each logged prayer growing something you can see, so the farm and the prayers sit on one screen and feel like one thing.
+
+## Assumptions
+
+1. The tab bar keeps two tabs, **اليوم** and **ملفي**. The farm tab goes away. The whole month's farm, its plots and its buildings are still there, on the main screen.
+2. The farm on the main screen is the real 3D farm and stays interactive without a separate screen. A sideways swipe turns it, a pinch zooms it, a tap on a plot opens that day's card over the farm, and a double tap puts the camera back. It doesn't tilt, so swiping up and down still scrolls the screen.
+3. The sky and the sun follow the real prayer times of the user's city (Umm al-Qura), not the clock: dawn from Fajr to sunrise, day until Asr, afternoon until Maghrib, sunset until Isha, and night after Isha.
+4. Points shown before you pray use the scoring rules: +10 within the prayer's time, +5 after it, and Jumu'ah counted five times, as scoring already does.
+5. The rows' actions (undo, late or on time, congregation) move into a sheet that opens when you tap a prayer. The words are the ones the rows use today.
+6. Browsing earlier months is left for later. Nothing else in the app changes: widgets, onboarding, profile and account stay as they are.
+
+## What the screen shows, top to bottom
+
+**Hero (the sky and the farm, full width)**
+- The sky's colours follow the time of day (assumption 3), with the moon and a darker farm at night.
+- Title "اليوم", the weekday and Hijri date, the Gregorian date and city, and the streak pill: all as today.
+- An arc across the sky with the five prayers as stops, Fajr first (on the right in Arabic). Each stop is coloured by status like the ring. The sun sits on the arc where the time of day is.
+- The 3D farm. Today's plot is outlined, with a "نخلة اليوم" label while a prayer is due.
+- Two chips on the farm: "25 نخلة · 15 مثمرة" and the hint "اسحب للتدوير · اضغط على يوم".
+- **Tap a plot:** a card opens over the farm with that day's Hijri and Gregorian dates, an "اليوم" badge on today, its status line ("نخلة مثمرة · الخمس في وقتها" and so on, as on the farm screen today), and its five prayers as chips. Tapping outside the card closes it.
+
+**Action card** (overlapping the hero's bottom edge)
+- A small ring with "2 من 5".
+- While a prayer is due: "حان وقت العصر", the time left ("باقي 12 دقيقة قبل اصفرار الشمس"), what praying it earns ("تكبر نخلتك للمرحلة 3 · +10"), and the **صلّيت** button.
+- Between prayers: "التالي: المغرب", when it starts, and "صلاتان وتكتمل نخلة اليوم".
+- After all five: "أتممت صلوات اليوم", the day's points, and "نخلة مثمرة اليوم" if all five were on time, or "اكتملت نخلة اليوم" otherwise.
+- If a prayer was missed today: "ذبلت نخلة اليوم · ما بقي من صلوات يُحسب لك". It's gentle, with no red banner.
+
+**Logging a prayer**
+- Today's palm grows in the 3D farm (the farm screen's grow animation). A message, "نمت نخلتك! المرحلة 3 من 5", shows over the farm with the points earned, for about two seconds.
+- With Reduce Motion on, nothing animates, but the message still shows.
+
+**This week card**
+- The last seven days ending today, oldest first: a small palm for each, coloured by its plot state (fruiting, full, wilted or before you started). Today is dashed until it's complete.
+- The streak in words: "12 يومًا متتالية".
+- The next building and a progress bar from the last building's badge to the next one: "الفناء بعد 18 يومًا". Hidden once the mosque is unlocked.
+
+**Prayers strip**
+- Five chips, each with a status icon, the name (الجمعة on Fridays) and the time. The due prayer is highlighted.
+- Tapping a logged prayer opens a sheet with: in congregation (a switch), "صلّيتها في وقتها" or "أعدها متأخرة", and تراجع. Tapping the due prayer opens a sheet with صلّيت and the congregation checkbox. Upcoming prayers do nothing.
+
+**Live updates:** the same store and clock as now. A prayer logged from a widget shows when the app comes back.
+
+English mirrors all of it left to right with the English words. The farm itself doesn't flip.
+
+## Interface
+
+New pure logic in `FalahCore/Sources/FalahCore/Home/`, tested on Linux:
+
+```swift
+/// Everything the main screen adds on top of `TodayState` and `FarmScreenState`. No UI.
+public struct HomeState: Equatable, Sendable {
+    public enum Sky: Equatable, Sendable { case dawn, day, afternoon, sunset, night }
+    public struct Stop: Equatable, Sendable, Identifiable { prayer, name, segment: RingSegment }
+    public struct ActionCard: Equatable, Sendable { title, subtitle, stake: String; prayer: Prayer? ; tone: Tone }
+    public struct WeekDay: Equatable, Sendable, Identifiable { day: DayKey, label: String, state: PlotState, isToday: Bool, spoken: String }
+    public let sky: Sky
+    public let stops: [Stop]
+    public let sunPosition: Double     // 0 at Fajr … 4 at Isha, between stops by time
+    public let action: ActionCard
+    public let todayStage: Int
+    public let week: [WeekDay]
+    public let streakText: String
+    public let goalText: String?
+    public let goalProgress: Double    // 0…1
+    public init(log: PrayerLog, days: [PrayerDay], words: Words, now: Date)
+}
+extension Words { func palmGrew(stage: Int) -> String; func growsTo(stage: Int, points: Int) -> String; … }
+```
+
+In the app: `HomeView` (replaces `TodayView` and the farm tab), `SkyArcView`, `HomeFarmView` (wraps `FarmSceneView` with turn-only gestures and the day card), `PrayerStripView` and `PrayerSheet`. `FarmView`'s day card and chips move to a shared file.
+
+## Commands, structure, style
+
+Same as before. Core: `swift test --package-path FalahCore` and `swift format lint --recursive --strict --configuration FalahCore/.swift-format FalahCore`. App: CI runs `xcodegen` and `xcodebuild test`.
+
+## Testing Strategy
+
+- **Unit tests (test-first)** on `HomeState` with hand-built days (`ScoringFixtures`) and the mockup scene:
+  - the sky at each part of the day, and the sun's position between stops;
+  - the stops' colours;
+  - the action card when a prayer is due, after its time (+5), between prayers, after all five, and after a missed prayer;
+  - Jumu'ah points;
+  - the week's seven days and labels;
+  - the goal text and progress, and no goal once the mosque is unlocked.
+- **Words tests** for every new phrase in Arabic and English, including counts (صلاة واحدة, صلاتان, 3 صلوات).
+- **UI tests:** the main screen shows "حان وقت العصر" and "تكبر نخلتك للمرحلة 3 · +10". Tapping صلّيت shows "نمت نخلتك! المرحلة 3 من 5" and then "التالي: المغرب". Tapping Fajr opens the sheet with تراجع. Arabic and English screenshots go on the pull request.
+
+## Boundaries
+
+- **Always:** all numbers and words come from `FalahCore`; time is passed in; Arabic first.
+- **Ask first:** taking out the farm's 3D, or changing scoring.
+- **Never:** store anything about the farm or the sky apart from the log.
+
+## Success Criteria
+
+- [ ] The Arabic screenshot matches the prototype's main screen.
+- [ ] Logging, undo, late or on time, and congregation all work from the new screen and are saved.
+- [ ] Turning, zooming and tapping a day work on the main screen (gestures wait for a phone).
+- [ ] Unit and UI tests pass in CI.
+
+## Open questions
+
+None.

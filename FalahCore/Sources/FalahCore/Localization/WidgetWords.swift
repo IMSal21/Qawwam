@@ -157,4 +157,30 @@ extension Words {
     public func after(minutes: Int) -> String {
         pick("بعد \(short(minutes: minutes))", "in \(short(minutes: minutes))")
     }
+
+    /// "مضى على العصر" / "Since Asr".
+    public func sinceCaption(_ prayerName: String) -> String {
+        pick("مضى على \(prayerName)", "Since \(prayerName)")
+    }
+
+    /// "باقي على المغرب" / "Until Maghrib".
+    public func untilCaption(_ prayerName: String) -> String {
+        pick("باقي على \(prayerName)", "Until \(prayerName)")
+    }
+
+    /// Hours and minutes as a clock: "1:49", "0:34".
+    public func clock(minutes total: Int) -> String {
+        let minutes = max(total, 0) % 60
+        return "\(number(max(total, 0) / 60)):\(minutes < 10 ? "0" : "")\(minutes)"
+    }
+
+    /// "مضى 0:34 · باقي 1:49" / "0:34 ago · 1:49 left".
+    public func sinceUntil(since: String, until: String) -> String {
+        pick("مضى \(since) · باقي \(until)", "\(since) ago · \(until) left")
+    }
+
+    /// "بعد 1:49" / "in 1:49".
+    public func after(clock: String) -> String {
+        pick("بعد \(clock)", "in \(clock)")
+    }
 }

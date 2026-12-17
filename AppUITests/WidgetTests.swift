@@ -32,14 +32,13 @@ final class WidgetTests: XCTestCase {
     func testHomeWidgetsInArabic() {
         let app = launch(language: "ar", locale: "ar_SA")
         XCTAssertTrue(element(app, containing: "حان وقت العصر").waitForExistence(timeout: 10))
-        // Every widget shows the date; none counts down in words.
+        // Every widget shows the date, and how long since the last adhan and until the next.
         XCTAssertTrue(element(app, containing: "30 جمادى الأولى").exists)
         XCTAssertTrue(element(app, containing: "10 نوفمبر").exists)
-        XCTAssertFalse(element(app, containing: "باقي").exists)
         XCTAssertTrue(element(app, containing: "صُلّيت 2 من 5 صلوات اليوم").exists)
         XCTAssertTrue(element(app, containing: "12 يومًا").exists)
-        XCTAssertTrue(element(app, containing: "قبل").exists)
-        XCTAssertTrue(element(app, containing: "بعد").exists)
+        XCTAssertTrue(element(app, containing: "مضى على العصر").exists)
+        XCTAssertTrue(element(app, containing: "باقي على المغرب").exists)
         XCTAssertTrue(element(app, containing: "نخلة اليوم").exists)
         XCTAssertTrue(element(app, containing: "صلِّ العصر لتكبر نخلتك").exists)
         XCTAssertTrue(element(app, containing: "بلا صلاة فائتة").exists)
@@ -53,12 +52,11 @@ final class WidgetTests: XCTestCase {
         XCTAssertTrue(element(app, containing: "Time for Asr").waitForExistence(timeout: 10))
         XCTAssertTrue(element(app, containing: "30 Jumada al-Ula").exists)
         XCTAssertTrue(element(app, containing: "10 Nov").exists)
-        XCTAssertFalse(element(app, containing: " left").exists)
         XCTAssertTrue(element(app, containing: "2 of 5 prayers prayed today").exists)
         XCTAssertTrue(element(app, containing: "12 days").exists)
         XCTAssertTrue(element(app, containing: "Prayed Asr").exists)
-        XCTAssertTrue(element(app, containing: "m ago").exists)
-        XCTAssertTrue(element(app, containing: "Maghrib in 1h").exists)
+        XCTAssertTrue(element(app, containing: "Since Asr").exists)
+        XCTAssertTrue(element(app, containing: "Until Maghrib").exists)
         XCTAssertTrue(element(app, containing: "Pray Asr to grow your palm").exists)
         keepScreenshot(app, name: "widgets-en")
     }

@@ -7,8 +7,8 @@ import WidgetKit
 /// gallery for the pull request screenshots. `state` is nil until onboarding is done.
 ///
 /// Every widget shows the date: the Umm al-Qura date first, the Gregorian beside it. No widget counts down
-/// in words ("باقي…"). Instead a small bar runs from the last adhan to the next: how long since one, how long
-/// until the other (Meshari, 2026-12-17).
+/// in a long sentence. Instead a bar runs from the last adhan to the next with, under each end, how long since one
+/// and how long until the other, large and in full (Meshari, 2026-12-17/18).
 
 // MARK: - Small
 
@@ -33,8 +33,8 @@ struct NextPrayerSmallView: View {
                     MiniRing(state: state)
                 }
                 Spacer(minLength: 4)
-                Headline(state: state, size: 19)
-                AdhanSpan(state: state).padding(.top, 4)
+                Headline(state: state, size: state.prayer == nil ? 20 : 17)
+                AdhanSpan(state: state, figure: state.prayer == nil ? 21 : 15).padding(.top, 3)
                 if let prayer = state.prayer, let text = state.prayButtonText {
                     PrayButton(prayer: prayer, text: text).padding(.top, 6)
                 }
@@ -71,8 +71,10 @@ struct HijriDateSmallView: View {
                 Spacer(minLength: 4)
                 HStack(spacing: 5) {
                     Image(systemName: "moon.fill").font(.system(size: 11)).foregroundStyle(Theme.goldSoft)
-                    Text("\(state.nextAdhanName) \(state.untilAdhan)")
-                        .font(Theme.text(12, .semibold)).foregroundStyle(.white)
+                    Text(state.untilCaption).font(Theme.text(11.5, .medium)).foregroundStyle(.white.opacity(0.8))
+                    Spacer(minLength: 2)
+                    LiveTimer(until: state.nextAdhanAt).font(Theme.text(13, .bold)).foregroundStyle(.white)
+                        .multilineTextAlignment(.trailing)
                 }
                 .padding(.horizontal, 8)
                 .padding(.vertical, 5)
@@ -179,7 +181,7 @@ struct TodayMediumView: View {
                         }
                         Spacer(minLength: 2)
                         Headline(state: state, size: 18)
-                        AdhanSpan(state: state).padding(.top, 3)
+                        AdhanSpan(state: state, figure: state.prayer == nil ? 20 : 15).padding(.top, 3)
                         if let prayer = state.prayer, let text = state.prayButtonText {
                             PrayButton(prayer: prayer, text: text).padding(.top, 6)
                         }
@@ -218,9 +220,14 @@ struct PrayerTimesMediumView: View {
                         .font(Theme.text(11.5, .medium))
                         .foregroundStyle(.white.opacity(0.7))
                 }
-                Text("\(state.previousAdhanName) \(state.sinceAdhan) · \(state.nextAdhanName) \(state.untilAdhan)")
-                    .font(Theme.text(12, .semibold))
-                    .foregroundStyle(Theme.goldSoft)
+                HStack(spacing: 4) {
+                    Text(state.sinceCaption).foregroundStyle(.white.opacity(0.7))
+                    Text(state.sinceDuration).foregroundStyle(.white)
+                    Text(verbatim: "·").foregroundStyle(.white.opacity(0.5))
+                    Text(state.untilCaption).foregroundStyle(Theme.goldSoft.opacity(0.85))
+                    Text(state.untilDuration).foregroundStyle(Theme.goldSoft)
+                }
+                .font(Theme.text(12, .semibold))
                 DayBar(progress: state.dayProgress)
                     .padding(.horizontal, 6)
                     .padding(.top, 12)
@@ -321,8 +328,11 @@ struct FarmLargeView: View {
                             .font(Theme.text(12.5, .bold))
                             .foregroundStyle(Theme.palm)
                         Spacer(minLength: 6)
-                        Text("\(widget.nextAdhanName) \(widget.untilAdhan)")
-                            .font(Theme.text(11.5, .semibold)).foregroundStyle(Theme.goldText)
+                        HStack(spacing: 4) {
+                            Text(widget.untilCaption).font(Theme.text(11, .medium))
+                            Text(widget.untilDuration).font(Theme.text(13, .bold))
+                        }
+                        .foregroundStyle(Theme.goldText)
                     }
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -346,31 +356,88 @@ struct FarmLargeView: View {
 
 // MARK: - Lock screen
 
-/// Lock screen rectangle: the date, the prayer that's in or next, and the next adhan.
+/// Lock screen rectangle: two columns, the last adhan and the next, each with its name, its time and a live timer
+/// (how long since one, how long until the other), under the Hijri date.
 struct NextPrayerRectangularView: View {
     let state: WidgetState?
     let words: Words
 
     var body: some View {
         if let state {
-            VStack(alignment: .leading, spacing: 0) {
-                Text("\(state.hijriDate) · \(state.gregorianShort)")
-                    .font(Theme.text(12, .semibold))
+            VStack(alignment: .leading, spacing: 1) {
+                Text(state.dateLine)
+                    .font(Theme.text(11, .semibold))
                     .foregroundStyle(.secondary)
-                Text(state.headline)
-                    .font(Theme.text(15, .bold))
+                HStack(alignment: .top, spacing: 8) {
+                    AdhanColumn(name: state.previousAdhanName, time: state.previousAdhanTime) {
+                        LiveTimer(since: state.previousAdhanAt)
+                    }
+                    .opacity(0.75)
+                    AdhanColumn(name: state.nextAdhanName, time: state.nextAdhanTime) {
+                        LiveTimer(until: state.nextAdhanAt)
+                    }
                     .widgetAccentable()
-                Text("\(state.previousAdhanName) \(state.sinceAdhan) · \(state.nextAdhanName) \(state.untilAdhan)")
-                    .font(Theme.text(12.5, .medium))
+                }
             }
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
         } else {
             Text(words.openToStart)
                 .font(Theme.text(14, .medium))
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+}
+
+/// One column of the lock screen rectangle: "العشاء", "6:38 م", and a timer.
+private struct AdhanColumn<Timer: View>: View {
+    let name: String
+    let time: String
+    @ViewBuilder let timer: Timer
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: -1) {
+            Text(name).font(Theme.text(13, .bold))
+            Text(time).font(Theme.text(11.5, .medium))
+            timer.font(Theme.text(15, .bold)).multilineTextAlignment(.leading)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// A timer WidgetKit keeps ticking by itself: up from a past adhan, or down to the next one.
+private struct LiveTimer: View {
+    private let since: Date?
+    private let until: Date?
+
+    init(since: Date) {
+        self.since = since
+        until = nil
+    }
+
+    init(until: Date) {
+        since = nil
+        self.until = until
+    }
+
+    @Environment(\.widgetPreviewNow) private var previewNow
+
+    var body: some View {
+        Group {
+            if let previewNow {
+                // The debug gallery runs at a fixed moment, which the system's timers don't know about.
+                let seconds = Int(abs((since ?? until ?? previewNow).timeIntervalSince(previewNow)))
+                Text(verbatim: String(format: "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60))
+            } else if let since {
+                Text(since, style: .timer)
+            } else if let until {
+                Text(timerInterval: Date()...max(until, Date()), countsDown: true)
+            }
+        }
+        .monospacedDigit()
+        .environment(\.layoutDirection, .leftToRight)
     }
 }
 
@@ -462,7 +529,8 @@ struct HijriDateCircularView: View {
     }
 }
 
-/// Lock screen circle: a gauge from the last adhan to the next, with its name and time.
+/// Lock screen circle: a gauge from the last adhan to the next, with the next one's name and a live countdown
+/// inside, and its time under the gauge.
 struct NextAdhanCircularView: View {
     let state: WidgetState?
     let words: Words
@@ -470,18 +538,19 @@ struct NextAdhanCircularView: View {
     var body: some View {
         if let state {
             Gauge(value: state.adhanProgress) {
-                Text(state.nextAdhanName)
+                Text(state.nextAdhanTime.split(separator: " ").first.map(String.init) ?? state.nextAdhanTime)
             } currentValueLabel: {
-                VStack(spacing: -2) {
-                    Text(state.nextAdhanName).font(Theme.text(9, .semibold))
-                    Text(state.untilAdhan).font(Theme.text(12, .bold))
-                    Text(state.hijriDay).font(Theme.text(8.5, .medium)).foregroundStyle(.secondary)
+                VStack(spacing: -1) {
+                    Text(state.nextAdhanName).font(Theme.text(10, .bold))
+                    LiveTimer(until: state.nextAdhanAt)
+                        .font(Theme.text(11, .semibold))
+                        .multilineTextAlignment(.center)
                 }
                 .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .minimumScaleFactor(0.5)
             }
             .gaugeStyle(.accessoryCircular)
-            .accessibilityLabel(state.nextAdhan)
+            .accessibilityLabel("\(state.untilCaption) \(state.untilDuration)")
         } else {
             ZStack {
                 AccessoryWidgetBackground()
@@ -579,32 +648,50 @@ private struct Headline: View {
     }
 }
 
-/// A bar from the last adhan to the next, filled as far as the time has gone, with "العصر قبل 34 د" under one
-/// end and "المغرب بعد 1 س 49 د" under the other.
+/// A bar from the last adhan to the next, filled as far as the time has gone, and under each end a caption over a
+/// live timer: "مضى على العصر" / "0:34:12" and "باقي على المغرب" / "1:49:48", ticking every second. Each piece is its own text, so
+/// nothing is cut or reordered in right-to-left.
 private struct AdhanSpan: View {
     let state: WidgetState
+    /// The figures' size: larger when the widget has room (no Prayed button).
+    var figure: CGFloat = 18
 
     var body: some View {
-        VStack(spacing: 3) {
+        VStack(spacing: 5) {
             GeometryReader { proxy in
                 ZStack(alignment: .leading) {
                     Capsule().fill(Theme.line)
-                    Capsule().fill(Theme.gold).frame(width: max(proxy.size.width * state.adhanProgress, 3))
+                    Capsule().fill(Theme.gold).frame(width: max(proxy.size.width * state.adhanProgress, 4))
                 }
             }
-            .frame(height: 4)
-            HStack(alignment: .firstTextBaseline) {
-                Text("\(state.previousAdhanName) \(state.sinceAdhan)").foregroundStyle(Theme.muted)
-                Spacer(minLength: 4)
-                Text("\(state.nextAdhanName) \(state.untilAdhan)").foregroundStyle(Theme.goldText)
+            .frame(height: 5)
+            HStack(alignment: .top, spacing: 6) {
+                VStack(alignment: .leading, spacing: -2) {
+                    Text(state.sinceCaption)
+                        .font(Theme.text(10.5, .medium))
+                        .foregroundStyle(Theme.muted)
+                    LiveTimer(since: state.previousAdhanAt)
+                        .font(Theme.text(figure, .bold))
+                        .foregroundStyle(Theme.ink)
+                        .multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 0)
+                VStack(alignment: .trailing, spacing: -2) {
+                    Text(state.untilCaption)
+                        .font(Theme.text(10.5, .medium))
+                        .foregroundStyle(Theme.goldText)
+                    LiveTimer(until: state.nextAdhanAt)
+                        .font(Theme.text(figure, .bold))
+                        .foregroundStyle(Theme.goldText)
+                        .multilineTextAlignment(.trailing)
+                }
             }
-            .font(Theme.text(11, .bold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
         }
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
-            "\(state.previousAdhan) \(state.sinceAdhan)، \(state.nextAdhan) \(state.untilAdhan)")
+            "\(state.sinceCaption) \(state.sinceDuration)، \(state.untilCaption) \(state.untilDuration)")
     }
 }
 
@@ -971,6 +1058,11 @@ struct NotReadyView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
+}
+
+extension EnvironmentValues {
+    /// Set by the debug gallery, which shows the widgets at a fixed moment: timers then show static figures.
+    @Entry var widgetPreviewNow: Date? = nil
 }
 
 extension WidgetState.Slot {

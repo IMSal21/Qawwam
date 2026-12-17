@@ -80,6 +80,9 @@ public struct WidgetState: Equatable, Sendable {
 
     // MARK: Next adhan
 
+    /// When the last adhan was and when the next one is, for the widgets' live timers.
+    public let previousAdhanAt: Date
+    public let nextAdhanAt: Date
     /// The last adhan's name and time: "العصر", "2:46 م".
     public let previousAdhanName: String
     public let previousAdhanTime: String
@@ -142,6 +145,7 @@ public struct WidgetState: Equatable, Sendable {
 
         let started = Prayer.allCases.last { day.time(of: $0) <= now } ?? .fajr
         let startedAt = day.time(of: started)
+        previousAdhanAt = startedAt
         previousAdhanName = words.name(of: started, in: day, log: log, at: now)
         previousAdhanTime = words.time(startedAt)
         previousAdhan = words.previousAdhan(previousAdhanName, at: previousAdhanTime)
@@ -150,8 +154,17 @@ public struct WidgetState: Equatable, Sendable {
         let comingAt = coming.map { day.time(of: $0) } ?? day.nextFajr
         nextAdhanName = coming.map { words.name(of: $0, on: key) } ?? words.name(of: .fajr, on: key.adding(days: 1))
         nextAdhanTime = words.time(comingAt)
+        nextAdhanAt = comingAt
         nextAdhan = words.nextAdhan(nextAdhanName, at: nextAdhanTime)
-        untilAdhan = words.after(minutes: Self.minutes(from: now, to: comingAt))
+        let sinceMinutes = Self.minutes(from: startedAt, to: now)
+        let untilMinutes = Self.minutes(from: now, to: comingAt)
+        untilAdhan = words.after(minutes: untilMinutes)
+        sinceCaption = words.sinceCaption(previousAdhanName)
+        sinceDuration = words.short(minutes: sinceMinutes)
+        untilCaption = words.untilCaption(nextAdhanName)
+        untilDuration = words.short(minutes: untilMinutes)
+        untilClock = words.clock(minutes: untilMinutes)
+        sinceUntilClock = words.sinceUntil(since: words.clock(minutes: sinceMinutes), until: untilClock)
         let gone = Self.fraction(from: startedAt, to: comingAt, at: now)
         adhanProgress = gone
         let startedIndex = Double(Prayer.allCases.firstIndex(of: started)!)
@@ -202,7 +215,7 @@ public struct WidgetState: Equatable, Sendable {
             timeText = words.time(start)
             countdown = words.inTime(minutes: Self.minutes(from: now, to: start))
         }
-        inline = "\(hijriDate) · \(nextAdhanName) \(untilAdhan)"
+        inline = "\(hijriDate) · \(nextAdhanName) \(words.after(clock: untilClock))"
     }
 
     /// When the widget's text changes: `now`, then every minute for an hour, stopping at the next Fajr, where

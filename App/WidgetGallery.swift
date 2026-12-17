@@ -51,6 +51,7 @@ struct WidgetGallery: View {
         .padding(.top, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(hex: 0xC9D6CF))
+        .environment(\.widgetPreviewNow, store.now)
         .task {
             guard page == .farm else { return }
             let farm = store.farmState(selected: nil)

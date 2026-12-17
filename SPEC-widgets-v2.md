@@ -21,12 +21,12 @@ Extends [SPEC-widgets.md](SPEC-widgets.md). Status: **approved, 2026-12-17** (Me
 
 | Widget | Sizes | Status | Shows |
 |---|---|---|---|
-| Next prayer | small, lock rectangular, lock inline | improved | Hijri date + weekday and Gregorian on top, the ring, the due/next prayer, countdown, previous and next adhan, Prayed button. Inline: "الثلاثاء 30 جمادى الأولى · العصر باقي 1:49". |
+| Next prayer | small, lock rectangular, lock inline | improved | Hijri date + weekday and Gregorian on top, the ring, the due/next prayer, previous and next adhan, Prayed button. Inline: "30 جمادى الأولى · المغرب 5:09 م". |
 | Hijri date | small, lock circular | new | Weekday, the big Hijri day, the month and year, Gregorian date, and the next adhan. Deep green. |
 | Today's palm | small | new | Today's palm drawn at its stage (0–5 prayers), the five-step growth bar, and a nudge: "صلِّ العصر لتكبر نخلتك". |
 | Streak & week | small | new | The streak and the last seven days as five dots each (on time, late, due, upcoming, missed), today framed. |
 | Today's prayers | medium, lock circular | improved | A full date line on top, the next prayer and Prayed button beside the five prayers, the due one highlighted. The circle shows the Hijri day under the count. |
-| Prayer times | medium, lock rectangular | new | The five adhan times as cards with their status, the day's progress bar with a "now" marker, city, countdown to the next adhan. Deep green. |
+| Prayer times | medium, lock rectangular | new | The five adhan times as cards with their status, the day's progress bar with a "now" marker, and the city. Deep green. |
 | My farm | medium (new), large (improved) | | The 3D farm snapshot, palms and fruiting counts, the streak, today's stage and five prayer chips, the Prayed button. |
 | Next adhan | lock circular | new | A gauge from the last adhan to the next, with the next one's name and time and the Hijri day. |
 

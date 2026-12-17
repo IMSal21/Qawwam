@@ -30,7 +30,8 @@ struct HomeView: View {
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, -30)
-                .padding(.bottom, 24)
+                // Room for the floating tab bar, which sits over the content.
+                .padding(.bottom, 110)
             }
         }
         .ignoresSafeArea(edges: .top)

@@ -90,6 +90,16 @@ public struct WidgetState: Equatable, Sendable {
     public let sinceAdhan: String
     /// How long until the next adhan: "بعد 1 س 49 د" / "in 1h 49m".
     public let untilAdhan: String
+    /// The two sides of the adhan bar, as a small caption over a large figure:
+    /// "مضى على العصر" over "34 د", "باقي على المغرب" over "1 س 49 د".
+    public let sinceCaption: String
+    public let sinceDuration: String
+    public let untilCaption: String
+    public let untilDuration: String
+    /// Where room is short: "مضى 0:34 · باقي 1:49" / "0:34 ago · 1:49 left".
+    public let sinceUntilClock: String
+    /// "1:49".
+    public let untilClock: String
     /// The next adhan's name and time, tomorrow's Fajr after Isha: "المغرب", "5:09 م".
     public let nextAdhanName: String
     public let nextAdhanTime: String

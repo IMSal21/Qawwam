@@ -27,7 +27,9 @@ final class ScreenshotTests: XCTestCase {
 
     /// A prayer's status as the strip reads it out.
     private func status(_ app: XCUIApplication, _ id: String) -> String {
-        app.buttons[id].value as? String ?? ""
+        // Drop the bidi isolate marks (U+2066 to U+2069) that newer SwiftUI can put around values in Arabic.
+        let value = app.buttons[id].value as? String ?? ""
+        return value.unicodeScalars.filter { !(0x2066...0x2069).contains($0.value) }.map(String.init).joined()
     }
 
     func testTodayInArabic() {

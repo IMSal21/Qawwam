@@ -67,7 +67,8 @@ final class OnboardingTests: XCTestCase {
         app.buttons["sign-in-apple"].tap()
 
         XCTAssertTrue(app.staticTexts.matching(label(containing: "جدة")).firstMatch.waitForExistence(timeout: 5))
-        XCTAssertTrue(app.tabBars.buttons["المزرعة"].exists)
+        XCTAssertTrue(app.tabBars.buttons["اليوم"].exists)
+        XCTAssertFalse(app.tabBars.buttons["المزرعة"].exists)
 
         app.terminate()
         let again = launch(language: "ar", locale: "ar_SA", reset: false)

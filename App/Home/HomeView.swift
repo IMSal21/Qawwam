@@ -196,7 +196,6 @@ private struct CelebrationView: View {
                 .padding(.vertical, 8)
                 .background(Theme.ink.opacity(0.9), in: .capsule)
         }
-        .accessibilityElement(children: .combine)
         .onAppear {
             guard !reduceMotion else { return }
             withAnimation(.easeOut(duration: 1.2)) { risen = true }

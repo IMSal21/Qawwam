@@ -16,7 +16,8 @@ Meshari found the farm, which sat on its own tab, wasn't engaging enough next to
 3. The sky and the sun follow the real prayer times of the user's city (Umm al-Qura), not the clock: dawn from Fajr to sunrise, day until Asr, afternoon until Maghrib, sunset until Isha, and night after Isha.
 4. Points shown before you pray use the scoring rules: +10 within the prayer's time, +5 after it, and Jumu'ah counted five times, as scoring already does.
 5. The rows' actions (undo, late or on time, congregation) move into a sheet that opens when you tap a prayer. The words are the ones the rows use today.
-6. Browsing earlier months is left for later. Nothing else in the app changes: widgets, onboarding, profile and account stay as they are.
+6. The header, the week and the widgets show the **calendar day**, which turns at midnight (Meshari, 2026-12-18). The prayer day still runs to the next Fajr, so after midnight the card offers the previous day's unlogged prayers as late: "لم تُسجَّل العشاء · تُحسب متأخرة" with "من صلوات الخميس · حتى الفجر 5:09 ص".
+7. Browsing earlier months is left for later. Nothing else in the app changes: widgets, onboarding, profile and account stay as they are.
 
 ## What the screen shows, top to bottom
 

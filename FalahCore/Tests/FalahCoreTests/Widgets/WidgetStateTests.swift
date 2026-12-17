@@ -390,3 +390,15 @@ private func mockupScene() -> (PrayerLog, [PrayerDay], Date) {
         #expect(state.nextAdhan.hasPrefix("التالي: الجمعة "))
     }
 }
+
+@Suite struct WidgetDateAfterMidnightTests {
+    @Test func theDateTurnsAtMidnight() {
+        // 2 AM on Friday 2 January 2026, still in Thursday's prayer day.
+        let state = WidgetState(
+            log: PrayerLog(), days: ScoringFixtures.days(1), words: Words(.arabic), now: ScoringFixtures.at(0, 26))
+        let friday = DayKey(year: 2026, month: 1, day: 2)
+        #expect(state.weekday == "الجمعة")
+        #expect(state.gregorianDate == "2 يناير 2026م")
+        #expect(state.fullDateLine == "الجمعة \(Words(.arabic).hijri(HijriDate(friday)))")
+    }
+}

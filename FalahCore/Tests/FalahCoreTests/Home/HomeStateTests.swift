@@ -150,4 +150,42 @@ private func home(_ log: PrayerLog, days count: Int, at now: Date, words: Words 
         #expect(state.goalText == nil)
         #expect(state.goalProgress == 1)
     }
+
+    // MARK: After midnight
+
+    @Test func afterMidnightTheHeaderAndWeekShowTheCalendarDay() {
+        var log = PrayerLog()
+        F.pray(.fajr, on: 0, .late, in: &log)
+        // 2 AM on Friday 2 January 2026: Thursday's prayer day runs until Fajr.
+        let now = F.at(0, 26)
+        let today = TodayState(log: log, days: F.days(1), words: arabic, city: "الرياض", now: now)
+        let friday = DayKey(year: 2026, month: 1, day: 2)
+        #expect(today.dateLine == "الجمعة \(arabic.hijri(HijriDate(friday)))")
+        #expect(today.gregorianLine == "2 يناير 2026م · الرياض")
+
+        let state = home(log, days: 1, at: now)
+        #expect(state.week.last?.day == friday)
+        #expect(state.week.last?.label == "اليوم")
+        #expect(state.week[5].label == "خميس")
+        #expect(state.week[5].state == .growing)
+        #expect(state.week[5].plot.stage == 1)
+    }
+
+    @Test func afterMidnightTheCardSaysWhichDaysPrayersAreLeft() {
+        var log = PrayerLog()
+        F.pray(.fajr, on: 0, .late, in: &log)
+        let action = home(log, days: 1, at: F.at(0, 26)).action
+        #expect(action.prayer == .dhuhr)
+        #expect(action.title == "لم تُسجَّل الظهر · تُحسب متأخرة")
+        #expect(action.subtitle == "من صلوات الخميس · حتى الفجر 5:20 ص")
+        #expect(action.stake == "تكبر نخلتك للمرحلة 2 · +5")
+
+        let english = home(log, days: 1, at: F.at(0, 26), words: english).action
+        #expect(english.subtitle == "From Thursday's prayers · until Fajr at 5:20 AM")
+    }
+
+    @Test func beforeMidnightTheDayIsUnchanged() {
+        let today = TodayState(log: PrayerLog(), days: F.days(1), words: arabic, city: "الرياض", now: F.at(0, 23))
+        #expect(today.dateLine.hasPrefix("الخميس"))
+    }
 }

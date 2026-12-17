@@ -57,4 +57,9 @@ extension Words {
         case .english: "\(self.building(building)) in \(days(count))"
         }
     }
+
+    /// After midnight, for prayers of the prayer day that closes at Fajr: "من صلوات الخميس · حتى الفجر 5:20 ص".
+    public func leftFrom(_ weekday: String, untilFajr time: String) -> String {
+        pick("من صلوات \(weekday) · حتى الفجر \(time)", "From \(weekday)'s prayers · until Fajr at \(time)")
+    }
 }

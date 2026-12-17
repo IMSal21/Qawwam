@@ -86,8 +86,11 @@ public struct HomeState: Equatable, Sendable {
             log: log, days: days, day: day, score: todayScore, words: words, now: now, stage: todayStage)
 
         let farm = FarmBuilder.farm(log, days: days, at: now)
+        // The week ends on the calendar day, so after midnight "today" is the new day while the prayer day
+        // before it keeps its palm until Fajr.
+        let calendarDay = DayKey(calendarDayOf: now)
         week = (-6...0).map { offset in
-            let date = key.adding(days: offset)
+            let date = calendarDay.adding(days: offset)
             let plot = farm.plot(for: date, position: PlotPosition(row: 0, column: offset + 6))
             return WeekDay(
                 day: date,
@@ -142,9 +145,14 @@ public struct HomeState: Equatable, Sendable {
             let points =
                 (current != nil ? rules.onTimePoints : rules.latePoints) * (jumuah ? rules.jumuahMultiplier : 1)
             let name = words.name(of: prayer, in: day, log: log, at: now)
+            let key = DayKey(day)
+            let pastMidnight = DayKey(calendarDayOf: now) != key
+            let lateSubtitle =
+                pastMidnight
+                ? words.leftFrom(words.weekday(key), untilFajr: words.time(day.nextFajr)) : today.heroTitle
             return ActionCard(
                 title: current != nil ? today.heroTitle : words.notLogged(name),
-                subtitle: current != nil ? today.heroSubtitle : today.heroTitle,
+                subtitle: current != nil ? today.heroSubtitle : lateSubtitle,
                 stake: words.growsTo(stage: stage + 1, points: points),
                 tone: .grow,
                 prayer: prayer,

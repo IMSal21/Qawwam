@@ -81,16 +81,17 @@ final class WidgetTests: XCTestCase {
 
     func testLockScreenWidgetsInArabic() {
         let app = launch(language: "ar", locale: "ar_SA", page: "lock")
-        XCTAssertTrue(element(app, containing: "حان وقت العصر").waitForExistence(timeout: 10))
-        XCTAssertTrue(element(app, containing: "30 جمادى الأولى · المغرب بعد").exists)
+        // The rectangle now shows the last and next adhan in two columns instead of a headline.
+        XCTAssertTrue(element(app, containing: "30 جمادى الأولى · المغرب بعد").waitForExistence(timeout: 10))
+        XCTAssertTrue(element(app, containing: "الثلاثاء 30 جمادى الأولى").exists)
         XCTAssertTrue(element(app, containing: "افتح فلاح لتبدأ").exists)
         keepScreenshot(app, name: "widgets-lock-ar")
     }
 
     func testLockScreenWidgetsInEnglish() {
         let app = launch(language: "en", locale: "en_SA", page: "lock")
-        XCTAssertTrue(element(app, containing: "Time for Asr").waitForExistence(timeout: 10))
-        XCTAssertTrue(element(app, containing: "30 Jumada al-Ula · Maghrib in").exists)
+        XCTAssertTrue(element(app, containing: "30 Jumada al-Ula · Maghrib in").waitForExistence(timeout: 10))
+        XCTAssertTrue(element(app, containing: "Tuesday 30 Jumada al-Ula").exists)
         XCTAssertTrue(element(app, containing: "Open Falah to start").exists)
         keepScreenshot(app, name: "widgets-lock-en")
     }

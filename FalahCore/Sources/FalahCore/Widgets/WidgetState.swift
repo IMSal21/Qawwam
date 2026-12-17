@@ -12,6 +12,18 @@ public struct WidgetState: Equatable, Sendable {
         public var id: Prayer { prayer }
     }
 
+    /// One of the last seven days, for the streak widget's week of dots.
+    public struct WeekDay: Equatable, Sendable, Identifiable {
+        public let day: DayKey
+        /// "ث" / "T".
+        public let letter: String
+        /// Five segments, Fajr first; nil for a day before the user's first day.
+        public let segments: [RingSegment]?
+        public let isToday: Bool
+
+        public var id: DayKey { day }
+    }
+
     /// True while a prayer's time is in and it isn't logged yet.
     public let isDue: Bool
     /// The prayer the widget's "صلّيت" button logs: the one due now, else one whose time passed unlogged.
@@ -26,7 +38,7 @@ public struct WidgetState: Equatable, Sendable {
     public let timeText: String
     /// "باقي ساعة و49 دقيقة" while due, else "بعد ساعة و49 دقيقة".
     public let countdown: String
-    /// For the inline lock screen widget: "العصر · باقي 49 دقيقة" or "المغرب 5:09 م".
+    /// For the inline lock screen widget, the date and the next adhan: "30 جمادى الأولى · المغرب 5:09 م".
     public let inline: String
     /// The last adhan that has been called: "السابق: العصر 2:58 م".
     public let previousAdhan: String
@@ -42,6 +54,53 @@ public struct WidgetState: Equatable, Sendable {
     /// "12 يومًا".
     public let streakText: String
     public let slots: [Slot]
+
+    // MARK: Date (every widget shows it)
+
+    /// "الثلاثاء" / "Tuesday".
+    public let weekday: String
+    /// "30".
+    public let hijriDay: String
+    /// "جمادى الأولى" / "Jumada al-Ula".
+    public let hijriMonth: String
+    /// For the lock screen circles: "جمادى 1" / "Jumada I".
+    public let hijriMonthShort: String
+    /// "1448 هـ" / "1448 AH".
+    public let hijriYear: String
+    /// "30 جمادى الأولى".
+    public let hijriDate: String
+    /// "الثلاثاء 30 جمادى الأولى".
+    public let dateLine: String
+    /// "الثلاثاء 30 جمادى الأولى 1448 هـ".
+    public let fullDateLine: String
+    /// "10 نوفمبر 2026م" / "10 November 2026".
+    public let gregorianDate: String
+    /// "10 نوفمبر" / "10 Nov".
+    public let gregorianShort: String
+
+    // MARK: Next adhan
+
+    /// The next adhan's name and time, tomorrow's Fajr after Isha: "المغرب", "5:09 م".
+    public let nextAdhanName: String
+    public let nextAdhanTime: String
+    /// How far the time has gone from the last adhan to the next, 0 to 1, for the lock screen gauge.
+    public let adhanProgress: Double
+    /// Where "now" sits on the prayer-times widget's bar, whose five cards are evenly spaced: 0.1 at Fajr,
+    /// 0.3 at Dhuhr, up to 0.9 at Isha and 1 at the next Fajr.
+    public let dayProgress: Double
+
+    // MARK: Week and today's palm
+
+    /// The last seven days, oldest first, today last.
+    public let week: [WeekDay]
+    /// "بلا صلاة فائتة" / "no prayer missed".
+    public let streakHint: String
+    /// Today's palm grows a stage with each prayer: 0 to 5.
+    public let palmStage: Int
+    /// "نبتة تنمو" / "A sprout".
+    public let palmStageName: String
+    /// "صلِّ العصر لتكبر نخلتك" / "Pray Asr to grow your palm".
+    public let palmNudge: String
 
     /// `days` runs from the user's first day up to the prayer day containing `now`, which is the last one.
     public init(log: PrayerLog, days: [PrayerDay], words: Words, now: Date) {
@@ -62,14 +121,43 @@ public struct WidgetState: Equatable, Sendable {
                 time: words.time(day.time(of: prayer)), segment: segment)
         }
 
+        let hijri = HijriDate(key)
+        weekday = words.weekday(key)
+        hijriDay = words.number(hijri.day)
+        hijriMonth = words.hijriMonthName(hijri)
+        hijriMonthShort = words.hijriMonthShort(hijri)
+        hijriYear = words.hijriYear(hijri)
+        hijriDate = words.hijriDayMonth(hijri)
+        dateLine = "\(weekday) \(hijriDate)"
+        fullDateLine = "\(weekday) \(words.hijri(hijri))"
+        gregorianDate = words.gregorian(key)
+        gregorianShort = words.gregorianShort(key)
+
         let started = Prayer.allCases.last { day.time(of: $0) <= now } ?? .fajr
+        let startedAt = day.time(of: started)
         previousAdhan = words.previousAdhan(
-            words.name(of: started, in: day, log: log, at: now), at: words.time(day.time(of: started)))
-        if let coming = Prayer.allCases.first(where: { day.time(of: $0) > now }) {
-            nextAdhan = words.nextAdhan(words.name(of: coming, on: key), at: words.time(day.time(of: coming)))
-        } else {
-            nextAdhan = words.nextAdhan(words.name(of: .fajr, on: key.adding(days: 1)), at: words.time(day.nextFajr))
+            words.name(of: started, in: day, log: log, at: now), at: words.time(startedAt))
+        let coming = Prayer.allCases.first(where: { day.time(of: $0) > now })
+        let comingAt = coming.map { day.time(of: $0) } ?? day.nextFajr
+        nextAdhanName = coming.map { words.name(of: $0, on: key) } ?? words.name(of: .fajr, on: key.adding(days: 1))
+        nextAdhanTime = words.time(comingAt)
+        nextAdhan = words.nextAdhan(nextAdhanName, at: nextAdhanTime)
+        let gone = Self.fraction(from: startedAt, to: comingAt, at: now)
+        adhanProgress = gone
+        let startedIndex = Double(Prayer.allCases.firstIndex(of: started)!)
+        dayProgress = now < day.time(of: .fajr) ? 0 : min((startedIndex + gone + 0.5) / 5, 1)
+
+        let firstDay = DayKey(days.first!)
+        let byKey = Dictionary(days.map { (DayKey($0), $0) }, uniquingKeysWith: { _, last in last })
+        week = (-6...0).map { offset in
+            let weekKey = key.adding(days: offset)
+            let segments = weekKey < firstDay ? nil : byKey[weekKey].map { FarmBuilder.ring(log, for: $0, at: now) }
+            return WeekDay(
+                day: weekKey, letter: words.weekdayLetter(weekKey), segments: segments, isToday: offset == 0)
         }
+        streakHint = words.noPrayerMissed
+        palmStage = prayed
+        palmStageName = words.palmStage(prayed)
 
         let current = Prayer.allCases.first { prayer in
             log.status(of: prayer, in: day, at: now) == .due && now < day.window(for: prayer).end
@@ -78,6 +166,15 @@ public struct WidgetState: Equatable, Sendable {
         let loggable = current ?? Prayer.allCases.first { log.status(of: $0, in: day, at: now) == .due }
         prayer = loggable
         prayButtonText = loggable.map { words.prayed(words.name(of: $0, in: day, log: log, at: now)) }
+        if prayed == 5 {
+            palmNudge = words.palmComplete
+        } else if let loggable {
+            palmNudge = words.prayToGrow(words.name(of: loggable, in: day, log: log, at: now))
+        } else if let upcoming {
+            palmNudge = words.growsAt(words.name(of: upcoming, on: key))
+        } else {
+            palmNudge = words.palmStopped
+        }
         if let current {
             let end = day.window(for: current).end
             let minutes = Self.minutes(from: now, to: end)
@@ -86,7 +183,6 @@ public struct WidgetState: Equatable, Sendable {
             headline = words.timeFor(prayerName)
             timeText = words.until(words.time(end))
             countdown = words.left(minutes: minutes)
-            inline = "\(prayerName) · \(countdown)"
         } else {
             // The next prayer today, or tomorrow's Fajr once today's are all in.
             let start = upcoming.map { day.time(of: $0) } ?? day.nextFajr
@@ -95,8 +191,8 @@ public struct WidgetState: Equatable, Sendable {
             headline = words.next(prayerName)
             timeText = words.time(start)
             countdown = words.inTime(minutes: Self.minutes(from: now, to: start))
-            inline = "\(prayerName) \(timeText)"
         }
+        inline = "\(hijriDate) · \(nextAdhanName) \(nextAdhanTime)"
     }
 
     /// When the widget's text changes: `now`, then every minute for an hour, stopping at the next Fajr, where
@@ -111,6 +207,12 @@ public struct WidgetState: Equatable, Sendable {
         }
         if let last = dates.last, last < end { dates.append(end) }
         return dates
+    }
+
+    private static func fraction(from start: Date, to end: Date, at now: Date) -> Double {
+        let span = end.timeIntervalSince(start)
+        guard span > 0 else { return 0 }
+        return min(max(now.timeIntervalSince(start) / span, 0), 1)
     }
 
     private static func minutes(from start: Date, to end: Date) -> Int {

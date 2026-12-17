@@ -29,6 +29,19 @@ struct RootView: View {
         .onChange(of: store.log) { WidgetCenter.shared.reloadAllTimelines() }
         .onChange(of: store.city) { WidgetCenter.shared.reloadAllTimelines() }
         .onChange(of: store.isOnboarded) { WidgetCenter.shared.reloadAllTimelines() }
+        // The farm widgets show a picture of the 3D farm; save a new one whenever the farm changes.
+        .task(id: farmSignature) {
+            guard store.isOnboarded, Self.widgetGallery == nil else { return }
+            let farm = store.farmState(selected: nil)
+            await FarmPictureSaver.save(plots: farm.plots, buildings: farm.buildings)
+        }
+    }
+
+    /// What the farm looks like now: changes when a prayer is logged or a new day starts.
+    private var farmSignature: String {
+        guard store.isOnboarded else { return "" }
+        let farm = store.farmState(selected: nil)
+        return FarmScene.signature(farm.plots, farm.buildings)
     }
 
     /// `-FalahWidgets home` or `lock` opens a widget gallery instead, for the UI tests' screenshots.

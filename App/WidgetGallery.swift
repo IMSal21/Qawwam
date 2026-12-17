@@ -4,11 +4,13 @@ import SwiftUI
 /// Every widget at its real size (iPhone 16), so the UI tests can screenshot them. Debug builds only.
 struct WidgetGallery: View {
     enum Page: String {
-        case home, lock
+        case home, farm, lock
     }
 
     let store: TodayStore
     let page: Page
+    /// The 3D farm picture, rendered here as the app saves it for the farm widgets.
+    @State private var picture: UIImage?
 
     var body: some View {
         let state = store.widgetState
@@ -18,11 +20,23 @@ struct WidgetGallery: View {
             case .home:
                 HStack(spacing: 16) {
                     HomeTile(width: 170, height: 170) { NextPrayerSmallView(state: state, words: words) }
-                    Spacer(minLength: 0)
+                    HomeTile(width: 170, height: 170, ground: .deep) { HijriDateSmallView(state: state, words: words) }
+                }
+                HStack(spacing: 16) {
+                    HomeTile(width: 170, height: 170, ground: .sky) { PalmSmallView(state: state, words: words) }
+                    HomeTile(width: 170, height: 170) { StreakSmallView(state: state, words: words) }
                 }
                 HomeTile(width: 364, height: 170) { TodayMediumView(state: state, words: words) }
-                HomeTile(width: 364, height: 382) {
-                    FarmLargeView(state: store.farmState(selected: nil), widget: state, words: words)
+                HomeTile(width: 364, height: 170, ground: .deep) {
+                    PrayerTimesMediumView(state: state, words: words, city: words.cityName(store.city))
+                }
+            case .farm:
+                let farm = store.farmState(selected: nil)
+                HomeTile(width: 364, height: 170, ground: .sky) {
+                    FarmMediumView(state: farm, widget: state, picture: picture, words: words)
+                }
+                HomeTile(width: 364, height: 382, ground: .sky) {
+                    FarmLargeView(state: farm, widget: state, picture: picture, words: words)
                 }
             case .lock:
                 lockScreen(state: state, words: words)
@@ -37,19 +51,32 @@ struct WidgetGallery: View {
         .padding(.top, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(hex: 0xC9D6CF))
+        .task {
+            guard page == .farm else { return }
+            let farm = store.farmState(selected: nil)
+            picture = await FarmPictureSaver.render(plots: farm.plots, buildings: farm.buildings)
+        }
     }
 
     private func lockScreen(state: WidgetState?, words: Words) -> some View {
-        VStack(spacing: 14) {
+        VStack(spacing: 12) {
             NextPrayerInlineView(state: state, words: words)
                 .font(Theme.text(14, .medium))
             Text(verbatim: "3:20")
                 .font(.system(size: 84, weight: .semibold, design: .rounded))
-            HStack(spacing: 14) {
+            HStack(spacing: 12) {
+                NextPrayerRectangularView(state: state, words: words)
+                    .frame(width: 166, height: 72)
+                PrayerTimesRectangularView(state: state, words: words)
+                    .frame(width: 166, height: 72)
+            }
+            HStack(spacing: 22) {
                 TodayCircularView(state: state, words: words)
                     .frame(width: 72, height: 72)
-                NextPrayerRectangularView(state: state, words: words)
-                    .frame(width: 172, height: 72)
+                HijriDateCircularView(state: state, words: words)
+                    .frame(width: 72, height: 72)
+                NextAdhanCircularView(state: state, words: words)
+                    .frame(width: 72, height: 72)
             }
         }
         .foregroundStyle(.white)
@@ -66,13 +93,23 @@ struct WidgetGallery: View {
 private struct HomeTile<Content: View>: View {
     let width: CGFloat
     let height: CGFloat
+    var ground: Ground = .cream
     @ViewBuilder let content: Content
+
+    enum Ground { case cream, deep, sky }
 
     var body: some View {
         content
             .padding(16)
             .frame(width: width, height: height)
-            .background(Theme.ground, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+            .background {
+                switch ground {
+                case .cream: RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.ground)
+                case .deep: RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.deep)
+                case .sky: RoundedRectangle(cornerRadius: 22, style: .continuous).fill(Theme.farmSky)
+                }
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
             .shadow(color: .black.opacity(0.08), radius: 6, y: 2)
     }
 }

@@ -1,13 +1,18 @@
 import FalahCore
 import SwiftUI
+import UIKit
 import WidgetKit
 
 /// One moment of the widget: what it shows at `date`. `state` is nil until onboarding is done.
 struct PrayerEntry: TimelineEntry {
     let date: Date
     let state: WidgetState?
-    /// Only for the farm widget.
+    /// Only for the farm widgets.
     var farm: FarmScreenState? = nil
+    /// The 3D farm as the app last saved it, for the farm widgets.
+    var picture: UIImage? = nil
+    /// "الرياض", for the prayer-times widget.
+    var city: String? = nil
 }
 
 /// Reads the log, city and first day the app keeps in the App Group, and works out a minute-by-minute timeline.
@@ -24,17 +29,27 @@ struct PrayerProvider: TimelineProvider {
     func getSnapshot(in context: Context, completion: @escaping (PrayerEntry) -> Void) {
         let now = Date()
         if let loaded = Self.load(at: now) {
-            completion(entry(at: now, log: loaded.log, days: loaded.days))
+            completion(entry(at: now, log: loaded.log, days: loaded.days, city: loaded.city))
         } else {
             completion(context.isPreview ? sampleEntry(at: now) : PrayerEntry(date: now, state: nil))
         }
     }
 
-    private func entry(at date: Date, log: PrayerLog, days: [PrayerDay]) -> PrayerEntry {
+    private func entry(at date: Date, log: PrayerLog, days: [PrayerDay], city: City?, picture: UIImage? = nil)
+        -> PrayerEntry
+    {
         PrayerEntry(
             date: date, state: WidgetState(log: log, days: days, words: Self.words, now: date),
             farm: includesFarm
-                ? FarmScreenState(log: log, days: days, words: Self.words, now: date, selected: nil) : nil)
+                ? FarmScreenState(log: log, days: days, words: Self.words, now: date, selected: nil) : nil,
+            picture: picture, city: city.map(Self.words.cityName))
+    }
+
+    /// The farm picture the app saves in the App Group, if it has saved one.
+    static func loadPicture() -> UIImage? {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: SharedStorage.appGroup)
+            .map { $0.appendingPathComponent(SharedStorage.farmPictureFileName) }
+            .flatMap { UIImage(contentsOfFile: $0.path) }
     }
 
     /// Riyadh today with nothing logged, for the widget gallery on the home screen.
@@ -44,7 +59,7 @@ struct PrayerProvider: TimelineProvider {
             in: SharedStorage.timeZone
         ).suffix(1)
         guard !days.isEmpty else { return PrayerEntry(date: now, state: nil) }
-        return entry(at: now, log: PrayerLog(), days: Array(days))
+        return entry(at: now, log: PrayerLog(), days: Array(days), city: SaudiCities.riyadh)
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<PrayerEntry>) -> Void) {
@@ -55,12 +70,13 @@ struct PrayerProvider: TimelineProvider {
             return
         }
         let dates = WidgetState.timelineDates(from: now, in: today)
-        let entries = dates.map { entry(at: $0, log: loaded.log, days: loaded.days) }
+        let picture = includesFarm ? Self.loadPicture() : nil
+        let entries = dates.map { entry(at: $0, log: loaded.log, days: loaded.days, city: loaded.city, picture: picture) }
         completion(Timeline(entries: entries, policy: .after(dates.last ?? now.addingTimeInterval(900))))
     }
 
     /// The log and the prayer days from the user's first day to today, or nil before onboarding.
-    static func load(at now: Date) -> (log: PrayerLog, days: [PrayerDay])? {
+    static func load(at now: Date) -> (log: PrayerLog, days: [PrayerDay], city: City)? {
         guard let defaults = UserDefaults(suiteName: SharedStorage.appGroup) else { return nil }
         let settings = OnboardingSettings(defaults: defaults)
         guard settings.isDone, let city = settings.city else { return nil }
@@ -73,7 +89,7 @@ struct PrayerProvider: TimelineProvider {
         guard let today else { return nil }
         let days = calculator.days(
             from: first ?? DayKey(today), upTo: now, at: city.location, in: SharedStorage.timeZone)
-        return days.isEmpty ? nil : (log, days)
+        return days.isEmpty ? nil : (log, days, city)
     }
 }
 
@@ -88,75 +104,151 @@ struct WidgetFace<Content: View>: View {
     }
 }
 
-struct NextPrayerWidget: Widget {
-    var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "next-prayer", provider: PrayerProvider()) { entry in
-            NextPrayerFace(entry: entry)
-        }
-        .configurationDisplayName(PrayerProvider.words.nextPrayerWidget)
-        .description(PrayerProvider.words.nextPrayerWidgetHint)
-        .supportedFamilies([.systemSmall, .accessoryRectangular, .accessoryInline])
-    }
+/// The home-screen background behind a widget.
+enum WidgetGround {
+    case cream, deep, sky
 }
 
-private struct NextPrayerFace: View {
+/// One widget kind: its name, sizes, background, and the face for each size.
+@MainActor
+private func falahWidget<Face: View>(
+    kind: String, name: String, hint: String, families: [WidgetFamily], includesFarm: Bool = false,
+    ground: WidgetGround = .cream, @ViewBuilder face: @escaping (PrayerEntry, WidgetFamily) -> Face
+) -> some WidgetConfiguration {
+    StaticConfiguration(kind: kind, provider: PrayerProvider(includesFarm: includesFarm)) { entry in
+        FamilyFace(entry: entry, ground: ground, face: face)
+    }
+    .configurationDisplayName(name)
+    .description(hint)
+    .supportedFamilies(families)
+}
+
+private struct FamilyFace<Face: View>: View {
     let entry: PrayerEntry
+    let ground: WidgetGround
+    let face: (PrayerEntry, WidgetFamily) -> Face
     @Environment(\.widgetFamily) private var family
 
     var body: some View {
-        WidgetFace {
+        let home = [.systemSmall, .systemMedium, .systemLarge].contains(family)
+        WidgetFace { face(entry, family) }
+            .containerBackground(for: .widget) {
+                if !home {
+                    Color.clear
+                } else {
+                    switch ground {
+                    case .cream: Theme.ground
+                    case .deep: Theme.deep
+                    case .sky: Theme.farmSky
+                    }
+                }
+            }
+    }
+}
+
+private let words = PrayerProvider.words
+
+struct NextPrayerWidget: Widget {
+    var body: some WidgetConfiguration {
+        falahWidget(
+            kind: "next-prayer", name: words.nextPrayerWidget, hint: words.nextPrayerWidgetHint,
+            families: [.systemSmall, .accessoryRectangular, .accessoryInline]
+        ) { entry, family in
             switch family {
-            case .accessoryRectangular:
-                NextPrayerRectangularView(state: entry.state, words: PrayerProvider.words)
-            case .accessoryInline:
-                NextPrayerInlineView(state: entry.state, words: PrayerProvider.words)
-            default:
-                NextPrayerSmallView(state: entry.state, words: PrayerProvider.words)
+            case .accessoryRectangular: NextPrayerRectangularView(state: entry.state, words: words)
+            case .accessoryInline: NextPrayerInlineView(state: entry.state, words: words)
+            default: NextPrayerSmallView(state: entry.state, words: words)
             }
         }
-        .containerBackground(for: .widget) { family == .systemSmall ? Theme.ground : Color.clear }
+    }
+}
+
+struct HijriDateWidget: Widget {
+    var body: some WidgetConfiguration {
+        falahWidget(
+            kind: "hijri-date", name: words.hijriDateWidget, hint: words.hijriDateWidgetHint,
+            families: [.systemSmall, .accessoryCircular], ground: .deep
+        ) { entry, family in
+            switch family {
+            case .accessoryCircular: HijriDateCircularView(state: entry.state, words: words)
+            default: HijriDateSmallView(state: entry.state, words: words)
+            }
+        }
+    }
+}
+
+struct PalmWidget: Widget {
+    var body: some WidgetConfiguration {
+        falahWidget(
+            kind: "today-palm", name: words.palmWidget, hint: words.palmWidgetHint, families: [.systemSmall],
+            ground: .sky
+        ) { entry, _ in
+            PalmSmallView(state: entry.state, words: words)
+        }
+    }
+}
+
+struct StreakWidget: Widget {
+    var body: some WidgetConfiguration {
+        falahWidget(
+            kind: "streak", name: words.streakWidget, hint: words.streakWidgetHint, families: [.systemSmall]
+        ) { entry, _ in
+            StreakSmallView(state: entry.state, words: words)
+        }
     }
 }
 
 struct TodayWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "today", provider: PrayerProvider()) { entry in
-            TodayFace(entry: entry)
+        falahWidget(
+            kind: "today", name: words.todayWidget, hint: words.todayWidgetHint,
+            families: [.systemMedium, .accessoryCircular]
+        ) { entry, family in
+            switch family {
+            case .accessoryCircular: TodayCircularView(state: entry.state, words: words)
+            default: TodayMediumView(state: entry.state, words: words)
+            }
         }
-        .configurationDisplayName(PrayerProvider.words.todayWidget)
-        .description(PrayerProvider.words.todayWidgetHint)
-        .supportedFamilies([.systemMedium, .accessoryCircular])
     }
 }
 
-private struct TodayFace: View {
-    let entry: PrayerEntry
-    @Environment(\.widgetFamily) private var family
-
-    var body: some View {
-        WidgetFace {
+struct PrayerTimesWidget: Widget {
+    var body: some WidgetConfiguration {
+        falahWidget(
+            kind: "prayer-times", name: words.prayerTimesWidget, hint: words.prayerTimesWidgetHint,
+            families: [.systemMedium, .accessoryRectangular], ground: .deep
+        ) { entry, family in
             switch family {
-            case .accessoryCircular:
-                TodayCircularView(state: entry.state, words: PrayerProvider.words)
-            default:
-                TodayMediumView(state: entry.state, words: PrayerProvider.words)
+            case .accessoryRectangular: PrayerTimesRectangularView(state: entry.state, words: words)
+            default: PrayerTimesMediumView(state: entry.state, words: words, city: entry.city)
             }
         }
-        .containerBackground(for: .widget) { family == .systemMedium ? Theme.ground : Color.clear }
+    }
+}
+
+struct NextAdhanWidget: Widget {
+    var body: some WidgetConfiguration {
+        falahWidget(
+            kind: "next-adhan", name: words.nextAdhanWidget, hint: words.nextAdhanWidgetHint,
+            families: [.accessoryCircular]
+        ) { entry, _ in
+            NextAdhanCircularView(state: entry.state, words: words)
+        }
     }
 }
 
 struct FarmWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "farm", provider: PrayerProvider(includesFarm: true)) { entry in
-            WidgetFace {
-                FarmLargeView(state: entry.farm, widget: entry.state, words: PrayerProvider.words)
+        falahWidget(
+            kind: "farm", name: words.farmWidget, hint: words.farmWidgetHint,
+            families: [.systemMedium, .systemLarge], includesFarm: true, ground: .sky
+        ) { entry, family in
+            if family == .systemMedium {
+                FarmMediumView(state: entry.farm, widget: entry.state, picture: entry.picture, words: words)
+            } else {
+                FarmLargeView(state: entry.farm, widget: entry.state, picture: entry.picture, words: words)
             }
-            .containerBackground(for: .widget) { Theme.ground }
         }
-        .configurationDisplayName(PrayerProvider.words.farmWidget)
-        .description(PrayerProvider.words.farmWidgetHint)
-        .supportedFamilies([.systemLarge])
     }
 }
 
@@ -168,7 +260,12 @@ struct FalahWidgets: WidgetBundle {
 
     var body: some Widget {
         NextPrayerWidget()
+        HijriDateWidget()
+        PalmWidget()
+        StreakWidget()
         TodayWidget()
+        PrayerTimesWidget()
+        NextAdhanWidget()
         FarmWidget()
     }
 }

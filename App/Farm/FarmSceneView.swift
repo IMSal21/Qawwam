@@ -25,6 +25,9 @@ struct FarmSceneView: View {
     let selected: DayKey
     @Binding var camera: FarmCamera
     var turnOnly = false
+    /// Darker at night. Done with the lights, since a brightness filter on the view forces it to be drawn
+    /// off screen on every frame.
+    var dimmed = false
     let onSelect: (DayKey) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -42,7 +45,11 @@ struct FarmSceneView: View {
             box.scene = scene
             if !reduceMotion { scene.grow() }
 
-            for light in Self.lights() { content.add(light) }
+            let lights = Self.lights()
+            Self.dim(lights, dimmed)
+            for light in lights { content.add(light) }
+            box.lights = lights
+            box.dimmed = dimmed
 
             let lens = PerspectiveCamera()
             lens.camera.fieldOfViewInDegrees = 40
@@ -61,6 +68,10 @@ struct FarmSceneView: View {
                 if !reduceMotion && !grew.isEmpty { scene.grow(only: grew, from: 0.55) }
             }
             scene.select(selected)
+            if box.dimmed != dimmed {
+                Self.dim(box.lights, dimmed)
+                box.dimmed = dimmed
+            }
             scene.root.orientation = simd_quatf(angle: camera.yaw, axis: [0, 1, 0])
             if let lens = box.lens { Self.place(lens, camera: camera) }
         }
@@ -96,7 +107,7 @@ struct FarmSceneView: View {
     }
 
     /// A warm key light with soft shadows, which give the farm its depth, and a cool fill.
-    static func lights() -> [Entity] {
+    static func lights() -> [DirectionalLight] {
         let key = DirectionalLight()
         key.light.intensity = 2600
         key.light.color = UIColor(hex: 0xFFF4E0)
@@ -106,6 +117,16 @@ struct FarmSceneView: View {
         fill.light.intensity = 900
         fill.look(at: .zero, from: [5, 4, -3], relativeTo: nil)
         return [key, fill]
+    }
+
+    /// The key and fill intensities from `lights()`, and how much of them is left at night.
+    private static let intensities: [Float] = [2600, 900]
+    private static let nightLevel: Float = 0.62
+
+    static func dim(_ lights: [DirectionalLight], _ dimmed: Bool) {
+        for (light, intensity) in zip(lights, intensities) {
+            light.light.intensity = dimmed ? intensity * nightLevel : intensity
+        }
     }
 
     /// The camera looks at the middle of the farm from a distance set by the zoom and a height set by the tilt.
@@ -122,4 +143,6 @@ struct FarmSceneView: View {
 final class SceneBox {
     var scene: FarmScene?
     var lens: PerspectiveCamera?
+    var lights: [DirectionalLight] = []
+    var dimmed = false
 }

@@ -5,14 +5,10 @@ import SwiftUI
 /// Logging a prayer grows today's palm in the farm above it.
 struct HomeView: View {
     let store: TodayStore
-    @State private var camera = HomeView.startCamera
     @State private var selectedDay: DayKey?
     @State private var sheet: SheetItem?
     @State private var celebration: Celebration?
     @State private var celebrationTask: Task<Void, Never>?
-
-    /// A little closer than the farm screen's camera, since the farm sits in a shorter space here.
-    static let startCamera = FarmCamera(yaw: -0.62, pitch: 0.62, zoom: 1.12)
 
     var body: some View {
         let today = store.state
@@ -55,7 +51,10 @@ struct HomeView: View {
         let farm = store.farmState(selected: selectedDay)
         let ink = SkyView.ink(home.sky)
         return ZStack(alignment: .top) {
+            // Only the sky is clipped to the rounded bottom. Clipping the whole hero would mask the 3D farm,
+            // which then had to be drawn off screen on every frame.
             SkyView(sky: home.sky)
+                .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 34, bottomTrailingRadius: 34))
 
             VStack(spacing: 0) {
                 header(today, ink: ink)
@@ -64,15 +63,13 @@ struct HomeView: View {
                 SkyArcView(stops: home.stops, sunPosition: home.sunPosition, sky: home.sky)
                     .frame(height: 74)
                     .padding(.top, 2)
-                FarmSceneView(
-                    plots: farm.plots, buildings: farm.buildings, selected: farm.selected.day, camera: $camera,
-                    turnOnly: true
+                HomeFarmView(
+                    plots: farm.plots, buildings: farm.buildings, selected: farm.selected.day,
+                    dimmed: home.sky == .night
                 ) { day in
                     selectedDay = day
                 }
                 .frame(height: 220)
-                .brightness(home.sky == .night ? -0.22 : 0)
-                .onTapGesture(count: 2) { withAnimation(.easeOut(duration: 0.3)) { camera = Self.startCamera } }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(farm.sceneLabel)
                 .accessibilityIdentifier("home-farm")
@@ -109,7 +106,6 @@ struct HomeView: View {
             }
         }
         .frame(height: 428)
-        .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 34, bottomTrailingRadius: 34))
         .animation(.easeOut(duration: 0.25), value: selectedDay)
     }
 
@@ -159,6 +155,28 @@ struct HomeView: View {
             guard !Task.isCancelled else { return }
             withAnimation(.easeIn(duration: 0.3)) { celebration = nil }
         }
+    }
+}
+
+/// The farm on the main screen. It keeps the camera itself, so turning the farm redraws only the farm and not
+/// the whole main screen on every frame of the drag.
+private struct HomeFarmView: View {
+    let plots: [Plot]
+    let buildings: [Building]
+    let selected: DayKey
+    let dimmed: Bool
+    let onSelect: (DayKey) -> Void
+
+    /// A little closer than the farm screen's camera, since the farm sits in a shorter space here.
+    static let startCamera = FarmCamera(yaw: -0.62, pitch: 0.62, zoom: 1.12)
+    @State private var camera = HomeFarmView.startCamera
+
+    var body: some View {
+        FarmSceneView(
+            plots: plots, buildings: buildings, selected: selected, camera: $camera, turnOnly: true,
+            dimmed: dimmed, onSelect: onSelect
+        )
+        .onTapGesture(count: 2) { withAnimation(.easeOut(duration: 0.3)) { camera = Self.startCamera } }
     }
 }
 

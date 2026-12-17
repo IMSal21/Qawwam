@@ -44,12 +44,32 @@ enum FarmPictureSaver {
         }
     }
 
+    /// Where the signature of the farm in the saved picture is kept.
+    private static let signatureKey = "farmPictureSignature"
+
+    /// True when the saved picture already shows the farm with `signature`.
+    static func isSaved(_ signature: String) -> Bool {
+        UserDefaults(suiteName: SharedStorage.appGroup)?.string(forKey: signatureKey) == stamp(signature)
+            && pictureURL.map { FileManager.default.fileExists(atPath: $0.path) } == true
+    }
+
+    /// The farm's signature with the app's build, so a new version with new art saves a new picture.
+    private static func stamp(_ signature: String) -> String {
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? ""
+        return build + "|" + signature
+    }
+
+    private static var pictureURL: URL? {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: SharedStorage.appGroup)?
+            .appendingPathComponent(SharedStorage.farmPictureFileName)
+    }
+
     /// Renders the farm and saves it where the widgets read it, then redraws the farm widgets.
-    static func save(plots: [Plot], buildings: [Building]) async {
+    static func save(plots: [Plot], buildings: [Building], signature: String) async {
         guard let image = await render(plots: plots, buildings: buildings), let data = image.pngData(),
-            let folder = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: SharedStorage.appGroup)
+            let url = pictureURL, (try? data.write(to: url, options: .atomic)) != nil
         else { return }
-        try? data.write(to: folder.appendingPathComponent(SharedStorage.farmPictureFileName), options: .atomic)
+        UserDefaults(suiteName: SharedStorage.appGroup)?.set(stamp(signature), forKey: signatureKey)
         WidgetCenter.shared.reloadTimelines(ofKind: "farm")
     }
 }

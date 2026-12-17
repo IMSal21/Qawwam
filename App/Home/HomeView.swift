@@ -36,6 +36,7 @@ struct HomeView: View {
             }
         }
         .ignoresSafeArea(edges: .top)
+        .task { await focusForScreenshot() }
         .background(Theme.ground)
         .foregroundStyle(Theme.ink)
         .sheet(item: $sheet) { item in
@@ -141,6 +142,16 @@ struct HomeView: View {
             .padding(.horizontal, 10)
             .padding(.vertical, 4)
             .background(.white.opacity(0.88), in: .rect(cornerRadius: 12))
+    }
+
+    /// `-FalahFocus today` flies to today's palm after the farm has drawn, for the UI tests' screenshots.
+    /// Debug builds only.
+    private func focusForScreenshot() async {
+        #if DEBUG
+            guard UserDefaults.standard.string(forKey: "FalahFocus") == "today" else { return }
+            try? await Task.sleep(for: .seconds(2))
+            selectedDay = store.farmState(selected: nil).selected.day
+        #endif
     }
 
     // MARK: Logging

@@ -8,12 +8,12 @@ final class ScreenshotTests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func launch(language: String, locale: String) -> XCUIApplication {
+    private func launch(language: String, locale: String, extra: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
             "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
             "-FalahNow", "2026-11-10T12:20:00Z", "-FalahScene", "mockup",
-        ]
+        ] + extra
         app.launch()
         return app
     }
@@ -88,5 +88,17 @@ final class ScreenshotTests: XCTestCase {
         let app = launch(language: "ar", locale: "ar_SA")
         XCTAssertTrue(app.buttons["prayer-maghrib"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["prayer-maghrib"].isEnabled)
+    }
+
+    func testTappingAPalmZoomsInOnIt() {
+        for (language, locale, status) in [
+            ("ar", "ar_SA", "نبتة تنمو · المرحلة 2 من 5"), ("en", "en_SA", "Growing · stage 2 of 5"),
+        ] {
+            let app = launch(language: language, locale: locale, extra: ["-FalahFocus", "today"])
+            XCTAssertTrue(app.staticTexts[status].waitForExistence(timeout: 10))
+            sleep(2)  // let the camera finish its flight
+            keepScreenshot(app, name: "palm-zoom-\(language)")
+            app.terminate()
+        }
     }
 }

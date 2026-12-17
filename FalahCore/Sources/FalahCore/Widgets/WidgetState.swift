@@ -128,8 +128,10 @@ public struct WidgetState: Equatable, Sendable {
                 time: words.time(day.time(of: prayer)), segment: segment)
         }
 
-        let hijri = HijriDate(key)
-        weekday = words.weekday(key)
+        // Dates follow the calendar day, which turns at midnight; the prayers follow the prayer day.
+        let calendarDay = DayKey(calendarDayOf: now)
+        let hijri = HijriDate(calendarDay)
+        weekday = words.weekday(calendarDay)
         hijriDay = words.number(hijri.day)
         hijriMonth = words.hijriMonthName(hijri)
         hijriMonthShort = words.hijriMonthShort(hijri)
@@ -137,8 +139,8 @@ public struct WidgetState: Equatable, Sendable {
         hijriDate = words.hijriDayMonth(hijri)
         dateLine = "\(weekday) \(hijriDate)"
         fullDateLine = "\(weekday) \(words.hijri(hijri))"
-        gregorianDate = words.gregorian(key)
-        gregorianShort = words.gregorianShort(key)
+        gregorianDate = words.gregorian(calendarDay)
+        gregorianShort = words.gregorianShort(calendarDay)
 
         let started = Prayer.allCases.last { day.time(of: $0) <= now } ?? .fajr
         let startedAt = day.time(of: started)

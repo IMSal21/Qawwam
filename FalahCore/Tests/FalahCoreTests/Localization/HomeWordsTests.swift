@@ -53,4 +53,11 @@ import Testing
         #expect(Self.arabic.swipeHint == "اسحب للتدوير · اضغط على يوم")
         #expect(Self.english.swipeHint == "Swipe to turn · tap a day")
     }
+
+    @Test func leftFromYesterday() {
+        #expect(Self.arabic.leftFrom("الخميس", untilFajr: "5:20 ص") == "من صلوات الخميس · حتى الفجر 5:20 ص")
+        #expect(
+            Self.english.leftFrom("Thursday", untilFajr: "5:20 AM")
+                == "From Thursday's prayers · until Fajr at 5:20 AM")
+    }
 }

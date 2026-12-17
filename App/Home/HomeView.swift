@@ -66,7 +66,7 @@ struct HomeView: View {
                     .padding(.top, 2)
                 FarmSceneView(
                     plots: farm.plots, buildings: farm.buildings, selected: farm.selected.day, camera: $camera,
-                    turnOnly: true
+                    turnOnly: true, focus: selectedDay
                 ) { day in
                     selectedDay = day
                 }
@@ -103,14 +103,15 @@ struct HomeView: View {
                 DayCardView(card: farm.selected, store: store)
                     .shadow(color: Theme.ink.opacity(0.2), radius: 14, y: 6)
                     .padding(.horizontal, 20)
-                    .padding(.top, 150)
-                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+                    // Over the header and the arc, so the palm the camera flies to stays in view below it.
+                    .padding(.top, 54)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
                     .accessibilityAddTraits(.isModal)
             }
         }
         .frame(height: 428)
         .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 34, bottomTrailingRadius: 34))
-        .animation(.easeOut(duration: 0.25), value: selectedDay)
+        .animation(.easeOut(duration: 0.3).delay(selectedDay == nil ? 0 : 0.25), value: selectedDay)
     }
 
     private func header(_ state: TodayState, ink: Color) -> some View {

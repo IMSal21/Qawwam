@@ -25,6 +25,8 @@ struct FarmSceneView: View {
     let selected: DayKey
     @Binding var camera: FarmCamera
     var turnOnly = false
+    /// A day to fly the camera to, close up on its palm. Nil flies back to the whole farm.
+    var focus: DayKey? = nil
     let onSelect: (DayKey) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -62,7 +64,7 @@ struct FarmSceneView: View {
             }
             scene.select(selected)
             scene.root.orientation = simd_quatf(angle: camera.yaw, axis: [0, 1, 0])
-            if let lens = box.lens { Self.place(lens, camera: camera) }
+            if let lens = box.lens { placeLens(lens, in: scene) }
         }
         .gesture(
             SpatialTapGesture()
@@ -108,12 +110,47 @@ struct FarmSceneView: View {
         return [key, fill]
     }
 
+    /// How close the camera comes to a focused palm, as a zoom.
+    static let focusZoom: Float = 3.4
+    static let flight: TimeInterval = 0.7
+
+    /// Places the camera, flying it smoothly when the focus changes. While a flight runs, other updates leave
+    /// the camera alone so it doesn't jump.
+    private func placeLens(_ lens: PerspectiveCamera, in scene: FarmScene) {
+        var target: SIMD3<Float> = [0, 0, -0.4]
+        var zoom = camera.zoom
+        if let focus, let plot = scene.plotEntities[focus] {
+            // Aim at the middle of the palm.
+            target = plot.position(relativeTo: nil) + [0, 0.7, 0]
+            zoom = Self.focusZoom
+        }
+        let transform = Self.transform(target: target, zoom: zoom, pitch: camera.pitch)
+        if focus != box.focused {
+            box.focused = focus
+            if reduceMotion {
+                lens.transform = transform
+            } else {
+                lens.move(to: transform, relativeTo: nil, duration: Self.flight, timingFunction: .easeInOut)
+                box.flyingUntil = Date().addingTimeInterval(Self.flight)
+            }
+            return
+        }
+        if Date() < box.flyingUntil { return }
+        lens.transform = transform
+    }
+
+    /// The camera looks at `target` from a distance set by the zoom and a height set by the tilt.
+    static func transform(target: SIMD3<Float>, zoom: Float, pitch: Float) -> Transform {
+        let distance = 16.5 / zoom
+        let eye = target + [0, sin(pitch) * distance, cos(pitch) * distance]
+        let lens = Entity()
+        lens.look(at: target, from: eye, relativeTo: nil)
+        return lens.transform
+    }
+
     /// The camera looks at the middle of the farm from a distance set by the zoom and a height set by the tilt.
     static func place(_ lens: PerspectiveCamera, camera: FarmCamera) {
-        let distance = 16.5 / camera.zoom
-        let target: SIMD3<Float> = [0, 0, -0.4]
-        let eye = target + [0, sin(camera.pitch) * distance, cos(camera.pitch) * distance]
-        lens.look(at: target, from: eye, relativeTo: nil)
+        lens.transform = transform(target: [0, 0, -0.4], zoom: camera.zoom, pitch: camera.pitch)
     }
 }
 
@@ -122,4 +159,7 @@ struct FarmSceneView: View {
 final class SceneBox {
     var scene: FarmScene?
     var lens: PerspectiveCamera?
+    /// The day the camera is on, and when its flight there ends.
+    var focused: DayKey?
+    var flyingUntil = Date.distantPast
 }

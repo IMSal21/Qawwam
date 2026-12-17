@@ -70,7 +70,10 @@ jobs:
           set -o pipefail
           xcodebuild test -project Falah.xcodeproj -scheme Falah \
             -destination "id=$SIMULATOR_ID" -resultBundlePath build/Results.xcresult \
-            CODE_SIGNING_ALLOWED=NO | tail -n 80
+            CODE_SIGNING_ALLOWED=NO | tee "$RUNNER_TEMP/test.log" | tail -n 80
+      - name: Show failed assertions
+        if: failure()
+        run: grep -E "error: |failed \(" "$RUNNER_TEMP/test.log" | head -n 60 || true
       - name: Export screenshots
         if: success()
         run: |

@@ -6,7 +6,7 @@ Extends [SPEC-widgets.md](SPEC-widgets.md). Status: **approved, 2026-12-17** (Me
 
 - More widgets. Widgets are the app's winning card, so they must be better.
 - Every widget shows the date.
-- No widget counts down in words ("باقي ساعة و49 دقيقة"): too much to read. The next adhan's time takes its place.
+- No long countdown sentence ("باقي ساعة و49 دقيقة"). Instead a small bar runs from the last adhan to the next, with how long since one and how long until the other: "العصر قبل 34 د" · "المغرب بعد 1 س 49 د" (Meshari, 2026-12-17).
 
 ## Assumptions
 

@@ -66,7 +66,7 @@ private func mockupScene() -> (PrayerLog, [PrayerDay], Date) {
         #expect(state.prayerName == "العصر")
         #expect(state.timeText == "حتى \(words.time(asrEnd))")
         #expect(state.countdown == "باقي \(words.duration(minutes: minutes(now, asrEnd)))")
-        #expect(state.inline == "30 جمادى الأولى · المغرب \(words.time(day.time(of: .maghrib)))")
+        #expect(state.inline == "30 جمادى الأولى · المغرب \(state.untilAdhan)")
         #expect(state.ring == [.onTime, .late, .due, .upcoming, .upcoming])
         #expect(state.prayedCount == 2)
         #expect(state.ofFiveText == "2 من 5")
@@ -105,7 +105,7 @@ private func mockupScene() -> (PrayerLog, [PrayerDay], Date) {
         #expect(state.headline == "التالي: المغرب")
         #expect(state.timeText == words.time(maghrib))
         #expect(state.countdown == "بعد \(words.duration(minutes: minutes(now, maghrib)))")
-        #expect(state.inline == "30 جمادى الأولى · المغرب \(words.time(maghrib))")
+        #expect(state.inline == "30 جمادى الأولى · المغرب \(state.untilAdhan)")
         #expect(state.prayedCount == 3)
     }
 
@@ -178,8 +178,24 @@ private func mockupScene() -> (PrayerLog, [PrayerDay], Date) {
 
         #expect(state.nextAdhanName == "المغرب")
         #expect(state.nextAdhanTime == words.time(maghrib))
+        #expect(state.previousAdhanName == "العصر")
+        #expect(state.previousAdhanTime == words.time(asr))
+        #expect(state.sinceAdhan == "قبل \(words.short(minutes: minutes(asr, now)))")
+        #expect(state.untilAdhan == "بعد \(words.short(minutes: minutes(now, maghrib)))")
         #expect(abs(state.adhanProgress - gone) < 0.0001)
         #expect(abs(state.dayProgress - (2 + gone + 0.5) / 5) < 0.0001)
+    }
+
+    @Test func shortDurations() {
+        let arabic = Words(.arabic)
+        let english = Words(.english)
+        #expect(arabic.short(minutes: 34) == "34 د")
+        #expect(arabic.short(minutes: 109) == "1 س 49 د")
+        #expect(arabic.short(minutes: 120) == "2 س")
+        #expect(arabic.ago(minutes: 34) == "قبل 34 د")
+        #expect(arabic.after(minutes: 109) == "بعد 1 س 49 د")
+        #expect(english.ago(minutes: 34) == "34m ago")
+        #expect(english.after(minutes: 109) == "in 1h 49m")
     }
 
     @Test func afterIshaTheNextAdhanIsTomorrowsFajr() {

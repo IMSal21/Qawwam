@@ -137,4 +137,25 @@ extension Words {
     public var nextAdhanWidgetHint: String {
         pick("الأذان القادم ووقته على شاشة القفل", "The next adhan and its time on the Lock Screen")
     }
+
+    // MARK: Since and until the adhan
+
+    /// A short duration for the widgets: "34 د", "1 س 49 د" / "34m", "1h 49m".
+    public func short(minutes total: Int) -> String {
+        let hours = max(total, 0) / 60
+        let minutes = max(total, 0) % 60
+        if hours == 0 { return pick("\(number(minutes)) د", "\(number(minutes))m") }
+        if minutes == 0 { return pick("\(number(hours)) س", "\(number(hours))h") }
+        return pick("\(number(hours)) س \(number(minutes)) د", "\(number(hours))h \(number(minutes))m")
+    }
+
+    /// "قبل 34 د" / "34m ago".
+    public func ago(minutes: Int) -> String {
+        pick("قبل \(short(minutes: minutes))", "\(short(minutes: minutes)) ago")
+    }
+
+    /// "بعد 1 س 49 د" / "in 1h 49m".
+    public func after(minutes: Int) -> String {
+        pick("بعد \(short(minutes: minutes))", "in \(short(minutes: minutes))")
+    }
 }

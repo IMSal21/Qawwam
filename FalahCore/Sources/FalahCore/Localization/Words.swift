@@ -38,6 +38,10 @@ public struct Words: Sendable {
     }
 
     public var sunrise: String { pick("الشروق", "Sunrise") }
+    /// Where Asr's time ends: "باقي ساعة قبل اصفرار الشمس".
+    public var sunYellowing: String { pick("اصفرار الشمس", "the sun yellows") }
+    /// Where Isha's time ends: "باقي ساعة قبل منتصف الليل".
+    public var midnight: String { pick("منتصف الليل", "midnight") }
 
     public func status(_ status: PrayerStatus) -> String {
         switch status {

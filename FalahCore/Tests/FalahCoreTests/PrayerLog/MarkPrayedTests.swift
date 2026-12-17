@@ -15,6 +15,7 @@ private let day = PrayerDay(
         .fajr: at(5, 20), .dhuhr: at(12, 0), .asr: at(15, 10),
         .maghrib: at(17, 30), .isha: at(19, 0),
     ],
+    asrEnd: at(16, 40),
     sunrise: at(6, 40),
     nextFajr: at(29, 20)
 )
@@ -113,6 +114,7 @@ private let day = PrayerDay(
                 .fajr: at(29, 20), .dhuhr: at(36, 0), .asr: at(39, 10),
                 .maghrib: at(41, 30), .isha: at(43, 0),
             ],
+            asrEnd: at(40, 40),
             sunrise: at(30, 40),
             nextFajr: at(53, 20)
         )

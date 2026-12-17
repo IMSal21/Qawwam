@@ -31,11 +31,12 @@ private let solstices = [
     }
 
     @Test(arguments: extremes, solstices)
-    func everyPrayerWindowIsAtLeastAnHour(place: (String, GeoPoint), date: DateComponents) throws {
+    func everyPrayerWindowIsLongEnough(place: (String, GeoPoint), date: DateComponents) throws {
         let day = try calculator.day(date, at: place.1, in: saudi)
 
+        // Asr's chosen time (until the sun yellows) is shortest in winter: about 40 minutes in the far north.
         for prayer in Prayer.allCases {
-            #expect(day.window(for: prayer).duration >= 3600)
+            #expect(day.window(for: prayer).duration >= (prayer == .asr ? 30 * 60 : 3600))
         }
     }
 

@@ -22,14 +22,21 @@ public struct PrayerTimesCalculator: Sendable {
     public func day(_ date: DateComponents, at point: GeoPoint, in timeZone: TimeZone) throws -> PrayerDay {
         let today = try adhanTimes(date, at: point, in: timeZone)
         let tomorrow = try adhanTimes(Self.dayAfter(date), at: point, in: timeZone)
+        let maghrib = Self.roundedUp(today.maghrib)
+        // The Umm al-Qura calendar gives no time for the sun's yellowing, so it is taken as the moment each thing's
+        // shadow is twice its length (after the noon shadow), the Hanbali mark for the end of Asr's chosen time.
+        // A Hanafi Asr already starts there, so for it Asr runs to Maghrib.
+        let yellowing = try adhanTimes(date, at: point, in: timeZone, madhab: .hanafi).asr
+        let asrEnd = settings.madhab == .hanafi ? maghrib : min(Self.roundedDown(yellowing), maghrib)
 
         return PrayerDay(
             date: DateComponents(year: date.year, month: date.month, day: date.day),
             times: [
                 .fajr: Self.roundedUp(today.fajr), .dhuhr: Self.roundedUp(today.dhuhr),
-                .asr: Self.roundedUp(today.asr), .maghrib: Self.roundedUp(today.maghrib),
+                .asr: Self.roundedUp(today.asr), .maghrib: maghrib,
                 .isha: Self.roundedUp(today.isha),
             ],
+            asrEnd: asrEnd,
             sunrise: Self.roundedDown(today.sunrise),
             nextFajr: Self.roundedUp(tomorrow.fajr)
         )
@@ -46,10 +53,12 @@ public struct PrayerTimesCalculator: Sendable {
         return try day(calendar.dateComponents([.year, .month, .day], from: yesterday), at: point, in: timeZone)
     }
 
-    private func adhanTimes(_ date: DateComponents, at point: GeoPoint, in timeZone: TimeZone) throws -> PrayerTimes {
+    private func adhanTimes(
+        _ date: DateComponents, at point: GeoPoint, in timeZone: TimeZone, madhab: AsrMadhab? = nil
+    ) throws -> PrayerTimes {
         let coordinates = Coordinates(latitude: point.latitude, longitude: point.longitude)
         var params = CalculationMethod.ummAlQura.params
-        params.madhab = settings.madhab == .hanafi ? .hanafi : .shafi
+        params.madhab = (madhab ?? settings.madhab) == .hanafi ? .hanafi : .shafi
         params.highLatitudeRule = .recommended(for: coordinates)
         params.rounding = .none
         params.adjustments = PrayerAdjustments(

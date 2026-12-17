@@ -8,7 +8,7 @@ Status: **approved by Meshari, 2026-11-10**
 1. This module is pure Swift logic inside the `FalahCore` package: no UI, no CoreLocation, no network. Callers pass in coordinates, a time zone and settings.
 2. Calculation uses the [Adhan Swift](https://github.com/batoulapps/adhan-swift) library, pinned to an exact release (version picked and checked against its docs before the first commit).
 3. The time zone comes from the chosen location, not the device, so a manually picked city in another zone shows that city's times.
-4. "On time" means logged within the prayer's window; anything after the window closes but before the day closes is "late".
+4. "On time" means logged within the prayer's window; anything after the window closes but before the day closes is "late". The windows follow Ibn Baz's answer on the prayers' times (Meshari, 2026-12-17): each prayer's time ends at sunrise, Asr, the sun's yellowing, Isha and the middle of the night.
 
 ## Objective
 
@@ -19,7 +19,7 @@ Give the rest of the app one reliable answer to two questions: *when is each pra
 - A user in Riyadh sees the same times as the Umm al-Qura calendar, within 1 minute.
 - A user in any of Saudi Arabia's 13 regions gets correct Umm al-Qura times for their city.
 - A user can nudge any prayer by whole minutes to match their mosque.
-- Logging Asr at 4:10 PM when Asr is 3:20 PM and Maghrib is 5:30 PM counts as on time; logging it at 6:00 PM counts as late.
+- Logging Asr at 4:10 PM when Asr is 3:20 PM and the sun yellows at 4:30 PM counts as on time; logging it at 5:00 PM counts as late.
 
 ## Behaviour
 
@@ -29,9 +29,9 @@ Give the rest of the app one reliable answer to two questions: *when is each pra
 |---|---|---|
 | Fajr | Fajr | Sunrise |
 | Dhuhr | Dhuhr | Asr |
-| Asr | Asr | Maghrib |
+| Asr | Asr | The sun yellows: shadows twice their length after the noon shadow, rounded down (Umm al-Qura gives no time for it). With Hanafi Asr, Maghrib |
 | Maghrib | Maghrib | Isha |
-| Isha | Isha | Next day's Fajr |
+| Isha | Isha | The middle of the night: halfway from Maghrib to the next day's Fajr, rounded down |
 
 **Prayer day:** runs from one Fajr to the next. A prayer logged after midnight but before Fajr belongs to the previous day. The day "closes" at the next Fajr; `prayer-log` uses this to turn blanks into missed.
 

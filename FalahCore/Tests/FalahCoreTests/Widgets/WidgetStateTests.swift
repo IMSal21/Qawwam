@@ -57,15 +57,15 @@ private func mockupScene() -> (PrayerLog, [PrayerDay], Date) {
         let (log, days, now) = mockupScene()
         let words = Words(.arabic)
         let day = days.last!
-        let maghrib = day.time(of: .maghrib)
+        let asrEnd = day.asrEnd
 
         let state = WidgetState(log: log, days: days, words: words, now: now)
 
         #expect(state.isDue)
         #expect(state.headline == "حان وقت العصر")
         #expect(state.prayerName == "العصر")
-        #expect(state.timeText == "حتى \(words.time(maghrib))")
-        #expect(state.countdown == "باقي \(words.duration(minutes: minutes(now, maghrib)))")
+        #expect(state.timeText == "حتى \(words.time(asrEnd))")
+        #expect(state.countdown == "باقي \(words.duration(minutes: minutes(now, asrEnd)))")
         #expect(state.inline == "العصر · \(state.countdown)")
         #expect(state.ring == [.onTime, .late, .due, .upcoming, .upcoming])
         #expect(state.prayedCount == 2)
@@ -81,13 +81,13 @@ private func mockupScene() -> (PrayerLog, [PrayerDay], Date) {
     @Test func mockupSceneInEnglish() {
         let (log, days, now) = mockupScene()
         let words = Words(.english)
-        let maghrib = days.last!.time(of: .maghrib)
+        let asrEnd = days.last!.asrEnd
 
         let state = WidgetState(log: log, days: days, words: words, now: now)
 
         #expect(state.headline == "Time for Asr")
-        #expect(state.timeText == "until \(words.time(maghrib))")
-        #expect(state.countdown == "\(words.duration(minutes: minutes(now, maghrib))) left")
+        #expect(state.timeText == "until \(words.time(asrEnd))")
+        #expect(state.countdown == "\(words.duration(minutes: minutes(now, asrEnd))) left")
         #expect(state.ofFiveText == "2 of 5")
         #expect(state.streakText == "12 days")
     }

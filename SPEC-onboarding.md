@@ -23,7 +23,7 @@ Status: **approved by Meshari, 2026-11-18**
 **Every step:** a progress bar of three segments with "1 من 3", "2 من 3", "3 من 3", read out as "الخطوة 1 من 3". A full-width green button at the bottom.
 
 **Step 1 · لماذا فلاح**
-- "أهلاً بك في فلاح" above the title "ما الذي جاء بك إلى فلاح؟".
+- "حيّ على الفلاح" (the slogan, Reem Kufi, gold; English adds "Come to success" under it), then "أهلاً بك في فلاح" above the title "ما الذي جاء بك إلى فلاح؟".
 - "اختر كل ما ينطبق عليك. نستخدم إجابتك لنضبط التذكيرات والتحديات لك."
 - Five cards, each with a title, a line under it, and a tick when chosen:
   - أريد أن أصلي الخمس في وقتها · أصلي، لكن أؤخر الصلاة كثيراً

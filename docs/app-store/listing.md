@@ -2,6 +2,7 @@
 
 Primary language: **Arabic**. Second localization: **English (U.S.)**. Category: **Lifestyle** (secondary: Productivity).
 Price: free. Availability: Saudi Arabia first (all countries is fine too; prayer times only cover Saudi cities for now).
+Slogan: **حيّ على الفلاح** (English: "come to success"). It opens the promotional text in both languages and closes the Arabic description.
 Every limit below is checked by `python3 docs/app-store/check_listing.py`.
 
 URLs (GitHub Pages from `docs/`):
@@ -18,7 +19,7 @@ URLs (GitHub Pages from `docs/`):
 **Keywords** (100): صلاة,الفجر,أذان,مسلم,عبادة,عادات,نخلة,سلسلة,الجمعة
 
 **Promotional text** (170):
-حافظ على الصلوات الخمس في وقتها، وشاهد مزرعتك تكبر مع كل صلاة: بذرة، ثم نبتة، ثم نخلة مثمرة.
+حيّ على الفلاح. حافظ على الصلوات الخمس في وقتها، وشاهد مزرعتك تكبر مع كل صلاة: بذرة، ثم نبتة، ثم نخلة مثمرة.
 
 **Description** (4000):
 فلاح رفيقك للمحافظة على الصلوات الخمس في وقتها.
@@ -61,7 +62,7 @@ URLs (GitHub Pages from `docs/`):
 **Keywords** (100): prayer,salah,namaz,muslim,islam,fajr,adhan,umm al-qura,habit,streak,tracker,saudi,quran
 
 **Promotional text** (170):
-Keep the five prayers on time and watch your farm grow with each one: a seed, a sprout, then a palm full of dates.
+حيّ على الفلاح, come to success. Keep the five prayers on time and watch your farm grow with each one: a seed, a sprout, then a palm full of dates.
 
 **Description** (4000):
 Falah helps you keep the five daily prayers on time.

@@ -18,6 +18,13 @@ import Testing
         #expect(Self.english.nextStep == "Next")
     }
 
+    @Test func slogan() {
+        #expect(Self.arabic.slogan == "حيّ على الفلاح")
+        #expect(Self.english.slogan == "حيّ على الفلاح")
+        #expect(Self.arabic.sloganMeaning == nil)
+        #expect(Self.english.sloganMeaning == "Come to success")
+    }
+
     @Test func whyStep() {
         #expect(Self.arabic.welcome == "أهلاً بك في فلاح")
         #expect(Self.arabic.whyTitle == "ما الذي جاء بك إلى فلاح؟")

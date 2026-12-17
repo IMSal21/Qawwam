@@ -33,7 +33,7 @@ Meshari found the farm, which sat on its own tab, wasn't engaging enough next to
 - While a prayer is due: "حان وقت العصر", the time left ("باقي 12 دقيقة قبل اصفرار الشمس"), what praying it earns ("تكبر نخلتك للمرحلة 3 · +10"), and the **صلّيت** button.
 - Between prayers: "التالي: المغرب", when it starts, and "صلاتان وتكتمل نخلة اليوم".
 - After all five: "أتممت صلوات اليوم", the day's points, and "نخلة مثمرة اليوم" if all five were on time, or "اكتملت نخلة اليوم" otherwise.
-- If a prayer was missed today: "ذبلت نخلة اليوم · ما بقي من صلوات يُحسب لك". It's gentle, with no red banner.
+- A prayer whose time ended before it was logged: "لم تُسجَّل العصر · تُحسب متأخرة", with +5 instead of +10. A prayer only counts as missed once the day closes at the next Fajr, so today's card never scolds.
 
 **Logging a prayer**
 - Today's palm grows in the 3D farm (the farm screen's grow animation). A message, "نمت نخلتك! المرحلة 3 من 5", shows over the farm with the points earned, for about two seconds.
@@ -77,7 +77,7 @@ public struct HomeState: Equatable, Sendable {
 extension Words { func palmGrew(stage: Int) -> String; func growsTo(stage: Int, points: Int) -> String; … }
 ```
 
-In the app: `HomeView` (replaces `TodayView` and the farm tab), `SkyArcView`, `HomeFarmView` (wraps `FarmSceneView` with turn-only gestures and the day card), `PrayerStripView` and `PrayerSheet`. `FarmView`'s day card and chips move to a shared file.
+In the app: `HomeView` (replaces `TodayView` and the farm tab, and holds the farm with `FarmSceneView(turnOnly: true)` and the day card), `SkyView` and `SkyArcView`, and `HomeCards` (`ActionCardView`, `WeekCardView`, `PrayerStripView`, `PrayerSheet`). `FarmView`'s day card and chips move to `DayCardView.swift`.
 
 ## Commands, structure, style
 
@@ -88,12 +88,12 @@ Same as before. Core: `swift test --package-path FalahCore` and `swift format li
 - **Unit tests (test-first)** on `HomeState` with hand-built days (`ScoringFixtures`) and the mockup scene:
   - the sky at each part of the day, and the sun's position between stops;
   - the stops' colours;
-  - the action card when a prayer is due, after its time (+5), between prayers, after all five, and after a missed prayer;
+  - the action card when a prayer is due, after its time (+5), between prayers, and after all five (fruiting or complete);
   - Jumu'ah points;
   - the week's seven days and labels;
   - the goal text and progress, and no goal once the mosque is unlocked.
 - **Words tests** for every new phrase in Arabic and English, including counts (صلاة واحدة, صلاتان, 3 صلوات).
-- **UI tests:** the main screen shows "حان وقت العصر" and "تكبر نخلتك للمرحلة 3 · +10". Tapping صلّيت shows "نمت نخلتك! المرحلة 3 من 5" and then "التالي: المغرب". Tapping Fajr opens the sheet with تراجع. Arabic and English screenshots go on the pull request.
+- **UI tests:** the main screen shows "حان وقت العصر" and "تكبر نخلتك للمرحلة 3 · +10". Tapping صلّيت shows "نمت نخلتك! المرحلة 3 من 5" and then "التالي: المغرب". Tapping Fajr opens the sheet with تراجع, and upcoming prayers can't be opened. Arabic and English screenshots go on the pull request.
 
 ## Boundaries
 

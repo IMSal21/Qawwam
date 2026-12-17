@@ -54,6 +54,7 @@ private func home(_ log: PrayerLog, days count: Int, at now: Date, words: Words 
         #expect(action.title == "حان وقت العصر")
         #expect(action.subtitle == "باقي ساعة و10 دقائق قبل اصفرار الشمس")
         #expect(action.stake == "تكبر نخلتك للمرحلة 3 · +10")
+        #expect(action.points == 10)
         #expect(action.tone == .grow)
     }
 
@@ -66,6 +67,7 @@ private func home(_ log: PrayerLog, days count: Int, at now: Date, words: Words 
         #expect(action.title == "لم تُسجَّل العصر · تُحسب متأخرة")
         #expect(action.subtitle == "التالي: المغرب")
         #expect(action.stake == "تكبر نخلتك للمرحلة 3 · +5")
+        #expect(action.points == 5)
     }
 
     @Test func betweenPrayersCountsWhatIsLeft() {
@@ -119,6 +121,7 @@ private func home(_ log: PrayerLog, days count: Int, at now: Date, words: Words 
         // Days 3 to 9: Sunday 4 January to Saturday 10 January 2026.
         #expect(state.week.map(\.label) == ["أحد", "إثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "اليوم"])
         #expect(state.week.map(\.state) == [.fruiting, .wilted, .fruiting, .fruiting, .grown, .fruiting, .growing])
+        #expect(state.week.map(\.plot.stage) == [5, 4, 5, 5, 5, 5, 1])
         #expect(state.week.map(\.isToday) == [false, false, false, false, false, false, true])
         #expect(state.week[1].spoken == "الاثنين: ذابلة · فاتت صلاة واحدة")
         #expect(state.week[6].spoken == "السبت: نبتة تنمو · المرحلة 1 من 5")

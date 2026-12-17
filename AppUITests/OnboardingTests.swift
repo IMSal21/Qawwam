@@ -99,7 +99,7 @@ final class OnboardingTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Save your farm"].waitForExistence(timeout: 5))
         keepScreenshot(app, name: "onb-save-en")
         app.buttons["sign-in-later"].tap()
-        XCTAssertTrue(app.tabBars.buttons["Farm"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.tabBars.buttons["Today"].waitForExistence(timeout: 5))
         app.tabBars.buttons["Profile"].tap()
         XCTAssertTrue(app.otherElements["save-card"].waitForExistence(timeout: 5))
     }

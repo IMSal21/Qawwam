@@ -37,6 +37,8 @@ public struct HomeState: Equatable, Sendable {
         public let tone: Tone
         /// The prayer the button logs, while one is due.
         public let prayer: Prayer?
+        /// What logging it earns, for the message after the button.
+        public let points: Int?
     }
 
     /// One of the last seven days.
@@ -46,6 +48,8 @@ public struct HomeState: Equatable, Sendable {
         public let state: PlotState
         public let isToday: Bool
         public let spoken: String
+        /// The plot itself, for drawing its palm.
+        public let plot: Plot
 
         public var id: DayKey { day }
     }
@@ -90,7 +94,8 @@ public struct HomeState: Equatable, Sendable {
                 label: offset == 0 ? words.today : words.shortWeekday(date.weekdayIndex),
                 state: offset == 0 && plot.state == .future ? .growing : plot.state,
                 isToday: offset == 0,
-                spoken: "\(words.weekday(date)): \(Self.statusText(plot, words: words))")
+                spoken: "\(words.weekday(date)): \(Self.statusText(plot, words: words))",
+                plot: plot)
         }
 
         streakText = words.inARow(score.currentStreak)
@@ -142,7 +147,8 @@ public struct HomeState: Equatable, Sendable {
                 subtitle: current != nil ? today.heroSubtitle : today.heroTitle,
                 stake: words.growsTo(stage: stage + 1, points: points),
                 tone: .grow,
-                prayer: prayer)
+                prayer: prayer,
+                points: points)
         }
         if stage == Prayer.allCases.count {
             let fruiting = (score?.onTimeCount ?? 0) == Prayer.allCases.count
@@ -151,14 +157,16 @@ public struct HomeState: Equatable, Sendable {
                 subtitle: words.pointsToday(score?.points ?? 0),
                 stake: fruiting ? words.fruitingToday : words.palmCompleteToday,
                 tone: .gold,
-                prayer: nil)
+                prayer: nil,
+                points: nil)
         }
         return ActionCard(
             title: today.heroTitle,
             subtitle: today.heroSubtitle,
             stake: words.prayersLeft(Prayer.allCases.count - stage),
             tone: .grow,
-            prayer: nil)
+            prayer: nil,
+            points: nil)
     }
 
     private static func statusText(_ plot: Plot, words: Words) -> String {

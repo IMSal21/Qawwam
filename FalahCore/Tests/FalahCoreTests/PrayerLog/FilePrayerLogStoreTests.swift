@@ -16,6 +16,7 @@ private func prayerDay(_ dayOfMonth: Int) -> PrayerDay {
             .fajr: at(offset + 5, 20), .dhuhr: at(offset + 12, 0), .asr: at(offset + 15, 10),
             .maghrib: at(offset + 17, 30), .isha: at(offset + 19, 0),
         ],
+        asrEnd: at(offset + 16, 40),
         sunrise: at(offset + 6, 40),
         nextFajr: at(offset + 29, 20)
     )

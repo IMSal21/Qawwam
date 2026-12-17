@@ -5,9 +5,9 @@ Price: free. Availability: Saudi Arabia first (all countries is fine too; prayer
 Every limit below is checked by `python3 docs/app-store/check_listing.py`.
 
 URLs (GitHub Pages from `docs/`):
-- Privacy policy: https://imsal21.github.io/qawwam/privacy/
-- Support: https://imsal21.github.io/qawwam/support/
-- Marketing (optional): https://imsal21.github.io/qawwam/
+- Privacy policy: https://imsal21.github.io/Qawwam/privacy/
+- Support: https://imsal21.github.io/Qawwam/support/
+- Marketing (optional): https://imsal21.github.io/Qawwam/
 
 ## Arabic
 

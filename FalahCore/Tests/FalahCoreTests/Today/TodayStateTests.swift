@@ -63,8 +63,8 @@ private func mockupScene() throws -> (PrayerLog, [PrayerDay], Date) {
         #expect(state.prayedText == "2")
         #expect(state.ringLabel == "صُلّيت 2 من 5 صلوات اليوم")
         #expect(state.heroTitle == "حان وقت العصر")
-        let left = Int(day.time(of: .maghrib).timeIntervalSince(now) / 60)
-        #expect(state.heroSubtitle == words.remaining(minutes: left, before: "المغرب"))
+        let left = Int(day.asrEnd.timeIntervalSince(now) / 60)
+        #expect(state.heroSubtitle == words.remaining(minutes: left, before: "اصفرار الشمس"))
         #expect(state.pointsText == "+15 نقطة اليوم")
 
         #expect(state.rows.map(\.name) == ["الفجر", "الظهر", "العصر", "المغرب", "العشاء"])
@@ -72,7 +72,7 @@ private func mockupScene() throws -> (PrayerLog, [PrayerDay], Date) {
         #expect(state.rows.map(\.pill) == [.onTime, .late, .due, .upcoming, .upcoming])
         #expect(state.rows[0].pillText == "في وقتها")
         #expect(state.rows[1].pillText == "متأخرة")
-        #expect(state.rows[2].pillText == "حان وقتها · حتى \(words.time(day.time(of: .maghrib)))")
+        #expect(state.rows[2].pillText == "حان وقتها · حتى \(words.time(day.asrEnd))")
         #expect(state.rows[3].pillText == "قادمة")
         #expect(state.rows[3].startsText == "يبدأ \(words.time(day.time(of: .maghrib)))")
     }

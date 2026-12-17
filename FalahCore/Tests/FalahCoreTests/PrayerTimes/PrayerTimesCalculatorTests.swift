@@ -47,6 +47,31 @@ private func minutes(_ from: Date, _ to: Date) -> Double {
         #expect(minutes(day.time(of: .maghrib), day.time(of: .isha)) == 120)
     }
 
+    @Test func asrEndsWhenShadowsAreTwiceTheirLength() throws {
+        let day = try calculator.day(outsideRamadan, at: riyadh, in: saudi)
+        let twiceShadow = try PrayerTimesCalculator(settings: PrayerSettings(method: .ummAlQura, madhab: .hanafi))
+            .day(outsideRamadan, at: riyadh, in: saudi).time(of: .asr)
+
+        // Hanafi Asr starts at twice the shadow (rounded up); the end of the standard Asr is that moment rounded down.
+        #expect([0, 1].contains(minutes(day.asrEnd, twiceShadow)))
+        #expect(minutes(day.time(of: .asr), day.asrEnd) >= 30)
+        #expect(day.asrEnd < day.time(of: .maghrib))
+    }
+
+    @Test func hanafiAsrRunsToMaghrib() throws {
+        let hanafi = PrayerTimesCalculator(settings: PrayerSettings(method: .ummAlQura, madhab: .hanafi))
+        let day = try hanafi.day(outsideRamadan, at: riyadh, in: saudi)
+
+        #expect(day.window(for: .asr).end == day.time(of: .maghrib))
+    }
+
+    @Test func ishaEndsAtTheMiddleOfTheNight() throws {
+        let day = try calculator.day(outsideRamadan, at: riyadh, in: saudi)
+
+        #expect(day.window(for: .isha).end == day.midnight)
+        #expect(day.time(of: .isha) < day.midnight && day.midnight < day.nextFajr)
+    }
+
     @Test func nextFajrIsTheFollowingDaysFajr() throws {
         let today = try calculator.day(outsideRamadan, at: riyadh, in: saudi)
         let tomorrow = try calculator.day(DateComponents(year: 2026, month: 1, day: 2), at: riyadh, in: saudi)

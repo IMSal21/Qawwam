@@ -14,7 +14,7 @@ private func riyadhInstant(_ year: Int, _ month: Int, _ day: Int, _ hour: Int, _
 
 @Suite struct ScoringRiyadhTests {
     /// January 2027 in Riyadh: every prayer on time, except Isha on the 10th logged at 00:30 the next night
-    /// (still on time) and Asr on the 20th never logged.
+    /// (late: after the middle of the night) and Asr on the 20th never logged.
     @Test func aRealRiyadhMonth() throws {
         let calculator = PrayerTimesCalculator(settings: .ummAlQura)
         let days = try (1...31).map {
@@ -37,13 +37,13 @@ private func riyadhInstant(_ year: Int, _ month: Int, _ day: Int, _ hour: Int, _
         let score = Scoring.score(log, days: days, at: riyadhInstant(2027, 2, 1, 12, 0))
 
         #expect(score.days.count == 31)
-        #expect(score.days[9].points == 75)
+        #expect(score.days[9].points == 45)
         #expect(score.days[19].points == 40)
         #expect(score.currentStreak == 11)
         #expect(score.bestStreak == 19)
         #expect(score.currentFajrStreak == 31)
         // Five Fridays (1, 8, 15, 22, 29 January), each Jumu'ah on time: 40 more than Dhuhr.
-        #expect(score.totalPoints == 30 * 75 + 40 + 50 + 50 + 5 * 40)
+        #expect(score.totalPoints == 29 * 75 + 45 + 40 + 50 + 50 + 5 * 40)
         #expect(score.badges == [3, 7])
         #expect(score.level == 7)
     }

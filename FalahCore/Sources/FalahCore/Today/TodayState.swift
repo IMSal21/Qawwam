@@ -73,6 +73,10 @@ public struct TodayState: Equatable, Sendable {
             let start = day.time(of: upcoming)
             heroTitle = words.next(words.name(of: upcoming, on: key))
             heroSubtitle = words.starts(at: words.time(start), in: Self.minutes(from: now, to: start))
+        } else if Prayer.allCases.contains(where: { log.status(of: $0, in: day, at: now) == .due }) {
+            // A prayer's time has ended unlogged (after the middle of the night, say): point to the next Fajr.
+            heroTitle = words.next(words.name(of: .fajr, on: key.adding(days: 1)))
+            heroSubtitle = words.starts(at: words.time(day.nextFajr), in: Self.minutes(from: now, to: day.nextFajr))
         } else {
             heroTitle = words.allPrayedToday
             heroSubtitle = ""
@@ -136,9 +140,9 @@ public struct TodayState: Equatable, Sendable {
         switch prayer {
         case .fajr: words.sunrise
         case .dhuhr: words.name(of: .asr, on: key)
-        case .asr: words.name(of: .maghrib, on: key)
+        case .asr: words.sunYellowing
         case .maghrib: words.name(of: .isha, on: key)
-        case .isha: words.name(of: .fajr, on: key)
+        case .isha: words.midnight
         }
     }
 

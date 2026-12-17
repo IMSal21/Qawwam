@@ -1,6 +1,6 @@
 # App Store Connect: App Privacy answers
 
-Where: App Store Connect → Falah → App Privacy. Privacy Policy URL: https://imsal21.github.io/qawwam/privacy/
+Where: App Store Connect → Falah → App Privacy. Privacy Policy URL: https://imsal21.github.io/Qawwam/privacy/
 
 These match `App/PrivacyInfo.xcprivacy`. They cover data that leaves the phone; data that stays on the device
 (the log without an account, the name from Apple, the location) is not "collected" in Apple's sense.

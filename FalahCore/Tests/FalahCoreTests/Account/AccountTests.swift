@@ -11,6 +11,7 @@ private let day = PrayerDay(
         .asr: midnight.addingTimeInterval(54_600), .maghrib: midnight.addingTimeInterval(63_000),
         .isha: midnight.addingTimeInterval(68_400),
     ],
+    asrEnd: midnight.addingTimeInterval(60_000),
     sunrise: midnight.addingTimeInterval(24_000),
     nextFajr: midnight.addingTimeInterval(105_600)
 )

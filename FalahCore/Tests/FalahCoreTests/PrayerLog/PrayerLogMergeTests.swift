@@ -14,6 +14,7 @@ private let day = PrayerDay(
         .fajr: at(5, 20), .dhuhr: at(12, 0), .asr: at(15, 10),
         .maghrib: at(17, 30), .isha: at(19, 0),
     ],
+    asrEnd: at(16, 40),
     sunrise: at(6, 40),
     nextFajr: at(29, 20)
 )
@@ -72,6 +73,7 @@ private let day = PrayerDay(
                 .fajr: at(53, 20), .dhuhr: at(60, 0), .asr: at(63, 10),
                 .maghrib: at(65, 30), .isha: at(67, 0),
             ],
+            asrEnd: at(64, 40),
             sunrise: at(54, 40),
             nextFajr: at(77, 20))
         var log = PrayerLog()

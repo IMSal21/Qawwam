@@ -39,14 +39,14 @@ Meshari found the farm, which sat on its own tab, wasn't engaging enough next to
 - Today's palm grows in the 3D farm (the farm screen's grow animation). A message, "نمت نخلتك! المرحلة 3 من 5", shows over the farm with the points earned, for about two seconds.
 - With Reduce Motion on, nothing animates, but the message still shows.
 
+**Prayers strip**
+- Five chips, each with a status icon, the name (الجمعة on Fridays) and the time. The due prayer is highlighted.
+- Tapping a logged prayer opens a sheet with: in congregation (a switch), "صلّيتها في وقتها" or "أعدها متأخرة", and تراجع. Tapping the due prayer opens a sheet with صلّيت and the congregation checkbox. Upcoming prayers do nothing.
+
 **This week card**
 - The last seven days ending today, oldest first: a small palm for each, coloured by its plot state (fruiting, full, wilted or before you started). Today is dashed until it's complete.
 - The streak in words: "12 يومًا متتالية".
 - The next building and a progress bar from the last building's badge to the next one: "الفناء بعد 18 يومًا". Hidden once the mosque is unlocked.
-
-**Prayers strip**
-- Five chips, each with a status icon, the name (الجمعة on Fridays) and the time. The due prayer is highlighted.
-- Tapping a logged prayer opens a sheet with: in congregation (a switch), "صلّيتها في وقتها" or "أعدها متأخرة", and تراجع. Tapping the due prayer opens a sheet with صلّيت and the congregation checkbox. Upcoming prayers do nothing.
 
 **Live updates:** the same store and clock as now. A prayer logged from a widget shows when the app comes back.
 

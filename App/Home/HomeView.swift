@@ -25,8 +25,9 @@ struct HomeView: View {
                     ActionCardView(action: home.action, ring: today.ring, stage: home.todayStage, words: words) {
                         prayer in log(prayer, inCongregation: false)
                     }
-                    WeekCardView(home: home, words: words)
+                    // The prayers come first, so they are never under the tab bar when the screen opens.
                     PrayerStripView(rows: today.rows) { prayer in sheet = SheetItem(prayer: prayer) }
+                    WeekCardView(home: home, words: words)
                 }
                 .padding(.horizontal, 16)
                 .padding(.top, -30)
@@ -69,7 +70,7 @@ struct HomeView: View {
                 ) { day in
                     selectedDay = day
                 }
-                .frame(height: 262)
+                .frame(height: 236)
                 .brightness(home.sky == .night ? -0.22 : 0)
                 .onTapGesture(count: 2) { withAnimation(.easeOut(duration: 0.3)) { camera = Self.startCamera } }
                 .accessibilityElement(children: .ignore)
@@ -91,7 +92,7 @@ struct HomeView: View {
 
             if let celebration {
                 CelebrationView(celebration: celebration)
-                    .padding(.top, 250)
+                    .padding(.top, 232)
                     .transition(.opacity)
             }
 
@@ -102,12 +103,12 @@ struct HomeView: View {
                 DayCardView(card: farm.selected, store: store)
                     .shadow(color: Theme.ink.opacity(0.2), radius: 14, y: 6)
                     .padding(.horizontal, 20)
-                    .padding(.top, 170)
+                    .padding(.top, 150)
                     .transition(.opacity.combined(with: .move(edge: .bottom)))
                     .accessibilityAddTraits(.isModal)
             }
         }
-        .frame(height: 470)
+        .frame(height: 444)
         .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 34, bottomTrailingRadius: 34))
         .animation(.easeOut(duration: 0.25), value: selectedDay)
     }

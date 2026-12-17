@@ -24,7 +24,9 @@ extension Words {
     public var openToStart: String { pick("افتح فلاح لتبدأ", "Open Falah to start") }
     public var nextPrayerWidget: String { pick("الصلاة القادمة", "Next prayer") }
     public var nextPrayerWidgetHint: String {
-        pick("الصلاة القادمة والوقت الباقي عليها، وزر صلّيت", "The next prayer, the time left, and a Prayed button")
+        pick(
+            "التاريخ والصلاة القادمة ووقتها، وزر صلّيت",
+            "The date, the next prayer and its time, and a Prayed button")
     }
     public var todayWidget: String { pick("صلوات اليوم", "Today's prayers") }
     public var todayWidgetHint: String {
@@ -45,5 +47,115 @@ extension Words {
     /// "التالي: المغرب 5:09 م" / "Next: Maghrib 5:09 PM".
     public func nextAdhan(_ prayerName: String, at time: String) -> String {
         pick("التالي: \(prayerName) \(time)", "Next: \(prayerName) \(time)")
+    }
+
+    // MARK: Dates
+
+    /// "جمادى 1" / "Jumada I": short enough for a lock screen circle.
+    public func hijriMonthShort(_ date: HijriDate) -> String {
+        pick(Self.arabicHijriMonthsShort[date.month - 1], Self.englishHijriMonthsShort[date.month - 1])
+    }
+
+    /// "1448 هـ" / "1448 AH".
+    public func hijriYear(_ date: HijriDate) -> String {
+        pick("\(date.year) هـ", "\(date.year) AH")
+    }
+
+    /// "10 نوفمبر" / "10 Nov".
+    public func gregorianShort(_ day: DayKey) -> String {
+        pick(
+            "\(number(day.day)) \(Self.arabicGregorianMonths[day.month - 1])",
+            "\(number(day.day)) \(Self.englishGregorianMonths[day.month - 1].prefix(3))")
+    }
+
+    /// The weekday's first letter for the week of dots: "ث" / "T".
+    public func weekdayLetter(_ day: DayKey) -> String {
+        pick(Self.arabicWeekdayLetters[day.weekdayIndex], Self.englishWeekdayLetters[day.weekdayIndex])
+    }
+
+    static let arabicHijriMonthsShort = [
+        "محرم", "صفر", "ربيع 1", "ربيع 2", "جمادى 1", "جمادى 2", "رجب", "شعبان", "رمضان", "شوال", "القعدة", "الحجة",
+    ]
+    static let englishHijriMonthsShort = [
+        "Muharram", "Safar", "Rabi' I", "Rabi' II", "Jumada I", "Jumada II", "Rajab", "Sha'ban", "Ramadan",
+        "Shawwal", "Dhu al-Q.", "Dhu al-H.",
+    ]
+    static let arabicWeekdayLetters = ["ح", "ن", "ث", "ر", "خ", "ج", "س"]
+    static let englishWeekdayLetters = ["S", "M", "T", "W", "T", "F", "S"]
+
+    // MARK: Streak and today's palm
+
+    public var noPrayerMissed: String { pick("بلا صلاة فائتة", "no prayer missed") }
+    public var todaysPalm: String { pick("نخلة اليوم", "Today's palm") }
+
+    /// Today's palm by how many prayers are in: bare soil up to a full palm.
+    public func palmStage(_ stage: Int) -> String {
+        switch stage {
+        case ...0: pick("أرض جاهزة", "Ready soil")
+        case 1: pick("بذرة", "A seed")
+        case 2: pick("نبتة تنمو", "A sprout")
+        case 3: pick("فسيلة", "A young palm")
+        case 4: pick("نخلة صغيرة", "A small palm")
+        default: pick("نخلة كاملة", "A full palm")
+        }
+    }
+
+    /// "صلِّ العصر لتكبر نخلتك" / "Pray Asr to grow your palm".
+    public func prayToGrow(_ prayerName: String) -> String {
+        pick("صلِّ \(prayerName) لتكبر نخلتك", "Pray \(prayerName) to grow your palm")
+    }
+
+    /// "تكبر مع المغرب" / "Grows again at Maghrib".
+    public func growsAt(_ prayerName: String) -> String {
+        pick("تكبر نخلتك مع \(prayerName)", "Grows again at \(prayerName)")
+    }
+
+    public var palmComplete: String { pick("اكتملت نخلة اليوم", "Today's palm is complete") }
+    public var palmStopped: String { pick("توقفت نخلة اليوم", "Today's palm stopped growing") }
+
+    // MARK: New widgets' names
+
+    public var hijriDateWidget: String { pick("التاريخ الهجري", "Hijri date") }
+    public var hijriDateWidgetHint: String {
+        pick(
+            "التاريخ الهجري بتقويم أم القرى، والميلادي، والأذان القادم",
+            "The Umm al-Qura date, the Gregorian date and the next adhan")
+    }
+    public var palmWidget: String { pick("نخلة اليوم", "Today's palm") }
+    public var palmWidgetHint: String {
+        pick("نخلتك تكبر مع كل صلاة اليوم", "Your palm grows with every prayer today")
+    }
+    public var streakWidget: String { pick("السلسلة والأسبوع", "Streak & week") }
+    public var streakWidgetHint: String {
+        pick("سلسلتك وصلواتك في آخر سبعة أيام", "Your streak and your prayers over the last seven days")
+    }
+    public var prayerTimesWidget: String { pick("مواقيت الصلاة", "Prayer times") }
+    public var prayerTimesWidgetHint: String {
+        pick("مواقيت الصلوات الخمس بتقويم أم القرى", "The five prayer times, Umm al-Qura")
+    }
+    public var nextAdhanWidget: String { pick("الأذان القادم", "Next adhan") }
+    public var nextAdhanWidgetHint: String {
+        pick("الأذان القادم ووقته على شاشة القفل", "The next adhan and its time on the Lock Screen")
+    }
+
+    // MARK: Since and until the adhan
+
+    /// A short duration for the widgets: "34 د", "1 س 49 د" / "34m", "1h 49m".
+    public func short(minutes total: Int) -> String {
+        let hours = max(total, 0) / 60
+        let minutes = max(total, 0) % 60
+        if hours == 0 { return pick("\(number(minutes)) د", "\(number(minutes))m") }
+        if minutes == 0 { return pick("\(number(hours)) س", "\(number(hours))h") }
+        return pick("\(number(hours)) س \(number(minutes)) د", "\(number(hours))h \(number(minutes))m")
+    }
+
+    /// "قبل 34 د" / "34m ago".
+    public func ago(minutes: Int) -> String {
+        pick("قبل \(short(minutes: minutes))", "\(short(minutes: minutes)) ago")
+    }
+
+    /// "بعد 1 س 49 د" / "in 1h 49m".
+    public func after(minutes: Int) -> String {
+        pick("بعد \(short(minutes: minutes))", "in \(short(minutes: minutes))")
     }
 }

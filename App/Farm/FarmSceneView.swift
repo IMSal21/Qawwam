@@ -42,17 +42,7 @@ struct FarmSceneView: View {
             box.scene = scene
             if !reduceMotion { scene.grow() }
 
-            let key = DirectionalLight()
-            key.light.intensity = 2600
-            key.light.color = UIColor(hex: 0xFFF4E0)
-            // Soft shadows under the palms and buildings give the farm its depth.
-            key.shadow = DirectionalLightComponent.Shadow(maximumDistance: 40, depthBias: 2)
-            key.look(at: .zero, from: [-4.5, 8, 4], relativeTo: nil)
-            content.add(key)
-            let fill = DirectionalLight()
-            fill.light.intensity = 900
-            fill.look(at: .zero, from: [5, 4, -3], relativeTo: nil)
-            content.add(fill)
+            for light in Self.lights() { content.add(light) }
 
             let lens = PerspectiveCamera()
             lens.camera.fieldOfViewInDegrees = 40
@@ -105,8 +95,21 @@ struct FarmSceneView: View {
         )
     }
 
+    /// A warm key light with soft shadows, which give the farm its depth, and a cool fill.
+    static func lights() -> [Entity] {
+        let key = DirectionalLight()
+        key.light.intensity = 2600
+        key.light.color = UIColor(hex: 0xFFF4E0)
+        key.shadow = DirectionalLightComponent.Shadow(maximumDistance: 40, depthBias: 2)
+        key.look(at: .zero, from: [-4.5, 8, 4], relativeTo: nil)
+        let fill = DirectionalLight()
+        fill.light.intensity = 900
+        fill.look(at: .zero, from: [5, 4, -3], relativeTo: nil)
+        return [key, fill]
+    }
+
     /// The camera looks at the middle of the farm from a distance set by the zoom and a height set by the tilt.
-    private static func place(_ lens: PerspectiveCamera, camera: FarmCamera) {
+    static func place(_ lens: PerspectiveCamera, camera: FarmCamera) {
         let distance = 16.5 / camera.zoom
         let target: SIMD3<Float> = [0, 0, -0.4]
         let eye = target + [0, sin(camera.pitch) * distance, cos(camera.pitch) * distance]

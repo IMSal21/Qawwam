@@ -66,7 +66,7 @@ private func mockupScene() -> (PrayerLog, [PrayerDay], Date) {
         #expect(state.prayerName == "العصر")
         #expect(state.timeText == "حتى \(words.time(asrEnd))")
         #expect(state.countdown == "باقي \(words.duration(minutes: minutes(now, asrEnd)))")
-        #expect(state.inline == "العصر · \(state.countdown)")
+        #expect(state.inline == "30 جمادى الأولى · المغرب \(state.untilAdhan)")
         #expect(state.ring == [.onTime, .late, .due, .upcoming, .upcoming])
         #expect(state.prayedCount == 2)
         #expect(state.ofFiveText == "2 من 5")
@@ -105,7 +105,7 @@ private func mockupScene() -> (PrayerLog, [PrayerDay], Date) {
         #expect(state.headline == "التالي: المغرب")
         #expect(state.timeText == words.time(maghrib))
         #expect(state.countdown == "بعد \(words.duration(minutes: minutes(now, maghrib)))")
-        #expect(state.inline == "المغرب \(words.time(maghrib))")
+        #expect(state.inline == "30 جمادى الأولى · المغرب \(state.untilAdhan)")
         #expect(state.prayedCount == 3)
     }
 
@@ -142,6 +142,128 @@ private func mockupScene() -> (PrayerLog, [PrayerDay], Date) {
 
         #expect(state.headline == "التالي: الجمعة")
         #expect(state.slots[1].name == "الجمعة")
+    }
+
+    @Test func everyWidgetGetsTheHijriAndGregorianDate() {
+        let (log, days, now) = mockupScene()
+
+        let arabic = WidgetState(log: log, days: days, words: Words(.arabic), now: now)
+        let english = WidgetState(log: log, days: days, words: Words(.english), now: now)
+
+        #expect(arabic.weekday == "الثلاثاء")
+        #expect(arabic.hijriDay == "30")
+        #expect(arabic.hijriMonth == "جمادى الأولى")
+        #expect(arabic.hijriMonthShort == "جمادى 1")
+        #expect(arabic.hijriYear == "1448 هـ")
+        #expect(arabic.hijriDate == "30 جمادى الأولى")
+        #expect(arabic.dateLine == "الثلاثاء 30 جمادى الأولى")
+        #expect(arabic.fullDateLine == "الثلاثاء 30 جمادى الأولى 1448 هـ")
+        #expect(arabic.gregorianDate == "10 نوفمبر 2026م")
+        #expect(arabic.gregorianShort == "10 نوفمبر")
+        #expect(english.dateLine == "Tuesday 30 Jumada al-Ula")
+        #expect(english.hijriMonthShort == "Jumada I")
+        #expect(english.gregorianShort == "10 Nov")
+        #expect(english.gregorianDate == "10 November 2026")
+    }
+
+    @Test func nextAdhanAndHowFarTheDayHasGone() {
+        let (log, days, now) = mockupScene()
+        let day = days.last!
+        let words = Words(.arabic)
+        let asr = day.time(of: .asr)
+        let maghrib = day.time(of: .maghrib)
+        let gone = now.timeIntervalSince(asr) / maghrib.timeIntervalSince(asr)
+
+        let state = WidgetState(log: log, days: days, words: words, now: now)
+
+        #expect(state.nextAdhanName == "المغرب")
+        #expect(state.nextAdhanTime == words.time(maghrib))
+        #expect(state.previousAdhanName == "العصر")
+        #expect(state.previousAdhanTime == words.time(asr))
+        #expect(state.sinceAdhan == "قبل \(words.short(minutes: minutes(asr, now)))")
+        #expect(state.untilAdhan == "بعد \(words.short(minutes: minutes(now, maghrib)))")
+        #expect(abs(state.adhanProgress - gone) < 0.0001)
+        #expect(abs(state.dayProgress - (2 + gone + 0.5) / 5) < 0.0001)
+    }
+
+    @Test func shortDurations() {
+        let arabic = Words(.arabic)
+        let english = Words(.english)
+        #expect(arabic.short(minutes: 34) == "34 د")
+        #expect(arabic.short(minutes: 109) == "1 س 49 د")
+        #expect(arabic.short(minutes: 120) == "2 س")
+        #expect(arabic.ago(minutes: 34) == "قبل 34 د")
+        #expect(arabic.after(minutes: 109) == "بعد 1 س 49 د")
+        #expect(english.ago(minutes: 34) == "34m ago")
+        #expect(english.after(minutes: 109) == "in 1h 49m")
+    }
+
+    @Test func afterIshaTheNextAdhanIsTomorrowsFajr() {
+        let today = DayKey(year: 2026, month: 11, day: 10)
+        let now = riyadhTime(11, 10, 21, 0)
+        let days = calculator.days(from: today, upTo: now, at: riyadh, in: saudi)
+
+        let state = WidgetState(log: PrayerLog(), days: days, words: Words(.english), now: now)
+
+        #expect(state.nextAdhanName == "Fajr")
+        #expect(state.nextAdhanTime == Words(.english).time(days.last!.nextFajr))
+        #expect(state.dayProgress > 0.9 && state.dayProgress <= 1)
+    }
+
+    @Test func theWeekShowsTheLastSevenDaysWithTodayLast() {
+        let (log, days, now) = mockupScene()
+
+        let state = WidgetState(log: log, days: days, words: Words(.arabic), now: now)
+
+        #expect(state.week.count == 7)
+        #expect(state.week.map(\.letter) == ["ر", "خ", "ج", "س", "ح", "ن", "ث"])
+        #expect(state.week.last?.isToday == true)
+        #expect(state.week.last?.segments == state.ring)
+        #expect(state.week.dropLast().allSatisfy { $0.segments == Array(repeating: .onTime, count: 5) })
+        #expect(state.streakHint == "بلا صلاة فائتة")
+    }
+
+    @Test func daysBeforeTheFirstDayHaveNoDots() {
+        let today = DayKey(year: 2026, month: 11, day: 10)
+        let now = riyadhTime(11, 10, 15, 20)
+        let days = calculator.days(from: today.adding(days: -2), upTo: now, at: riyadh, in: saudi)
+
+        let state = WidgetState(log: PrayerLog(), days: days, words: Words(.english), now: now)
+
+        #expect(state.week.prefix(4).allSatisfy { $0.segments == nil })
+        #expect(state.week.suffix(3).allSatisfy { $0.segments != nil })
+        #expect(state.week.map(\.letter) == ["W", "T", "F", "S", "S", "M", "T"])
+    }
+
+    @Test func todaysPalmGrowsWithEachPrayer() {
+        var (log, days, now) = mockupScene()
+
+        let state = WidgetState(log: log, days: days, words: Words(.arabic), now: now)
+        #expect(state.palmStage == 2)
+        #expect(state.palmStageName == "نبتة تنمو")
+        #expect(state.palmNudge == "صلِّ العصر لتكبر نخلتك")
+
+        try? log.markPrayed(.asr, in: days.last!, at: now)
+        let after = WidgetState(log: log, days: days, words: Words(.english), now: now)
+        #expect(after.palmStage == 3)
+        #expect(after.palmStageName == "A young palm")
+        #expect(after.palmNudge == "Grows again at Maghrib")
+    }
+
+    @Test func aFullDayCompletesThePalm() {
+        let today = DayKey(year: 2026, month: 11, day: 10)
+        let now = riyadhTime(11, 10, 21, 0)
+        let days = calculator.days(from: today, upTo: now, at: riyadh, in: saudi)
+        var log = PrayerLog()
+        for prayer in Prayer.allCases {
+            try? log.markPrayed(prayer, in: days.last!, at: logAt(prayer, in: days.last!, plus: 5))
+        }
+
+        let state = WidgetState(log: log, days: days, words: Words(.arabic), now: now)
+
+        #expect(state.palmStage == 5)
+        #expect(state.palmStageName == "نخلة كاملة")
+        #expect(state.palmNudge == "اكتملت نخلة اليوم")
     }
 
     @Test func timelineTicksEveryMinuteForAnHour() {

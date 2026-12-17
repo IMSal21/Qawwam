@@ -6,6 +6,8 @@ public enum SharedStorage {
     public static let logFileName = "prayer-log.json"
     /// The user's first prayer day, as `DayKey.description`, in the App Group's defaults.
     public static let firstDayKey = "firstDay"
+    /// The 3D farm as a picture, saved by the app for the farm widgets, which can't draw 3D.
+    public static let farmPictureFileName = "farm.png"
     /// Every time is Saudi time, wherever the phone is.
     public static let timeZone = TimeZone(identifier: "Asia/Riyadh")!
 }

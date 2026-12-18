@@ -6,6 +6,7 @@ struct ProfileView: View {
     let store: TodayStore
     @State private var pickingCity = false
     @State private var showingAccount = false
+    @State private var showingFajrAlarm = false
 
     private static let gold = Color(hex: 0xF2C766)
     private static let paleOnDark = Color(hex: 0xCFDCD6)
@@ -15,6 +16,7 @@ struct ProfileView: View {
             content
                 .toolbar(.hidden, for: .navigationBar)
                 .navigationDestination(isPresented: $showingAccount) { AccountView(store: store) }
+                .navigationDestination(isPresented: $showingFajrAlarm) { FajrAlarmView(store: store) }
         }
     }
 
@@ -242,10 +244,34 @@ struct ProfileView: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("city-row")
+            fajrAlarmRow
             linkRow(store.words.privacyPolicy, to: AppLinks.privacy, id: "privacy-row")
             linkRow(store.words.support, to: AppLinks.support, id: "support-row")
         }
         .padding(.top, 4)
+    }
+
+    /// منبّه الفجر, with "قبل 15 دقيقة" or "مطفأ" beside it.
+    private var fajrAlarmRow: some View {
+        let settings = store.fajrAlarm.settings
+        return Button {
+            showingFajrAlarm = true
+        } label: {
+            HStack {
+                Text(store.words.fajrAlarmTitle).font(Theme.text(15, .semibold))
+                Spacer()
+                Text(settings.isOn ? store.words.fajrAlarmChoice(settings.minutesBefore) : store.words.fajrAlarmOff)
+                    .font(Theme.text(15)).foregroundStyle(Theme.muted)
+                Image(systemName: "chevron.forward").font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Theme.muted)
+            }
+            .padding(.horizontal, 14)
+            .frame(minHeight: 48)
+            .background(.white, in: .rect(cornerRadius: 14))
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("fajr-alarm-row")
     }
 
     /// A settings row that opens a web page in Safari.

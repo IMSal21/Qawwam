@@ -1,0 +1,134 @@
+import FalahCore
+import SwiftUI
+import UIKit
+
+/// منبّه الفجر: on or off, how long before the adhan, the next alarm, and what to do if permission was refused.
+struct FajrAlarmView: View {
+    let store: TodayStore
+    @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
+
+    private var words: Words { store.words }
+    private var alarm: FajrAlarmController { store.fajrAlarm }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 14) {
+                Button {
+                    dismiss()
+                } label: {
+                    Image(systemName: "chevron.backward")
+                        .font(.system(size: 20, weight: .semibold))
+                        .frame(width: 44, height: 44)
+                }
+                .accessibilityLabel(words.back)
+                .padding(.leading, -10)
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(words.fajrAlarmTitle).font(Theme.heading(30)).accessibilityAddTraits(.isHeader)
+                    Text(words.fajrAlarmSubtitle).font(Theme.text(15)).foregroundStyle(Theme.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                toggle
+                if alarm.isDenied { denied }
+                if alarm.settings.isOn {
+                    next
+                    choices
+                }
+                if !alarm.usesAlarmKit {
+                    Text(words.fajrAlarmFallbackNote).font(Theme.text(13)).foregroundStyle(Theme.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 4)
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 16)
+        }
+        .background(Theme.ground)
+        .foregroundStyle(Theme.ink)
+        .toolbar(.hidden, for: .navigationBar)
+        .task { await store.rescheduleFajrAlarm() }
+    }
+
+    private var toggle: some View {
+        Toggle(
+            isOn: Binding(
+                get: { alarm.settings.isOn },
+                set: { on in Task { await store.setFajrAlarm(on: on) } })
+        ) {
+            HStack(spacing: 10) {
+                Image(systemName: "alarm").foregroundStyle(Theme.palm).font(.system(size: 18, weight: .semibold))
+                Text(words.fajrAlarmToggle).font(Theme.text(16, .semibold))
+            }
+        }
+        .tint(Theme.palm)
+        .padding(.horizontal, 14)
+        .frame(minHeight: 56)
+        .background(.white, in: .rect(cornerRadius: 14))
+        .accessibilityIdentifier("fajr-alarm-toggle")
+    }
+
+    @ViewBuilder
+    private var next: some View {
+        if let first = alarm.plan.alarms.first, let last = alarm.plan.alarms.last {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(words.nextFajrAlarm(first)).font(Theme.text(16, .bold))
+                Text(words.fajrAlarmSetUntil(last.day)).font(Theme.text(13)).foregroundStyle(Theme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(14)
+            .background(Theme.goldSoft, in: .rect(cornerRadius: 14))
+            .accessibilityElement(children: .combine)
+            .accessibilityIdentifier("fajr-alarm-next")
+        }
+    }
+
+    private var choices: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(words.fajrAlarmWhen).font(Theme.text(16, .bold)).padding(.horizontal, 4)
+                .accessibilityAddTraits(.isHeader)
+            VStack(spacing: 0) {
+                ForEach(Array(FajrAlarmSettings.choices.enumerated()), id: \.element) { index, minutes in
+                    if index > 0 { Divider().overlay(Theme.line) }
+                    choice(minutes)
+                }
+            }
+            .background(.white, in: .rect(cornerRadius: 14))
+        }
+    }
+
+    private func choice(_ minutes: Int) -> some View {
+        let selected = alarm.settings.minutesBefore == minutes
+        return Button {
+            Task { await store.setFajrAlarmMinutesBefore(minutes) }
+        } label: {
+            HStack {
+                Text(words.fajrAlarmChoice(minutes)).font(Theme.text(15, selected ? .semibold : .regular))
+                Spacer()
+                if selected {
+                    Image(systemName: "checkmark").font(.system(size: 15, weight: .bold)).foregroundStyle(Theme.palm)
+                }
+            }
+            .padding(.horizontal, 14)
+            .frame(minHeight: 48)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(selected ? .isSelected : [])
+        .accessibilityIdentifier("fajr-choice-\(minutes)")
+    }
+
+    private var denied: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(words.fajrAlarmDenied).font(Theme.text(14)).fixedSize(horizontal: false, vertical: true)
+            Button(words.openSettings) {
+                if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+            }
+            .font(Theme.text(15, .semibold))
+            .foregroundStyle(Theme.palm)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(14)
+        .background(Theme.missedSoft, in: .rect(cornerRadius: 14))
+    }
+}

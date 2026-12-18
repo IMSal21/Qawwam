@@ -91,6 +91,17 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertFalse(app.buttons["prayer-maghrib"].isEnabled)
     }
 
+    /// A real tap on the middle of the farm opens that day's card, so the farm takes touches.
+    func testTappingTheFarmOpensADay() {
+        let app = launch(language: "ar", locale: "ar_SA")
+        let farm = app.descendants(matching: .any)["home-farm"]
+        XCTAssertTrue(farm.waitForExistence(timeout: 10))
+        sleep(2)  // let the palms grow in
+        XCTAssertFalse(app.descendants(matching: .any)["day-card"].exists)
+        farm.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.55)).tap()
+        XCTAssertTrue(app.descendants(matching: .any)["day-card"].waitForExistence(timeout: 5))
+    }
+
     func testTappingAPalmZoomsInOnIt() {
         for (language, locale, status, dayCardButton) in [
             ("ar", "ar_SA", "نبتة تنمو · المرحلة 2 من 5", "صلّيت العصر"),

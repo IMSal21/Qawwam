@@ -118,6 +118,8 @@ struct HomeView: View {
                     .onTapGesture { selectedDay = nil }
                     .accessibilityHidden(true)
                 DayCardView(card: farm.selected)
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("day-card")
                     .shadow(color: Theme.ink.opacity(0.2), radius: 14, y: 6)
                     .padding(.horizontal, 20)
                     // Under the header, which stays in view (Meshari, 2026-12-18), and over where the arc was.

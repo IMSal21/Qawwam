@@ -1,10 +1,10 @@
 import FalahCore
 import SwiftUI
 
-/// The selected day: its dates, how its palm is doing, its five prayers, and on today the pray button.
+/// The selected day's summary: its dates, how its palm is doing, and its five prayers. No pray button: the
+/// action card under the farm is the one place to log a prayer.
 struct DayCardView: View {
     let card: FarmScreenState.DayCard
-    let store: TodayStore
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -29,18 +29,6 @@ struct DayCardView: View {
                     ForEach(card.chips) { chip in
                         ChipView(chip: chip)
                     }
-                }
-            }
-            if let prayer = card.prayer, let text = card.prayButtonText {
-                Button {
-                    store.markPrayed(prayer, inCongregation: false)
-                } label: {
-                    Text(text)
-                        .font(Theme.text(15, .bold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 16)
-                        .frame(height: 44)
-                        .background(Theme.palm, in: .rect(cornerRadius: 12))
                 }
             }
         }

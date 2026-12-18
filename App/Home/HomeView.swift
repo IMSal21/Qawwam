@@ -101,7 +101,7 @@ struct HomeView: View {
                 Color.black.opacity(0.001)
                     .onTapGesture { selectedDay = nil }
                     .accessibilityHidden(true)
-                DayCardView(card: farm.selected, store: store)
+                DayCardView(card: farm.selected)
                     .shadow(color: Theme.ink.opacity(0.2), radius: 14, y: 6)
                     .padding(.horizontal, 20)
                     // Over the header and the arc, so the palm the camera flies to stays in view below it.

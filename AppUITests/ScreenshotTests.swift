@@ -91,11 +91,14 @@ final class ScreenshotTests: XCTestCase {
     }
 
     func testTappingAPalmZoomsInOnIt() {
-        for (language, locale, status) in [
-            ("ar", "ar_SA", "نبتة تنمو · المرحلة 2 من 5"), ("en", "en_SA", "Growing · stage 2 of 5"),
+        for (language, locale, status, dayCardButton) in [
+            ("ar", "ar_SA", "نبتة تنمو · المرحلة 2 من 5", "صلّيت العصر"),
+            ("en", "en_SA", "Growing · stage 2 of 5", "Prayed Asr"),
         ] {
             let app = launch(language: language, locale: locale, extra: ["-FalahFocus", "today"])
             XCTAssertTrue(app.staticTexts[status].waitForExistence(timeout: 10))
+            // The summary has no pray button of its own; the action card below is the one place to log.
+            XCTAssertFalse(app.buttons[dayCardButton].exists)
             sleep(2)  // let the camera finish its flight
             keepScreenshot(app, name: "palm-zoom-\(language)")
             app.terminate()

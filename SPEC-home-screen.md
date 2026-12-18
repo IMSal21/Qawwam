@@ -26,7 +26,7 @@ Meshari found the farm, which sat on its own tab, wasn't engaging enough next to
 - An arc across the sky with the five prayers as stops, Fajr first (on the right in Arabic). Each stop is coloured by status like the ring. The sun sits on the arc where the time of day is.
 - The 3D farm. Today's plot is outlined, with a "نخلة اليوم" label while a prayer is due.
 - Two chips on the farm: "25 نخلة · 15 مثمرة" and the hint "اسحب للتدوير · اضغط على يوم".
-- **Tap a plot:** the camera flies in close to that palm (0.7 s, none with Reduce Motion), and a card opens over the header with that day's Hijri and Gregorian dates, an "اليوم" badge on today, its status line ("نخلة مثمرة · الخمس في وقتها" and so on, as on the farm screen today), and its five prayers as chips. Tapping outside the card closes it and the camera flies back to the whole farm (Meshari, 2026-12-18).
+- **Tap a plot:** the camera flies in close to that palm (0.7 s, none with Reduce Motion), and a card opens over the header with that day's Hijri and Gregorian dates, an "اليوم" badge on today, its status line ("نخلة مثمرة · الخمس في وقتها" and so on, as on the farm screen today), and its five prayers as chips. It has no pray button, since the action card below is the one place to log a prayer. Tapping outside the card closes it and the camera flies back to the whole farm (Meshari, 2026-12-18).
 
 **Action card** (overlapping the hero's bottom edge)
 - A small ring with "2 من 5".

@@ -196,10 +196,11 @@ struct FarmSceneView: View {
             let (low, high, wide) = spread(middle)
             if high - low <= regionSpan && wide <= 0.94 { far = middle } else { near = middle }
         }
-        let distance = far / (camera.zoom / Self.homeZoom)
+        // Never nearer or farther than a sensible range around the old fixed view, whatever the inputs.
+        let distance = min(max(far, 9), 30) / (camera.zoom / Self.homeZoom)
         // Slide the aim so the farm's middle sits in the region's middle.
         let (low, high, _) = spread(distance)
-        let shift = ((low + high) / 2 - (regionTop - 1) / 2) * distance * tanV
+        let shift = min(max(((low + high) / 2 - (regionTop - 1) / 2) * distance * tanV, -3), 3)
         return Self.transform(target: centre + up * shift, distance: distance, pitch: pitch)
     }
 

@@ -25,8 +25,8 @@ extension Words {
     public var nextPrayerWidget: String { pick("الصلاة القادمة", "Next prayer") }
     public var nextPrayerWidgetHint: String {
         pick(
-            "التاريخ والصلاة القادمة ووقتها، وزر صلّيت",
-            "The date, the next prayer and its time, and a Prayed button")
+            "التاريخ، والأذان السابق والقادم مع الوقت الماضي والباقي",
+            "The date, the last and next adhan, and the time since and until")
     }
     public var todayWidget: String { pick("صلوات اليوم", "Today's prayers") }
     public var todayWidgetHint: String {
@@ -183,4 +183,9 @@ extension Words {
     public func after(clock: String) -> String {
         pick("بعد \(clock)", "in \(clock)")
     }
+
+    /// Before the timer counting up from the last adhan: "مضى" / "since".
+    public var elapsed: String { pick("مضى", "since") }
+    /// Before the timer counting down to the next adhan: "باقي" / "in".
+    public var remaining: String { pick("باقي", "in") }
 }

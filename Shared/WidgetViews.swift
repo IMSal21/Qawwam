@@ -372,11 +372,11 @@ struct NextPrayerRectangularView: View {
                     .font(Theme.text(11, .semibold))
                     .foregroundStyle(.secondary)
                 HStack(alignment: .top, spacing: 8) {
-                    AdhanColumn(name: state.previousAdhanName, time: state.previousAdhanTime) {
+                    AdhanColumn(name: state.previousAdhanName, time: state.previousAdhanTime, label: words.elapsed) {
                         LiveTimer(since: state.previousAdhanAt)
                     }
                     .opacity(0.75)
-                    AdhanColumn(name: state.nextAdhanName, time: state.nextAdhanTime) {
+                    AdhanColumn(name: state.nextAdhanName, time: state.nextAdhanTime, label: words.remaining) {
                         LiveTimer(until: state.nextAdhanAt)
                     }
                     .widgetAccentable()
@@ -392,17 +392,22 @@ struct NextPrayerRectangularView: View {
     }
 }
 
-/// One column of the lock screen rectangle: "العشاء", "6:38 م", and a timer.
+/// One column of the lock screen rectangle: "العشاء", "6:38 م", then "مضى 1:14:31" or "باقي 1:43:29", so it is
+/// clear which timer counts up and which counts down.
 private struct AdhanColumn<Timer: View>: View {
     let name: String
     let time: String
+    let label: String
     @ViewBuilder let timer: Timer
 
     var body: some View {
         VStack(alignment: .leading, spacing: -1) {
             Text(name).font(Theme.text(13, .bold))
             Text(time).font(Theme.text(11.5, .medium))
-            timer.font(Theme.text(15, .bold)).multilineTextAlignment(.leading)
+            HStack(alignment: .firstTextBaseline, spacing: 3) {
+                Text(label).font(Theme.text(11, .medium))
+                timer.font(Theme.text(14, .bold)).multilineTextAlignment(.leading)
+            }
         }
         .lineLimit(1)
         .minimumScaleFactor(0.7)
@@ -440,7 +445,6 @@ private struct LiveTimer: View {
             }
         }
         .monospacedDigit()
-        .environment(\.layoutDirection, .leftToRight)
     }
 }
 
@@ -532,34 +536,55 @@ struct HijriDateCircularView: View {
     }
 }
 
-/// Lock screen circle: a gauge from the last adhan to the next, with the next one's name and a live countdown
-/// inside, and its time under the gauge.
+/// Lock screen circle: an arc from the last adhan to the next, with the next one's name and a live countdown
+/// inside. Drawn by hand: a Gauge with a timer inside showed only placeholders on the Lock Screen.
 struct NextAdhanCircularView: View {
     let state: WidgetState?
     let words: Words
 
     var body: some View {
-        if let state {
-            Gauge(value: state.adhanProgress) {
-                Text(state.nextAdhanTime.split(separator: " ").first.map(String.init) ?? state.nextAdhanTime)
-            } currentValueLabel: {
-                VStack(spacing: -1) {
+        ZStack {
+            AccessoryWidgetBackground()
+            if let state {
+                AdhanArc(progress: state.adhanProgress)
+                    .padding(3)
+                VStack(spacing: -2) {
                     Text(state.nextAdhanName).font(Theme.text(10, .bold))
                     LiveTimer(until: state.nextAdhanAt)
-                        .font(Theme.text(11, .semibold))
+                        .font(Theme.text(12, .bold))
                         .multilineTextAlignment(.center)
+                    Text(state.nextAdhanTime.split(separator: " ").first.map(String.init) ?? state.nextAdhanTime)
+                        .font(Theme.text(9, .medium))
+                        .foregroundStyle(.secondary)
                 }
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
-            }
-            .gaugeStyle(.accessoryCircular)
-            .accessibilityLabel("\(state.untilCaption) \(state.untilDuration)")
-        } else {
-            ZStack {
-                AccessoryWidgetBackground()
+                .padding(.horizontal, 9)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(state.untilCaption) \(state.untilDuration)")
+            } else {
                 Image(systemName: "moon.stars").font(.system(size: 20))
             }
         }
+    }
+}
+
+/// A three-quarter ring, open at the bottom, filled as far as the time has gone.
+private struct AdhanArc: View {
+    let progress: Double
+    @Environment(\.layoutDirection) private var direction
+
+    var body: some View {
+        ZStack {
+            Circle().trim(from: 0, to: 0.75)
+                .stroke(.primary.opacity(0.25), style: StrokeStyle(lineWidth: 4, lineCap: .round))
+            Circle().trim(from: 0, to: 0.75 * min(max(progress, 0), 1))
+                .stroke(.primary, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                .widgetAccentable()
+        }
+        .rotationEffect(.degrees(135))
+        .scaleEffect(x: direction == .rightToLeft ? -1 : 1, y: 1)
+        .accessibilityHidden(true)
     }
 }
 

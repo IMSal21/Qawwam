@@ -7,15 +7,17 @@ struct HomeView: View {
     let store: TodayStore
     @State private var camera = HomeView.startCamera
     @State private var selectedDay: DayKey?
+    /// Where the header ends, so an open palm's card sits just under it.
+    @State private var headerBottom: CGFloat = 150
     @State private var sheet: SheetItem?
     @State private var celebration: Celebration?
     @State private var celebrationTask: Task<Void, Never>?
 
     /// A little closer than the farm screen's camera, since the farm sits in a shorter space here.
     static let startCamera = FarmCamera(yaw: -0.62, pitch: 0.62, zoom: 1.12)
-    /// How much taller the hero gets while a palm is open. The arc's 74 pt goes to the farm as well, so the farm
-    /// grows by both while the cards below move down only by this.
-    static let openGrowth: CGFloat = 58
+    /// How much taller the hero gets while a palm is open. The header stays and the day card sits under it, so
+    /// the hero grows to keep room for the palm below the card. The arc's 74 pt goes to the farm as well.
+    static let openGrowth: CGFloat = 150
     static let arcHeight: CGFloat = 74
     /// Short enough that the week card clears the tab bar on an iPhone 18 Pro.
     static let heroHeight: CGFloat = 400
@@ -69,8 +71,9 @@ struct HomeView: View {
                 header(today, ink: ink)
                     .padding(.top, 58)
                     .padding(.horizontal, 20)
-                    // Its top edge would peek out above the day card; the close-up shows the palm alone.
-                    .opacity(selectedDay == nil ? 1 : 0)
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named("hero")).maxY } action: {
+                        headerBottom = $0
+                    }
                 SkyArcView(stops: home.stops, sunPosition: home.sunPosition, sky: home.sky)
                     .frame(height: selectedDay == nil ? Self.arcHeight : 0)
                     .padding(.top, 2)
@@ -118,14 +121,14 @@ struct HomeView: View {
                 DayCardView(card: farm.selected)
                     .shadow(color: Theme.ink.opacity(0.2), radius: 14, y: 6)
                     .padding(.horizontal, 20)
-                    // Over the header and the arc, so the palm the camera flies to stays in view below it.
-                    // Clear of the Dynamic Island on the Pro phones.
-                    .padding(.top, 64)
+                    // Under the header, which stays in view (Meshari, 2026-12-18), and over where the arc was.
+                    .padding(.top, headerBottom + 10)
                     .transition(.opacity.combined(with: .move(edge: .top)))
                     .accessibilityAddTraits(.isModal)
             }
         }
         .frame(height: selectedDay == nil ? Self.heroHeight : Self.heroHeight + Self.openGrowth)
+        .coordinateSpace(.named("hero"))
         .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 34, bottomTrailingRadius: 34))
         .animation(.easeOut(duration: 0.3).delay(selectedDay == nil ? 0 : 0.25), value: selectedDay)
     }

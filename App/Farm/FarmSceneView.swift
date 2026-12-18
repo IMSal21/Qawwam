@@ -95,17 +95,23 @@ struct FarmSceneView: View {
         )
     }
 
-    /// A warm key light with soft shadows, which give the farm its depth, and a cool fill.
+    /// Warm afternoon sun with soft shadows, which give the farm its depth, a cool sky fill from the other
+    /// side, and a faint warm bounce from below, as sunlight comes back off the sand.
     static func lights() -> [Entity] {
         let key = DirectionalLight()
-        key.light.intensity = 2600
-        key.light.color = UIColor(hex: 0xFFF4E0)
+        key.light.intensity = 3000
+        key.light.color = UIColor(hex: 0xFFE6B8)
         key.shadow = DirectionalLightComponent.Shadow(maximumDistance: 40, depthBias: 2)
         key.look(at: .zero, from: [-4.5, 8, 4], relativeTo: nil)
         let fill = DirectionalLight()
         fill.light.intensity = 900
+        fill.light.color = UIColor(hex: 0xD6ECFF)
         fill.look(at: .zero, from: [5, 4, -3], relativeTo: nil)
-        return [key, fill]
+        let bounce = DirectionalLight()
+        bounce.light.intensity = 450
+        bounce.light.color = UIColor(hex: 0xF3D9A8)
+        bounce.look(at: .zero, from: [0, -6, 3], relativeTo: nil)
+        return [key, fill, bounce]
     }
 
     /// The camera looks at the middle of the farm from a distance set by the zoom and a height set by the tilt.

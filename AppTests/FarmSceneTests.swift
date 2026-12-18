@@ -18,12 +18,13 @@ final class FarmSceneTests: XCTestCase {
     }
 
     func testEveryTileAndGroundHasAModel() {
-        for name in ["tile.soil", "tile.dry", "tile.unused", "ground.rows5", "ground.rows6"] {
+        for name in ["tile.soil", "tile.fruit", "tile.dry", "tile.unused", "ground.rows5", "ground.rows6"] {
             let model = FarmModels.model(named: name)
             XCTAssertNotNil(model, name)
             XCTAssertFalse(model?.model?.mesh.contents.models.isEmpty ?? true, name)
         }
         XCTAssertNotNil(FarmModels.tile(for: .wilted))
+        XCTAssertNotNil(FarmModels.tile(for: .fruiting))
         XCTAssertNotNil(FarmModels.ground(rows: 6))
     }
 

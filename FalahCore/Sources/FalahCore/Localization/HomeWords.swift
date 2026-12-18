@@ -72,4 +72,10 @@ extension Words {
     public func untilAdhanOf(_ prayerName: String) -> String {
         pick("باقي على \(prayerName)", "Until \(prayerName)")
     }
+
+    public var yesterday: String { pick("أمس", "Yesterday") }
+    public var tomorrow: String { pick("غدًا", "Tomorrow") }
+    /// The arrows on the prayer-times card, for VoiceOver.
+    public var previousDay: String { pick("اليوم السابق", "Previous day") }
+    public var nextDay: String { pick("اليوم التالي", "Next day") }
 }

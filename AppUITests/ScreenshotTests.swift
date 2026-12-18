@@ -99,4 +99,28 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(app.buttons["prayer-maghrib"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["prayer-maghrib"].isEnabled)
     }
+
+    func testArrowsMoveThePrayerCardBetweenDays() {
+        for (language, locale, yesterday, tomorrow) in [
+            ("ar", "ar_SA", "أمس · ", "غدًا · "), ("en", "en_SA", "Yesterday · ", "Tomorrow · "),
+        ] {
+            let app = launch(language: language, locale: locale)
+            let back = app.buttons["day-back"]
+            XCTAssertTrue(back.waitForExistence(timeout: 10))
+            back.tap()
+            let title = app.staticTexts["day-title"]
+            let read = { title.label.unicodeScalars.filter { !(0x2066...0x2069).contains($0.value) }.map(String.init).joined() }
+            XCTAssertTrue(read().hasPrefix(yesterday), read())
+            // Past days show what was logged, but only the open day can be logged.
+            XCTAssertFalse(app.buttons["prayer-fajr"].isEnabled)
+            sleep(1)
+            keepScreenshot(app, name: "day-yesterday-\(language)")
+            app.buttons["day-next"].tap()
+            app.buttons["day-next"].tap()
+            XCTAssertTrue(read().hasPrefix(tomorrow), read())
+            sleep(1)
+            keepScreenshot(app, name: "day-tomorrow-\(language)")
+            app.terminate()
+        }
+    }
 }

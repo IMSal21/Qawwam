@@ -37,6 +37,10 @@ Meshari found the farm, which sat on its own tab, wasn't engaging enough next to
 - After all five: "أتممت صلوات اليوم", the day's points, and "نخلة مثمرة اليوم" if all five were on time, or "اكتملت نخلة اليوم" otherwise.
 - A prayer whose time ended before it was logged: "لم تُسجَّل العصر · تُحسب متأخرة", with +5 instead of +10. A prayer only counts as missed once the day closes at the next Fajr, so today's card never scolds.
 
+**Prayer-times card**
+- The five prayers with their times and status. Arrows on either side of a title ("أمس · الجمعة 13 رجب", "اليوم · …", "غدًا · …", or just the weekday and date further out) move it a day back or forward, and so does a swipe across the card. The arrows point the reading direction's way, so in Arabic "back" is on the right.
+- It goes back to the first day and up to a week ahead. Past days show what was logged; days ahead show their times. Only the open prayer day's prayers can be tapped to log (Meshari, 2026-12-18).
+
 **Logging a prayer**
 - Today's palm grows in the 3D farm (the farm screen's grow animation). A message, "نمت نخلتك! المرحلة 3 من 5", shows over the farm with the points earned, for about two seconds.
 - With Reduce Motion on, nothing animates, but the message still shows.

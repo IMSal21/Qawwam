@@ -85,7 +85,7 @@ public struct TodayState: Equatable, Sendable {
         }
     }
 
-    private static func row(
+    static func row(
         _ prayer: Prayer, log: PrayerLog, day: PrayerDay, key: DayKey, words: Words, now: Date
     ) -> Row {
         let name = words.name(of: prayer, in: day, log: log, at: now)

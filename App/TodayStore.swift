@@ -76,6 +76,21 @@ final class TodayStore {
         HomeState(log: log, days: days, words: words, now: now)
     }
 
+    /// The prayer-times card for `day`, or for the open prayer day when nil. Days before the first one come from
+    /// the log's range; days ahead are worked out on the spot.
+    func dayStrip(for day: DayKey?) -> DayStrip? {
+        let days = days
+        guard let current = days.last.map(DayKey.init) else { return nil }
+        let target = day ?? current
+        let prayerDay =
+            days.first { DayKey($0) == target }
+            ?? (try? calculator.day(
+                DateComponents(year: target.year, month: target.month, day: target.day), at: city.location,
+                in: Self.saudi))
+        guard let prayerDay else { return nil }
+        return DayStrip(day: prayerDay, current: current, firstDay: firstDay, log: log, words: words, now: now)
+    }
+
     /// What the widgets show, or nil before onboarding, as in the widget extension.
     var widgetState: WidgetState? {
         let days = self.days

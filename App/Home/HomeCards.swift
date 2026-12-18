@@ -166,35 +166,85 @@ struct WeekCardView: View {
 
 /// Five prayers in a row. Tapping one opens its sheet; upcoming prayers can't be tapped.
 struct PrayerStripView: View {
-    let rows: [TodayState.Row]
+    let strip: DayStrip
     let onOpen: (Prayer) -> Void
+    /// -1 for the day before, +1 for the day after.
+    let onMove: (Int) -> Void
+
+    @Environment(\.layoutDirection) private var direction
 
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(rows) { row in
-                Button {
-                    onOpen(row.prayer)
-                } label: {
-                    VStack(spacing: 3) {
-                        icon(row.pill)
-                        Text(row.name).font(Theme.text(13.5, .bold)).lineLimit(1).minimumScaleFactor(0.8)
-                        Text(row.time).font(Theme.text(11)).foregroundStyle(Theme.muted).lineLimit(1)
-                            .minimumScaleFactor(0.8)
-                    }
-                    .frame(maxWidth: .infinity, minHeight: 76)
-                    .background(isDue(row) ? Theme.onTimeSoft : .clear, in: .rect(cornerRadius: 16))
-                    .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .disabled(row.pill == .upcoming)
-                .accessibilityLabel(row.name)
-                .accessibilityValue(row.pillText)
-                .accessibilityIdentifier("prayer-\(row.prayer)")
+        VStack(spacing: 4) {
+            HStack {
+                arrow("chevron.backward", label: strip.backLabel, enabled: strip.canGoBack, step: -1, id: "day-back")
+                Spacer()
+                Text(strip.title)
+                    .font(Theme.text(13, .semibold))
+                    .foregroundStyle(strip.isCurrent ? Theme.palm : Theme.muted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .contentTransition(.opacity)
+                    .accessibilityIdentifier("day-title")
+                Spacer()
+                arrow("chevron.forward", label: strip.forwardLabel, enabled: strip.canGoForward, step: 1, id: "day-next")
             }
+            HStack(spacing: 0) {
+                ForEach(strip.rows) { row in
+                    Button {
+                        onOpen(row.prayer)
+                    } label: {
+                        VStack(spacing: 3) {
+                            icon(row.pill)
+                            Text(row.name).font(Theme.text(13.5, .bold)).lineLimit(1).minimumScaleFactor(0.8)
+                            Text(row.time).font(Theme.text(11)).foregroundStyle(Theme.muted).lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 76)
+                        .background(isDue(row) ? Theme.onTimeSoft : .clear, in: .rect(cornerRadius: 16))
+                        .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    // Only the open prayer day can be logged; other days show what happened or what's to come.
+                    .disabled(row.pill == .upcoming || !strip.isCurrent)
+                    .accessibilityLabel(row.name)
+                    .accessibilityValue(row.pillText)
+                    .accessibilityIdentifier("prayer-\(row.prayer)")
+                }
+            }
+            .id(strip.day)
+            .transition(.opacity)
         }
         .padding(8)
         .background(Theme.surface, in: .rect(cornerRadius: 24))
         .shadow(color: Theme.ink.opacity(0.06), radius: 11, y: 6)
+        .contentShape(.rect)
+        // Alongside the page's scrolling, which keeps vertical drags.
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 24).onEnded { value in
+                let dx = value.translation.width
+                guard abs(dx) > abs(value.translation.height), abs(dx) > 40 else { return }
+                // A swipe toward the reading direction's end brings the next day, as on a page.
+                let towardEnd = direction == .leftToRight ? dx < 0 : dx > 0
+                let step = towardEnd ? 1 : -1
+                if step < 0 ? strip.canGoBack : strip.canGoForward { onMove(step) }
+            }
+        )
+    }
+
+    private func arrow(_ symbol: String, label: String, enabled: Bool, step: Int, id: String) -> some View {
+        Button {
+            onMove(step)
+        } label: {
+            Image(systemName: symbol)
+                .font(.system(size: 14, weight: .bold))
+                .foregroundStyle(enabled ? Theme.palm : Theme.line)
+                .frame(width: 36, height: 28)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .accessibilityLabel(label)
+        .accessibilityIdentifier(id)
     }
 
     private func isDue(_ row: TodayState.Row) -> Bool {

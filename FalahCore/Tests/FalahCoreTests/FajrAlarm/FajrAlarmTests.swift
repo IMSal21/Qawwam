@@ -100,20 +100,24 @@ private let saudi = TimeZone(identifier: "Asia/Riyadh")!
 
     @Test func atTheAdhanTheAlarmIsAtFajr() throws {
         let result = plan(FajrAlarmSettings(isOn: true, minutesBefore: 0), now: at(1))
-        #expect(result.alarms.first?.fireDate == (try fajr(day: 18)).time(of: .fajr))
+        let today = try fajr(day: 18)
+        #expect(result.alarms.first?.fireDate == today.time(of: .fajr))
     }
 
     @Test func timesFollowTheCity() throws {
         let result = plan(FajrAlarmSettings(isOn: true, minutesBefore: 0), now: at(1), at: jeddah)
-        #expect(result.alarms.first?.fireDate == (try fajr(day: 18, at: jeddah)).time(of: .fajr))
-        #expect(result.alarms.first?.fireDate != (try fajr(day: 18)).time(of: .fajr))
+        let inJeddah = try fajr(day: 18, at: jeddah)
+        let inRiyadh = try fajr(day: 18)
+        #expect(result.alarms.first?.fireDate == inJeddah.time(of: .fajr))
+        #expect(result.alarms.first?.fireDate != inRiyadh.time(of: .fajr))
     }
 
     @Test func eachDayGetsAFollowUpTwentyMinutesAfterTheAdhan() throws {
         let result = plan(FajrAlarmSettings(isOn: true), now: at(1))
         #expect(result.checkIns.count == 14)
         let first = try #require(result.checkIns.first)
-        #expect(first.date == (try fajr(day: 18)).time(of: .fajr).addingTimeInterval(20 * 60))
+        let today = try fajr(day: 18)
+        #expect(first.date == today.time(of: .fajr).addingTimeInterval(20 * 60))
         #expect(first.identifier == "fajr-check-2026-12-18")
     }
 

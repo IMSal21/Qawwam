@@ -32,6 +32,12 @@ final class ScreenshotTests: XCTestCase {
         return value.unicodeScalars.filter { !(0x2066...0x2069).contains($0.value) }.map(String.init).joined()
     }
 
+    /// What the adhan clock at the top of the action card reads out.
+    private func adhanClock(_ app: XCUIApplication) -> String {
+        let label = app.otherElements["adhan-clock"].firstMatch.label
+        return label.unicodeScalars.filter { !(0x2066...0x2069).contains($0.value) }.map(String.init).joined()
+    }
+
     func testTodayInArabic() {
         let app = launch(language: "ar", locale: "ar_SA")
         XCTAssertTrue(app.staticTexts["حان وقت العصر"].waitForExistence(timeout: 10))
@@ -41,6 +47,8 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["الفناء بعد 18 يومًا"].exists)
         XCTAssertTrue(app.buttons["صلّيت"].exists)
         XCTAssertFalse(app.tabBars.buttons["المزرعة"].exists)
+        XCTAssertTrue(adhanClock(app).hasPrefix("مضى على العصر "), adhanClock(app))
+        XCTAssertTrue(adhanClock(app).contains("، باقي على المغرب "), adhanClock(app))
         sleep(3)  // let the 3D farm render
         keepScreenshot(app, name: "today-ar")
     }
@@ -51,6 +59,8 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Your palm grows to stage 3 · +10"].exists)
         XCTAssertTrue(app.staticTexts["12 days in a row"].exists)
         XCTAssertTrue(app.buttons["Prayed"].exists)
+        XCTAssertTrue(adhanClock(app).hasPrefix("Since Asr "), adhanClock(app))
+        XCTAssertTrue(adhanClock(app).contains(", Until Maghrib "), adhanClock(app))
         sleep(3)
         keepScreenshot(app, name: "today-en")
     }

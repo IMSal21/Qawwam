@@ -4,12 +4,25 @@ import SwiftUI
 /// The card under the farm: today's ring, what's due or next, what praying earns, and the button.
 struct ActionCardView: View {
     let action: HomeState.ActionCard
+    let clock: HomeState.AdhanClock
     let ring: [RingSegment]
     let stage: Int
     let words: Words
     let onPray: (Prayer) -> Void
 
     var body: some View {
+        VStack(spacing: 12) {
+            AdhanClockView(clock: clock)
+            Divider().overlay(Theme.line)
+            actionRow
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        .background(Theme.surface, in: .rect(cornerRadius: 24))
+        .shadow(color: Theme.ink.opacity(0.08), radius: 11, y: 6)
+    }
+
+    private var actionRow: some View {
         HStack(spacing: 14) {
             ZStack {
                 RingView(segments: ring, lineWidth: 6)
@@ -51,10 +64,38 @@ struct ActionCardView: View {
                 .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 14)
-        .background(Theme.surface, in: .rect(cornerRadius: 24))
-        .shadow(color: Theme.ink.opacity(0.08), radius: 11, y: 6)
+    }
+}
+
+/// How long since the last adhan and how long until the next, in large figures, with a bar between them.
+/// The store reads the clock every minute, so both sides stay current.
+struct AdhanClockView: View {
+    let clock: HomeState.AdhanClock
+
+    var body: some View {
+        VStack(spacing: 8) {
+            HStack(alignment: .lastTextBaseline) {
+                side(clock.sinceCaption, clock.since, alignment: .leading, colour: Theme.ink)
+                Spacer(minLength: 12)
+                side(clock.untilCaption, clock.until, alignment: .trailing, colour: Theme.palm)
+            }
+            ProgressView(value: clock.progress)
+                .tint(Theme.palm)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(clock.spoken)
+        .accessibilityIdentifier("adhan-clock")
+    }
+
+    private func side(_ caption: String, _ figure: String, alignment: HorizontalAlignment, colour: Color) -> some View {
+        VStack(alignment: alignment, spacing: 0) {
+            Text(caption).font(Theme.text(12.5, .semibold)).foregroundStyle(Theme.muted)
+            Text(figure)
+                .font(Theme.heading(24))
+                .monospacedDigit()
+                .foregroundStyle(colour)
+                .contentTransition(.numericText())
+        }
     }
 }
 

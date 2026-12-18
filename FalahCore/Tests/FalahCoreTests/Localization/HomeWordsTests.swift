@@ -61,3 +61,12 @@ import Testing
                 == "From Thursday's prayers · until Fajr at 5:20 AM")
     }
 }
+
+@Suite struct HomeAdhanWordsTests {
+    @Test func captionsNameThePrayer() {
+        #expect(Words(.arabic).sinceAdhanOf("العشاء") == "مضى على العشاء")
+        #expect(Words(.arabic).untilAdhanOf("الفجر") == "باقي على الفجر")
+        #expect(Words(.english).sinceAdhanOf("Isha") == "Since Isha")
+        #expect(Words(.english).untilAdhanOf("Fajr") == "Until Fajr")
+    }
+}

@@ -189,3 +189,35 @@ private func home(_ log: PrayerLog, days count: Int, at now: Date, words: Words 
         #expect(today.dateLine.hasPrefix("الخميس"))
     }
 }
+
+@Suite struct HomeAdhanClockTests {
+    @Test func showsTimeSinceTheLastAdhanAndUntilTheNext() {
+        let clock = home(PrayerLog(), days: 1, at: F.at(0, 15, 30)).adhanClock
+        #expect(clock.sinceCaption == "مضى على العصر")
+        #expect(clock.since == "20 د")
+        #expect(clock.untilCaption == "باقي على المغرب")
+        #expect(clock.until == "2 س")
+        // 20 minutes of the 140 from Asr to Maghrib.
+        #expect(abs(clock.progress - 20.0 / 140.0) < 0.0001)
+        #expect(clock.spoken == "مضى على العصر 20 د، باقي على المغرب 2 س")
+    }
+
+    @Test func afterIshaCountsDownToTomorrowsFajr() {
+        var log = PrayerLog()
+        for prayer in Prayer.allCases { F.pray(prayer, on: 0, in: &log) }
+        // 3:08 AM, after every prayer was logged: the card used to say only that the day is done.
+        let clock = home(log, days: 1, at: F.at(0, 27, 8), words: english).adhanClock
+        #expect(clock.sinceCaption == "Since Isha")
+        #expect(clock.since == "8h 8m")
+        #expect(clock.untilCaption == "Until Fajr")
+        #expect(clock.until == "2h 12m")
+    }
+
+    @Test func atTheAdhanTheNewPrayerStarts() {
+        let clock = home(PrayerLog(), days: 1, at: F.at(0, 17, 30), words: english).adhanClock
+        #expect(clock.sinceCaption == "Since Maghrib")
+        #expect(clock.since == "0m")
+        #expect(clock.untilCaption == "Until Isha")
+        #expect(clock.until == "1h 30m")
+    }
+}

@@ -30,6 +30,7 @@ Meshari found the farm, which sat on its own tab, wasn't engaging enough next to
 - **Tap a plot:** a card opens over the farm with that day's Hijri and Gregorian dates, an "اليوم" badge on today, its status line ("نخلة مثمرة · الخمس في وقتها" and so on, as on the farm screen today), and its five prayers as chips. Tapping outside the card closes it.
 
 **Action card** (overlapping the hero's bottom edge)
+- At the top, always: how long since the last adhan and how long until the next, in large figures with a bar between them: "مضى على العشاء 8 س 8 د" on one side and "باقي على الفجر 2 س 12 د" on the other. After Isha it counts down to tomorrow's Fajr, so it still says something useful once all five are logged. It updates every minute.
 - A small ring with "2 من 5".
 - While a prayer is due: "حان وقت العصر", the time left ("باقي 12 دقيقة قبل اصفرار الشمس"), what praying it earns ("تكبر نخلتك للمرحلة 3 · +10"), and the **صلّيت** button.
 - Between prayers: "التالي: المغرب", when it starts, and "صلاتان وتكتمل نخلة اليوم".
@@ -91,6 +92,7 @@ Same as before. Core: `swift test --package-path FalahCore` and `swift format li
   - the stops' colours;
   - the action card when a prayer is due, after its time (+5), between prayers, and after all five (fruiting or complete);
   - Jumu'ah points;
+  - the adhan clock between prayers, at the adhan itself, and after Isha counting down to tomorrow's Fajr;
   - the week's seven days and labels;
   - the goal text and progress, and no goal once the mosque is unlocked.
 - **Words tests** for every new phrase in Arabic and English, including counts (صلاة واحدة, صلاتان, 3 صلوات).

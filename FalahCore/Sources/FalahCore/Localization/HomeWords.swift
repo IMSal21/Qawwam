@@ -62,4 +62,14 @@ extension Words {
     public func leftFrom(_ weekday: String, untilFajr time: String) -> String {
         pick("من صلوات \(weekday) · حتى الفجر \(time)", "From \(weekday)'s prayers · until Fajr at \(time)")
     }
+
+    /// Over the time since the last adhan: "مضى على العشاء" / "Since Isha".
+    public func sinceAdhanOf(_ prayerName: String) -> String {
+        pick("مضى على \(prayerName)", "Since \(prayerName)")
+    }
+
+    /// Over the time left to the next adhan: "باقي على الفجر" / "Until Fajr".
+    public func untilAdhanOf(_ prayerName: String) -> String {
+        pick("باقي على \(prayerName)", "Until \(prayerName)")
+    }
 }

@@ -22,7 +22,10 @@ struct HomeView: View {
             VStack(spacing: 0) {
                 hero(today: today, home: home, words: words)
                 VStack(spacing: 10) {
-                    ActionCardView(action: home.action, ring: today.ring, stage: home.todayStage, words: words) {
+                    ActionCardView(
+                        action: home.action, clock: home.adhanClock, ring: today.ring, stage: home.todayStage,
+                        words: words
+                    ) {
                         prayer in log(prayer, inCongregation: false)
                     }
                     // The prayers come first, so they are never under the tab bar when the screen opens.

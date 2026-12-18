@@ -84,8 +84,8 @@ extension Words {
     func minutes(_ count: Int) -> String {
         if count == 60 { return pick("ساعة", "1 hour") }
         switch language {
-        case .arabic: ArabicCountedNoun.minuteAfter.counted(count, digits: number(count))
-        case .english: "\(number(count)) \(count == 1 ? "minute" : "minutes")"
+        case .arabic: return ArabicCountedNoun.minuteAfter.counted(count, digits: number(count))
+        case .english: return "\(number(count)) \(count == 1 ? "minute" : "minutes")"
         }
     }
 }

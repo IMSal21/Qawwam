@@ -62,7 +62,8 @@ final class ScreenshotTests: XCTestCase {
 
         app.buttons["صلّيت"].tap()
 
-        XCTAssertTrue(app.staticTexts["نمت نخلتك! المرحلة 3 من 5"].waitForExistence(timeout: 2))
+        // The farm rebuilds as the palm grows, which can hold the main thread for a moment on a slow simulator.
+        XCTAssertTrue(app.staticTexts["نمت نخلتك! المرحلة 3 من 5"].waitForExistence(timeout: 5))
         keepScreenshot(app, name: "today-ar-after")
         XCTAssertTrue(app.staticTexts["التالي: المغرب"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["صلاتان وتكتمل نخلة اليوم"].exists)

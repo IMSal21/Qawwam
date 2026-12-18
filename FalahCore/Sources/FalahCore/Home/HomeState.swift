@@ -41,6 +41,21 @@ public struct HomeState: Equatable, Sendable {
         public let points: Int?
     }
 
+    /// How long since the last adhan and how long until the next, at the top of the action card. Read again
+    /// every minute, with the rest of the screen.
+    public struct AdhanClock: Equatable, Sendable {
+        /// "مضى على العشاء" over "8 س 8 د".
+        public let sinceCaption: String
+        public let since: String
+        /// "باقي على الفجر" over "2 س 12 د"; tomorrow's Fajr after Isha.
+        public let untilCaption: String
+        public let until: String
+        /// How far from the last adhan to the next, 0 to 1.
+        public let progress: Double
+        /// Both sides in one sentence for VoiceOver.
+        public let spoken: String
+    }
+
     /// One of the last seven days.
     public struct WeekDay: Equatable, Sendable, Identifiable {
         public let day: DayKey
@@ -59,6 +74,7 @@ public struct HomeState: Equatable, Sendable {
     /// Where the sun is on the arc: 0 at Fajr, 1 at Dhuhr … 4 at Isha, moving evenly between them by time.
     public let sunPosition: Double
     public let action: ActionCard
+    public let adhanClock: AdhanClock
     /// Today's palm stage: prayers logged today, 0 to 5.
     public let todayStage: Int
     public let week: [WeekDay]
@@ -82,12 +98,16 @@ public struct HomeState: Equatable, Sendable {
             Stop(prayer: prayer, name: words.name(of: prayer, in: day, log: log, at: now), segment: segment)
         }
         todayStage = todayScore?.prayedCount ?? 0
+        adhanClock = Self.adhanClock(day, log: log, words: words, now: now)
         action = Self.action(
             log: log, days: days, day: day, score: todayScore, words: words, now: now, stage: todayStage)
 
         let farm = FarmBuilder.farm(log, days: days, at: now)
+        // The week ends on the calendar day, so after midnight "today" is the new day while the prayer day
+        // before it keeps its palm until Fajr.
+        let calendarDay = DayKey(calendarDayOf: now)
         week = (-6...0).map { offset in
-            let date = key.adding(days: offset)
+            let date = calendarDay.adding(days: offset)
             let plot = farm.plot(for: date, position: PlotPosition(row: 0, column: offset + 6))
             return WeekDay(
                 day: date,
@@ -128,6 +148,32 @@ public struct HomeState: Equatable, Sendable {
         return 4
     }
 
+    static func adhanClock(_ day: PrayerDay, log: PrayerLog, words: Words, now: Date) -> AdhanClock {
+        let key = DayKey(day)
+        let last = Prayer.allCases.last { day.time(of: $0) <= now } ?? .fajr
+        let lastAt = day.time(of: last)
+        let next = Prayer.allCases.first { day.time(of: $0) > now }
+        let nextAt = next.map(day.time(of:)) ?? day.nextFajr
+        let nextName = next.map { words.name(of: $0, on: key) } ?? words.name(of: .fajr, on: key.adding(days: 1))
+        let sinceCaption = words.sinceAdhanOf(words.name(of: last, in: day, log: log, at: now))
+        let untilCaption = words.untilAdhanOf(nextName)
+        // Whole minutes, the way a clock reads: 3:08 is 8 minutes past 3:00 and 12 minutes before 3:20.
+        let sinceMinutes = Int(now.timeIntervalSince(lastAt) / 60)
+        let untilMinutes = Int((nextAt.timeIntervalSince(now) / 60).rounded(.up))
+        let since = words.short(minutes: sinceMinutes)
+        let until = words.short(minutes: untilMinutes)
+        let span = nextAt.timeIntervalSince(lastAt)
+        return AdhanClock(
+            sinceCaption: sinceCaption,
+            since: since,
+            untilCaption: untilCaption,
+            until: until,
+            progress: span > 0 ? min(max(now.timeIntervalSince(lastAt) / span, 0), 1) : 0,
+            spoken: words.pick(
+                "\(sinceCaption) \(since)، \(untilCaption) \(until)",
+                "\(sinceCaption) \(since), \(untilCaption) \(until)"))
+    }
+
     private static func action(
         log: PrayerLog, days: [PrayerDay], day: PrayerDay, score: DayScore?, words: Words, now: Date, stage: Int
     ) -> ActionCard {
@@ -142,9 +188,14 @@ public struct HomeState: Equatable, Sendable {
             let points =
                 (current != nil ? rules.onTimePoints : rules.latePoints) * (jumuah ? rules.jumuahMultiplier : 1)
             let name = words.name(of: prayer, in: day, log: log, at: now)
+            let key = DayKey(day)
+            let pastMidnight = DayKey(calendarDayOf: now) != key
+            let lateSubtitle =
+                pastMidnight
+                ? words.leftFrom(words.weekday(key), untilFajr: words.time(day.nextFajr)) : today.heroTitle
             return ActionCard(
                 title: current != nil ? today.heroTitle : words.notLogged(name),
-                subtitle: current != nil ? today.heroSubtitle : today.heroTitle,
+                subtitle: current != nil ? today.heroSubtitle : lateSubtitle,
                 stake: words.growsTo(stage: stage + 1, points: points),
                 tone: .grow,
                 prayer: prayer,

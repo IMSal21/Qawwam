@@ -13,6 +13,8 @@ struct HomeView: View {
 
     /// A little closer than the farm screen's camera, since the farm sits in a shorter space here.
     static let startCamera = FarmCamera(yaw: -0.62, pitch: 0.62, zoom: 1.12)
+    /// How much taller the hero gets while a palm is open.
+    static let openGrowth: CGFloat = 132
 
     var body: some View {
         let today = store.state
@@ -73,7 +75,8 @@ struct HomeView: View {
                 ) { day in
                     selectedDay = day
                 }
-                .frame(height: 220)
+                // With a palm open the hero grows, and the farm with it, so the palm has room under the day card.
+                .frame(height: selectedDay == nil ? 220 : 220 + Self.openGrowth)
                 .brightness(home.sky == .night ? -0.22 : 0)
                 .onTapGesture(count: 2) { withAnimation(.easeOut(duration: 0.3)) { camera = Self.startCamera } }
                 .accessibilityElement(children: .ignore)
@@ -113,7 +116,7 @@ struct HomeView: View {
                     .accessibilityAddTraits(.isModal)
             }
         }
-        .frame(height: 428)
+        .frame(height: selectedDay == nil ? 428 : 428 + Self.openGrowth)
         .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 34, bottomTrailingRadius: 34))
         .animation(.easeOut(duration: 0.3).delay(selectedDay == nil ? 0 : 0.25), value: selectedDay)
     }

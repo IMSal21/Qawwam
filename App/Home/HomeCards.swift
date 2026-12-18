@@ -13,7 +13,6 @@ struct ActionCardView: View {
     var body: some View {
         VStack(spacing: 12) {
             AdhanClockView(clock: clock)
-            Divider().overlay(Theme.line)
             actionRow
         }
         .padding(.horizontal, 16)
@@ -73,11 +72,12 @@ struct AdhanClockView: View {
     let clock: HomeState.AdhanClock
 
     var body: some View {
-        VStack(spacing: 8) {
-            HStack(alignment: .lastTextBaseline) {
-                side(clock.sinceCaption, clock.since, alignment: .leading, colour: Theme.ink)
-                Spacer(minLength: 12)
-                side(clock.untilCaption, clock.until, alignment: .trailing, colour: Theme.palm)
+        // One line and a bar, so the card stays short enough for the week card to clear the tab bar.
+        VStack(spacing: 6) {
+            HStack(alignment: .firstTextBaseline) {
+                side(clock.sinceCaption, clock.since, colour: Theme.ink)
+                Spacer(minLength: 8)
+                side(clock.untilCaption, clock.until, colour: Theme.palm)
             }
             ProgressView(value: clock.progress)
                 .tint(Theme.palm)
@@ -87,15 +87,17 @@ struct AdhanClockView: View {
         .accessibilityIdentifier("adhan-clock")
     }
 
-    private func side(_ caption: String, _ figure: String, alignment: HorizontalAlignment, colour: Color) -> some View {
-        VStack(alignment: alignment, spacing: 0) {
+    private func side(_ caption: String, _ figure: String, colour: Color) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 5) {
             Text(caption).font(Theme.text(12.5, .semibold)).foregroundStyle(Theme.muted)
             Text(figure)
-                .font(Theme.heading(24))
+                .font(Theme.heading(18))
                 .monospacedDigit()
                 .foregroundStyle(colour)
                 .contentTransition(.numericText())
         }
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
     }
 }
 
@@ -174,45 +176,22 @@ struct PrayerStripView: View {
     @Environment(\.layoutDirection) private var direction
 
     var body: some View {
-        VStack(spacing: 4) {
-            HStack {
-                arrow("chevron.backward", label: strip.backLabel, enabled: strip.canGoBack, step: -1, id: "day-back")
-                Spacer()
+        VStack(spacing: 2) {
+            // Today needs no title, since the header names it; other days say which day they are.
+            if !strip.isCurrent {
                 Text(strip.title)
-                    .font(Theme.text(13, .semibold))
-                    .foregroundStyle(strip.isCurrent ? Theme.palm : Theme.muted)
+                    .font(Theme.text(12.5, .semibold))
+                    .foregroundStyle(Theme.muted)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
-                    .contentTransition(.opacity)
+                    .padding(.top, 2)
                     .accessibilityIdentifier("day-title")
-                Spacer()
-                arrow("chevron.forward", label: strip.forwardLabel, enabled: strip.canGoForward, step: 1, id: "day-next")
             }
             HStack(spacing: 0) {
-                ForEach(strip.rows) { row in
-                    Button {
-                        onOpen(row.prayer)
-                    } label: {
-                        VStack(spacing: 3) {
-                            icon(row.pill)
-                            Text(row.name).font(Theme.text(13.5, .bold)).lineLimit(1).minimumScaleFactor(0.8)
-                            Text(row.time).font(Theme.text(11)).foregroundStyle(Theme.muted).lineLimit(1)
-                                .minimumScaleFactor(0.8)
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 76)
-                        .background(isDue(row) ? Theme.onTimeSoft : .clear, in: .rect(cornerRadius: 16))
-                        .contentShape(.rect)
-                    }
-                    .buttonStyle(.plain)
-                    // Only the open prayer day can be logged; other days show what happened or what's to come.
-                    .disabled(row.pill == .upcoming || !strip.isCurrent)
-                    .accessibilityLabel(row.name)
-                    .accessibilityValue(row.pillText)
-                    .accessibilityIdentifier("prayer-\(row.prayer)")
-                }
+                arrow("chevron.backward", label: strip.backLabel, enabled: strip.canGoBack, step: -1, id: "day-back")
+                days
+                arrow("chevron.forward", label: strip.forwardLabel, enabled: strip.canGoForward, step: 1, id: "day-next")
             }
-            .id(strip.day)
-            .transition(.opacity)
         }
         .padding(8)
         .background(Theme.surface, in: .rect(cornerRadius: 24))
@@ -231,6 +210,34 @@ struct PrayerStripView: View {
         )
     }
 
+    private var days: some View {
+        HStack(spacing: 0) {
+            ForEach(strip.rows) { row in
+                Button {
+                    onOpen(row.prayer)
+                } label: {
+                    VStack(spacing: 3) {
+                        icon(row.pill)
+                        Text(row.name).font(Theme.text(13.5, .bold)).lineLimit(1).minimumScaleFactor(0.8)
+                        Text(row.time).font(Theme.text(11)).foregroundStyle(Theme.muted).lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 76)
+                    .background(isDue(row) ? Theme.onTimeSoft : .clear, in: .rect(cornerRadius: 16))
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                // Only the open prayer day can be logged; other days show what happened or what's to come.
+                .disabled(row.pill == .upcoming || !strip.isCurrent)
+                .accessibilityLabel(row.name)
+                .accessibilityValue(row.pillText)
+                .accessibilityIdentifier("prayer-\(row.prayer)")
+            }
+        }
+        .id(strip.day)
+        .transition(.opacity)
+    }
+
     private func arrow(_ symbol: String, label: String, enabled: Bool, step: Int, id: String) -> some View {
         Button {
             onMove(step)
@@ -238,7 +245,7 @@ struct PrayerStripView: View {
             Image(systemName: symbol)
                 .font(.system(size: 14, weight: .bold))
                 .foregroundStyle(enabled ? Theme.palm : Theme.line)
-                .frame(width: 36, height: 28)
+                .frame(width: 22, height: 76)
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)

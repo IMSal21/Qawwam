@@ -30,7 +30,7 @@ Meshari found the farm, which sat on its own tab, wasn't engaging enough next to
 - **Tap a plot:** a card opens over the farm with that day's Hijri and Gregorian dates, an "اليوم" badge on today, its status line ("نخلة مثمرة · الخمس في وقتها" and so on, as on the farm screen today), and its five prayers as chips. Tapping outside the card closes it.
 
 **Action card** (overlapping the hero's bottom edge)
-- At the top, always: how long since the last adhan and how long until the next, in large figures with a bar between them: "مضى على العشاء 8 س 8 د" on one side and "باقي على الفجر 2 س 12 د" on the other. After Isha it counts down to tomorrow's Fajr, so it still says something useful once all five are logged. It updates every minute.
+- At the top, always, on one line over a bar: how long since the last adhan and how long until the next, "مضى على العشاء 8 س 8 د" on one side and "باقي على الفجر 2 س 12 د" on the other. After Isha it counts down to tomorrow's Fajr, so it still says something useful once all five are logged. It updates every minute.
 - A small ring with "2 من 5".
 - While a prayer is due: "حان وقت العصر", the time left ("باقي 12 دقيقة قبل اصفرار الشمس"), what praying it earns ("تكبر نخلتك للمرحلة 3 · +10"), and the **صلّيت** button.
 - Between prayers: "التالي: المغرب", when it starts, and "صلاتان وتكتمل نخلة اليوم".
@@ -38,7 +38,7 @@ Meshari found the farm, which sat on its own tab, wasn't engaging enough next to
 - A prayer whose time ended before it was logged: "لم تُسجَّل العصر · تُحسب متأخرة", with +5 instead of +10. A prayer only counts as missed once the day closes at the next Fajr, so today's card never scolds.
 
 **Prayer-times card**
-- The five prayers with their times and status. Arrows on either side of a title ("أمس · الجمعة 13 رجب", "اليوم · …", "غدًا · …", or just the weekday and date further out) move it a day back or forward, and so does a swipe across the card. The arrows point the reading direction's way, so in Arabic "back" is on the right.
+- The five prayers with their times and status, with an arrow on each side that moves the card a day back or forward; a swipe across the card does the same. The arrows point the reading direction's way, so in Arabic "back" is on the right. Other days get a small title over the prayers ("أمس · الجمعة 13 رجب", "غدًا · …", or the weekday and date further out); today needs none.
 - It goes back to the first day and up to a week ahead. Past days show what was logged; days ahead show their times. Only the open prayer day's prayers can be tapped to log (Meshari, 2026-12-18).
 
 **Logging a prayer**

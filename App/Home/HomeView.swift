@@ -13,8 +13,10 @@ struct HomeView: View {
 
     /// A little closer than the farm screen's camera, since the farm sits in a shorter space here.
     static let startCamera = FarmCamera(yaw: -0.62, pitch: 0.62, zoom: 1.12)
-    /// How much taller the hero gets while a palm is open.
-    static let openGrowth: CGFloat = 132
+    /// How much taller the hero gets while a palm is open. The arc's 74 pt goes to the farm as well, so the farm
+    /// grows by both while the cards below move down only by this.
+    static let openGrowth: CGFloat = 58
+    static let arcHeight: CGFloat = 74
 
     var body: some View {
         let today = store.state
@@ -65,7 +67,7 @@ struct HomeView: View {
                     .padding(.top, 58)
                     .padding(.horizontal, 20)
                 SkyArcView(stops: home.stops, sunPosition: home.sunPosition, sky: home.sky)
-                    .frame(height: 74)
+                    .frame(height: selectedDay == nil ? Self.arcHeight : 0)
                     .padding(.top, 2)
                     // Under the day card, the arc's labels would peek out; the close-up shows the palm alone.
                     .opacity(selectedDay == nil ? 1 : 0)
@@ -76,7 +78,7 @@ struct HomeView: View {
                     selectedDay = day
                 }
                 // With a palm open the hero grows, and the farm with it, so the palm has room under the day card.
-                .frame(height: selectedDay == nil ? 220 : 220 + Self.openGrowth)
+                .frame(height: selectedDay == nil ? 220 : 220 + Self.arcHeight + Self.openGrowth)
                 .brightness(home.sky == .night ? -0.22 : 0)
                 .onTapGesture(count: 2) { withAnimation(.easeOut(duration: 0.3)) { camera = Self.startCamera } }
                 .accessibilityElement(children: .ignore)
@@ -111,7 +113,8 @@ struct HomeView: View {
                     .shadow(color: Theme.ink.opacity(0.2), radius: 14, y: 6)
                     .padding(.horizontal, 20)
                     // Over the header and the arc, so the palm the camera flies to stays in view below it.
-                    .padding(.top, 54)
+                    // Clear of the Dynamic Island on the Pro phones.
+                    .padding(.top, 64)
                     .transition(.opacity.combined(with: .move(edge: .top)))
                     .accessibilityAddTraits(.isModal)
             }

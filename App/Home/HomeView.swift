@@ -11,8 +11,9 @@ struct HomeView: View {
     @State private var celebration: Celebration?
     @State private var celebrationTask: Task<Void, Never>?
 
-    /// Closer than the farm screen's camera, so the farm fills the hero instead of floating in empty sky.
-    static let startCamera = FarmCamera(yaw: -0.62, pitch: 0.62, zoom: 1.3)
+    /// Closer than the farm screen's camera, and aimed a little low so the farm sits up under the sky arc,
+    /// filling the hero instead of floating in empty sky with its front behind the chips.
+    static let startCamera = FarmCamera(yaw: -0.62, pitch: 0.62, zoom: 1.32, lift: 1.4)
 
     var body: some View {
         let today = store.state

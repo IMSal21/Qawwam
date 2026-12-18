@@ -2,15 +2,16 @@ import Foundation
 
 /// The user's Fajr alarm setting, kept in the App Group's defaults.
 public struct FajrAlarmSettings: Equatable, Sendable {
-    /// How many minutes before the adhan the alarm can ring. 0 is at the adhan.
-    public static let choices = [0, 10, 15, 20, 30, 45, 60]
+    /// How many minutes before the adhan the alarm can ring, earliest first. 0 is at the adhan, and a negative
+    /// number is after it, for mosques whose iqamah is late (Meshari, 2026-12-18).
+    public static let choices = [60, 45, 30, 20, 15, 10, 0, -5, -10]
     public static let defaultMinutesBefore = 15
 
     static let onKey = "fajrAlarmOn"
     static let minutesKey = "fajrAlarmMinutesBefore"
 
     public var isOn: Bool
-    /// One of `choices`.
+    /// One of `choices`; negative is after the adhan.
     public private(set) var minutesBefore: Int
 
     public init(isOn: Bool = false, minutesBefore: Int = Self.defaultMinutesBefore) {

@@ -42,6 +42,10 @@ private let saudi = TimeZone(identifier: "Asia/Riyadh")!
         #expect(settings.minutesBefore == 45)
         settings.setMinutesBefore(25)
         #expect(settings.minutesBefore == 45)
+        settings.setMinutesBefore(-5)
+        #expect(settings.minutesBefore == -5)
+        settings.setMinutesBefore(-15)
+        #expect(settings.minutesBefore == -5)
     }
 }
 
@@ -102,6 +106,17 @@ private let saudi = TimeZone(identifier: "Asia/Riyadh")!
         let result = plan(FajrAlarmSettings(isOn: true, minutesBefore: 0), now: at(1))
         let today = try fajr(day: 18)
         #expect(result.alarms.first?.fireDate == today.time(of: .fajr))
+    }
+
+    @Test func afterTheAdhanForALateIqamah() throws {
+        let result = plan(FajrAlarmSettings(isOn: true, minutesBefore: -10), now: at(1))
+        let today = try fajr(day: 18)
+        #expect(result.alarms.first?.fireDate == today.time(of: .fajr).addingTimeInterval(10 * 60))
+        #expect(result.alarms.first?.minutesBefore == -10)
+        // Five minutes after the adhan, today's alarm ten minutes after it is still ahead.
+        let soon = plan(
+            FajrAlarmSettings(isOn: true, minutesBefore: -10), now: today.time(of: .fajr).addingTimeInterval(5 * 60))
+        #expect(soon.alarms.first?.day == DayKey(today))
     }
 
     @Test func timesFollowTheCity() throws {

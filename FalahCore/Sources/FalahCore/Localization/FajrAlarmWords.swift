@@ -16,9 +16,13 @@ extension Words {
     public var fajrAlarmWhen: String { pick("متى يرن", "When it rings") }
     public var fajrAlarmOff: String { pick("مطفأ", "Off") }
 
-    /// "وقت الأذان", "قبل 10 دقائق", "قبل 15 دقيقة".
+    /// "قبل 15 دقيقة", "وقت الأذان", "بعد الأذان بـ5 دقائق".
     public func fajrAlarmChoice(_ minutesBefore: Int) -> String {
-        guard minutesBefore > 0 else { return pick("وقت الأذان", "At the adhan") }
+        if minutesBefore == 0 { return pick("وقت الأذان", "At the adhan") }
+        if minutesBefore < 0 {
+            let after = minutes(-minutesBefore)
+            return pick("بعد الأذان بـ\(after)", "\(after) after the adhan")
+        }
         return pick("قبل \(minutes(minutesBefore))", "\(minutes(minutesBefore)) before")
     }
 
@@ -53,11 +57,16 @@ extension Words {
 
     // MARK: The alarm
 
-    /// "الفجر 4:58 ص" at the adhan, "الفجر بعد 15 دقيقة · 4:58 ص" before it.
+    /// "الفجر 4:58 ص" at the adhan, "الفجر بعد 15 دقيقة · 4:58 ص" before it, and
+    /// "أذّن الفجر قبل 5 دقائق · 4:58 ص" after it.
     public func fajrAlarmAlert(_ alarm: FajrAlarm) -> String {
         let fajr = name(of: .fajr, on: alarm.day)
         let clock = time(alarm.fajr)
-        guard alarm.minutesBefore > 0 else { return "\(fajr) \(clock)" }
+        if alarm.minutesBefore == 0 { return "\(fajr) \(clock)" }
+        if alarm.minutesBefore < 0 {
+            let ago = minutes(-alarm.minutesBefore)
+            return pick("أذّن \(fajr) قبل \(ago) · \(clock)", "\(fajr) adhan \(ago) ago · \(clock)")
+        }
         return pick(
             "\(fajr) بعد \(minutes(alarm.minutesBefore)) · \(clock)",
             "\(fajr) in \(minutes(alarm.minutesBefore)) · \(clock)")

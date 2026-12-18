@@ -42,7 +42,7 @@ mode and Focus, with no further action, and the time follows the city and the se
 | Setting | Values | Default |
 |---|---|---|
 | Fajr alarm | on, off | off |
-| When | at the adhan, or 10, 15, 20, 30, 45, 60 minutes before | 15 minutes before |
+| When | 60, 45, 30, 20, 15 or 10 minutes before the adhan, at the adhan, or 5 or 10 minutes after it (for mosques whose iqamah is late; Meshari, 2026-12-18) | 15 minutes before |
 
 - Turning the alarm on asks for alarm permission (AlarmKit) or notification permission (fallback). If it is refused,
   the alarm stays off and the screen offers a button to the app's page in Settings.
@@ -50,7 +50,7 @@ mode and Focus, with no further action, and the time follows the city and the se
   minutes. A time that has already passed is skipped. Each alarm's id comes from its fire minute, so a moved time
   gives a new id: the app cancels the alarms that aren't in the new plan and schedules the ones that are missing.
   An alarm that is ringing or snoozed is never cancelled by a reschedule.
-- The alarm's title: «الفجر 4:58 ص» at the adhan, «الفجر بعد 15 دقيقة · 4:58 ص» before it.
+- The alarm's title: «الفجر 4:58 ص» at the adhan, «الفجر بعد 15 دقيقة · 4:58 ص» before it, «أذّن الفجر قبل 5 دقائق · 4:58 ص» after it.
 - The settings screen shows the next alarm: «المنبّه القادم: الجمعة 4:43 ص»; and until when the alarm is set.
 
 ## Where it lives

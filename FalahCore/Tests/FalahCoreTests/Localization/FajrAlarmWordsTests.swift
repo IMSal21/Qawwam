@@ -25,6 +25,9 @@ import Testing
         #expect(Self.english.fajrAlarmChoice(0) == "At the adhan")
         #expect(Self.english.fajrAlarmChoice(15) == "15 minutes before")
         #expect(Self.english.fajrAlarmChoice(60) == "1 hour before")
+        #expect(Self.arabic.fajrAlarmChoice(-5) == "بعد الأذان بـ5 دقائق")
+        #expect(Self.arabic.fajrAlarmChoice(-10) == "بعد الأذان بـ10 دقائق")
+        #expect(Self.english.fajrAlarmChoice(-5) == "5 minutes after the adhan")
     }
 
     @Test func theAlarmsTitle() {
@@ -32,6 +35,8 @@ import Testing
         #expect(Self.arabic.fajrAlarmAlert(Self.alarm(minutesBefore: 15)) == "الفجر بعد 15 دقيقة · 5:12 ص")
         #expect(Self.english.fajrAlarmAlert(Self.alarm(minutesBefore: 0)) == "Fajr 5:12 AM")
         #expect(Self.english.fajrAlarmAlert(Self.alarm(minutesBefore: 10)) == "Fajr in 10 minutes · 5:12 AM")
+        #expect(Self.arabic.fajrAlarmAlert(Self.alarm(minutesBefore: -10)) == "أذّن الفجر قبل 10 دقائق · 5:12 ص")
+        #expect(Self.english.fajrAlarmAlert(Self.alarm(minutesBefore: -5)) == "Fajr adhan 5 minutes ago · 5:12 AM")
     }
 
     @Test func nextAlarmAndUntilWhen() {

@@ -14,6 +14,8 @@ final class FarmScene {
     private(set) var artNames: [DayKey: String] = [:]
     private var selection: Entity?
     private var selectedDay: DayKey?
+    /// The day shown on its own, with the rest of the farm faded away. Nil shows the whole farm.
+    private var isolatedDay: DayKey?
     /// What the scene was built from, so it is rebuilt only when that changes.
     let signature: String
 
@@ -49,6 +51,36 @@ final class FarmScene {
         frame.position.y = 0.005
         plot.addChild(frame)
         selection = frame
+    }
+
+    /// Fades out everything but `day`'s palm and its plot, so the camera's close-up shows them alone; nil
+    /// brings the whole farm back.
+    func isolate(_ day: DayKey?, duration: TimeInterval) {
+        guard day != isolatedDay else { return }
+        isolatedDay = day
+        let kept = day.flatMap { plotEntities[$0] }
+        for entity in root.children {
+            fade(entity, to: kept == nil || entity === kept ? 1 : 0, duration: duration)
+        }
+    }
+
+    private func fade(_ entity: Entity, to opacity: Float, duration: TimeInterval) {
+        let from = entity.components[OpacityComponent.self]?.opacity ?? 1
+        // The end value goes on the component, so it holds once the animation ends.
+        entity.components.set(OpacityComponent(opacity: opacity))
+        if opacity > 0 { entity.isEnabled = true }
+        let fade = FromToByAnimation<Float>(
+            from: from, to: opacity, duration: duration, timing: .easeInOut, bindTarget: .opacity)
+        if duration > 0, from != opacity, let animation = try? AnimationResource.generate(with: fade) {
+            entity.playAnimation(animation)
+        }
+        guard opacity == 0 else { return }
+        // Once gone, switch it off too, so it casts no shadow and can't be tapped.
+        let day = isolatedDay
+        Task { @MainActor [weak self, weak entity] in
+            try? await Task.sleep(for: .seconds(duration))
+            if let self, self.isolatedDay == day { entity?.isEnabled = false }
+        }
     }
 
     /// Grows the palms in: all of them one after another on opening, or only those in `days`.

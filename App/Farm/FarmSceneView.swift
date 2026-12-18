@@ -63,6 +63,7 @@ struct FarmSceneView: View {
                 if !reduceMotion && !grew.isEmpty { scene.grow(only: grew, from: 0.55) }
             }
             scene.select(selected)
+            scene.isolate(focus, duration: reduceMotion ? 0 : Self.flight)
             scene.root.orientation = simd_quatf(angle: camera.yaw, axis: [0, 1, 0])
             if let lens = box.lens { placeLens(lens, in: scene) }
         }
@@ -110,8 +111,9 @@ struct FarmSceneView: View {
         return [key, fill]
     }
 
-    /// How close the camera comes to a focused palm, as a zoom.
-    static let focusZoom: Float = 3.4
+    /// How close the camera comes to a focused palm, as a zoom. With the rest of the farm faded away, the palm
+    /// and its plot fill the space under the day card.
+    static let focusZoom: Float = 3.8
     static let flight: TimeInterval = 0.7
 
     /// Places the camera, flying it smoothly when the focus changes. While a flight runs, other updates leave

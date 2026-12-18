@@ -33,7 +33,7 @@ private let saudi = TimeZone(identifier: "Asia/Riyadh")!
         defaults.set(true, forKey: "fajrAlarmOn")
         defaults.set(7, forKey: "fajrAlarmMinutesBefore")
         #expect(FajrAlarmSettings(defaults: defaults).minutesBefore == 15)
-        #expect(FajrAlarmSettings(minutesBefore: -5).minutesBefore == 15)
+        #expect(FajrAlarmSettings(minutesBefore: -7).minutesBefore == 15)
     }
 
     @Test func settingTheMinutesIgnoresAnythingElse() {

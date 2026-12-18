@@ -5,14 +5,36 @@ import SwiftUI
 /// Logging a prayer grows today's palm in the farm above it.
 struct HomeView: View {
     let store: TodayStore
-    @State private var camera = HomeView.startCamera
     @State private var selectedDay: DayKey?
+    /// Where the header ends, so an open palm's card sits just under it.
+    @State private var headerBottom: CGFloat = 150
     @State private var sheet: SheetItem?
     @State private var celebration: Celebration?
     @State private var celebrationTask: Task<Void, Never>?
+    /// True while the page scrolls or the farm is out of view. The 3D farm then shows a still picture of
+    /// itself, because RealityKit's work on every frame left scrolling too little time and it stuttered.
+    @State private var scrolling = false
+    @State private var farmInView = true
 
-    /// A little closer than the farm screen's camera, since the farm sits in a shorter space here.
-    static let startCamera = FarmCamera(yaw: -0.62, pitch: 0.62, zoom: 1.12)
+    /// How much taller the hero gets while a palm is open. The header stays and the day card sits under it, so
+    /// the hero grows to keep room for the palm below the card. The arc's 74 pt goes to the farm as well.
+    static let openGrowth: CGFloat = 150
+    static let arcHeight: CGFloat = 74
+    /// As tall as it can be while the week card, and the prayer row with a palm open, clear the tab bar on an
+    /// iPhone 18 Pro with the adhan clock above the action card. 450 pt was too tall.
+    static let heroHeight: CGFloat = 400
+    /// How far the farm reaches up behind the arc, and so how much of its top the camera leaves clear.
+    static let arcOverlap: CGFloat = 44
+
+    /// With a palm open: from under the header down to where the action card starts, in the taller hero.
+    private var openFarmHeight: CGFloat {
+        max(Self.heroHeight + Self.openGrowth - 30 - (headerBottom + 2), 200)
+    }
+
+    /// From under the arc's names down to where the action card starts.
+    private var restingFarmHeight: CGFloat {
+        max(Self.heroHeight - 30 - (headerBottom + 2 + Self.arcHeight - Self.arcOverlap), 140)
+    }
 
     var body: some View {
         let today = store.state
@@ -35,7 +57,9 @@ struct HomeView: View {
                 .padding(.bottom, 110)
             }
         }
+        .onScrollPhaseChange { _, phase in scrolling = phase != .idle }
         .ignoresSafeArea(edges: .top)
+        .task { await focusForScreenshot() }
         .background(Theme.ground)
         .foregroundStyle(Theme.ink)
         .sheet(item: $sheet) { item in
@@ -58,37 +82,34 @@ struct HomeView: View {
             SkyView(sky: home.sky)
 
             VStack(spacing: 0) {
-                header(today, ink: ink)
+                header(today, farm: farm, ink: ink)
                     .padding(.top, 58)
                     .padding(.horizontal, 20)
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named("hero")).maxY } action: {
+                        headerBottom = $0
+                    }
                 SkyArcView(stops: home.stops, sunPosition: home.sunPosition, sky: home.sky)
-                    .frame(height: 74)
+                    .frame(height: selectedDay == nil ? Self.arcHeight : 0)
                     .padding(.top, 2)
-                FarmSceneView(
-                    plots: farm.plots, buildings: farm.buildings, selected: farm.selected.day, camera: $camera,
-                    turnOnly: true
+                    // Under the day card, the arc's labels would peek out; the close-up shows the palm alone.
+                    .opacity(selectedDay == nil ? 1 : 0)
+                HomeFarmView(
+                    plots: farm.plots, buildings: farm.buildings, selected: farm.selected.day, focus: selectedDay,
+                    topInset: Self.arcOverlap, dimmed: home.sky == .night, frozen: scrolling || !farmInView
                 ) { day in
                     selectedDay = day
                 }
-                .frame(height: 220)
-                .brightness(home.sky == .night ? -0.22 : 0)
-                .onTapGesture(count: 2) { withAnimation(.easeOut(duration: 0.3)) { camera = Self.startCamera } }
+                // At rest the farm reaches up behind the arc's lower half and down to the action card, and the
+                // camera frames all of it in the part under the arc's names. With a palm open the hero grows, and
+                // the farm with it, so the palm has room under the day card.
+                .frame(height: selectedDay == nil ? restingFarmHeight : openFarmHeight)
+                .padding(.top, selectedDay == nil ? -Self.arcOverlap : 0)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(farm.sceneLabel)
+                .accessibilityHint(words.swipeHint)
                 .accessibilityIdentifier("home-farm")
             }
 
-            HStack {
-                farmChip {
-                    Text("\(farm.palmsText) · ").foregroundStyle(Theme.ink)
-                    Text(farm.fruitText).foregroundStyle(Theme.fruitText)
-                }
-                Spacer()
-                farmChip { Text(words.swipeHint).foregroundStyle(Theme.muted) }
-            }
-            .padding(.horizontal, 14)
-            .frame(maxHeight: .infinity, alignment: .bottom)
-            .padding(.bottom, 42)
 
             if let celebration {
                 CelebrationView(celebration: celebration)
@@ -100,25 +121,41 @@ struct HomeView: View {
                 Color.black.opacity(0.001)
                     .onTapGesture { selectedDay = nil }
                     .accessibilityHidden(true)
-                DayCardView(card: farm.selected, store: store)
+                DayCardView(card: farm.selected)
+                    .accessibilityElement(children: .contain)
+                    .accessibilityIdentifier("day-card")
                     .shadow(color: Theme.ink.opacity(0.2), radius: 14, y: 6)
                     .padding(.horizontal, 20)
-                    .padding(.top, 150)
-                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+                    // Under the header, which stays in view (Meshari, 2026-12-18), and over where the arc was.
+                    .padding(.top, headerBottom + 20)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
                     .accessibilityAddTraits(.isModal)
             }
         }
-        .frame(height: 428)
+        // Top-aligned, so the header never moves: a centred frame would shift everything if the content ran
+        // taller than the hero.
+        .frame(height: selectedDay == nil ? Self.heroHeight : Self.heroHeight + Self.openGrowth, alignment: .top)
+        .onScrollVisibilityChange(threshold: 0.02) { farmInView = $0 }
+        .coordinateSpace(.named("hero"))
         .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 34, bottomTrailingRadius: 34))
-        .animation(.easeOut(duration: 0.25), value: selectedDay)
+        .animation(.easeOut(duration: 0.3).delay(selectedDay == nil ? 0 : 0.25), value: selectedDay)
     }
 
-    private func header(_ state: TodayState, ink: Color) -> some View {
+    private func header(_ state: TodayState, farm: FarmScreenState, ink: Color) -> some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(state.title).font(Theme.heading(30)).accessibilityAddTraits(.isHeader)
                 Text(state.dateLine).font(Theme.text(15, .semibold))
                 Text(state.gregorianLine).font(Theme.text(12)).opacity(0.8)
+                // The farm's count lives here, so nothing sits over the farm itself.
+                // Three pieces, so the dot sits between them in either direction.
+                HStack(spacing: 4) {
+                    Text(farm.palmsText)
+                    Text(verbatim: "·")
+                    Text(farm.fruitText)
+                }
+                .font(Theme.text(12, .semibold))
+                .padding(.top, 2)
             }
             .foregroundStyle(ink)
             Spacer()
@@ -133,13 +170,14 @@ struct HomeView: View {
         }
     }
 
-    private func farmChip(@ViewBuilder _ content: () -> some View) -> some View {
-        HStack(spacing: 0) { content() }
-            .font(Theme.text(12, .semibold))
-            .lineLimit(1)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(.white.opacity(0.88), in: .rect(cornerRadius: 12))
+    /// `-FalahFocus today` flies to today's palm after the farm has drawn, for the UI tests' screenshots.
+    /// Debug builds only.
+    private func focusForScreenshot() async {
+        #if DEBUG
+            guard UserDefaults.standard.string(forKey: "FalahFocus") == "today" else { return }
+            try? await Task.sleep(for: .seconds(2))
+            selectedDay = store.farmState(selected: nil).selected.day
+        #endif
     }
 
     // MARK: Logging
@@ -159,6 +197,31 @@ struct HomeView: View {
             guard !Task.isCancelled else { return }
             withAnimation(.easeIn(duration: 0.3)) { celebration = nil }
         }
+    }
+}
+
+/// The farm on the main screen. It keeps the camera itself, so turning the farm redraws only the farm and not
+/// the whole main screen on every frame of the drag.
+private struct HomeFarmView: View {
+    let plots: [Plot]
+    let buildings: [Building]
+    let selected: DayKey
+    let focus: DayKey?
+    let topInset: CGFloat
+    let dimmed: Bool
+    let frozen: Bool
+    let onSelect: (DayKey) -> Void
+
+    /// A little closer than the farm screen's camera, since the farm sits in a shorter space here.
+    static let startCamera = FarmCamera(yaw: -0.62, pitch: 0.55, zoom: 1.12)
+    @State private var camera = HomeFarmView.startCamera
+
+    var body: some View {
+        FarmSceneView(
+            plots: plots, buildings: buildings, selected: selected, camera: $camera, turnOnly: true, focus: focus,
+            fitsFarm: true, topInset: topInset, dimmed: dimmed, frozen: frozen, onSelect: onSelect
+        )
+        .onTapGesture(count: 2) { withAnimation(.easeOut(duration: 0.3)) { camera = Self.startCamera } }
     }
 }
 

@@ -62,18 +62,31 @@ final class TodayStore {
         }
     }
 
-    /// Prayer days from the first day up to the one containing now.
+    /// Prayer days from the first day up to the one containing now. Worked out again only when the first day,
+    /// the city or the clock changes, since the screens read it many times while redrawing.
     var days: [PrayerDay] {
-        calculator.days(from: firstDay, upTo: now, at: city.location, in: Self.saudi)
+        let key = DaysKey(firstDay: firstDay, cityID: city.id, now: now)
+        if let cached = cache.days, cached.key == key { return cached.value }
+        let days = calculator.days(from: firstDay, upTo: now, at: city.location, in: Self.saudi)
+        cache.days = (key, days)
+        return days
     }
 
     var state: TodayState {
-        TodayState(log: log, days: days, words: words, city: words.cityName(city), now: now)
+        let key = StateKey(days: DaysKey(firstDay: firstDay, cityID: city.id, now: now), log: log)
+        if let cached = cache.today, cached.key == key { return cached.value }
+        let state = TodayState(log: log, days: days, words: words, city: words.cityName(city), now: now)
+        cache.today = (key, state)
+        return state
     }
 
     /// What the main screen adds to `state`: the sky, the arc, the action card and this week.
     var homeState: HomeState {
-        HomeState(log: log, days: days, words: words, now: now)
+        let key = StateKey(days: DaysKey(firstDay: firstDay, cityID: city.id, now: now), log: log)
+        if let cached = cache.home, cached.key == key { return cached.value }
+        let state = HomeState(log: log, days: days, words: words, now: now)
+        cache.home = (key, state)
+        return state
     }
 
     /// What the widgets show, or nil before onboarding, as in the widget extension.
@@ -85,8 +98,47 @@ final class TodayStore {
 
     /// The farm screen for the current month, with `selected` (or today) on the day card.
     func farmState(selected: DayKey?) -> FarmScreenState {
-        FarmScreenState(log: log, days: days, words: words, now: now, selected: selected)
+        let key = FarmKey(
+            state: StateKey(days: DaysKey(firstDay: firstDay, cityID: city.id, now: now), log: log), selected: selected)
+        if let cached = cache.farm[selected], cached.key == key { return cached.value }
+        let state = FarmScreenState(log: log, days: days, words: words, now: now, selected: selected)
+        // One entry per selected day; drop them all when the log or clock moves on.
+        if cache.farm.values.contains(where: { $0.key.state != key.state }) { cache.farm = [:] }
+        cache.farm[selected] = (key, state)
+        return state
     }
+
+    // MARK: Cache
+
+    /// What `days` depends on.
+    private struct DaysKey: Equatable {
+        let firstDay: DayKey
+        let cityID: String
+        let now: Date
+    }
+
+    /// What the screen states depend on.
+    private struct StateKey: Equatable {
+        let days: DaysKey
+        let log: PrayerLog
+    }
+
+    private struct FarmKey: Equatable {
+        let state: StateKey
+        let selected: DayKey?
+    }
+
+    /// The last results, so redrawing the main screen (for example while turning the farm) doesn't work
+    /// out every prayer day and score again. Not observed: reading the states still observes what they
+    /// depend on through the keys.
+    private struct Cache {
+        var days: (key: DaysKey, value: [PrayerDay])?
+        var today: (key: StateKey, value: TodayState)?
+        var home: (key: StateKey, value: HomeState)?
+        var farm: [DayKey?: (key: FarmKey, value: FarmScreenState)] = [:]
+    }
+
+    @ObservationIgnored private var cache = Cache()
 
     /// Saves the city and answers from onboarding. The farm and streak start today.
     func finishOnboarding(city: City, reasons: Set<OnboardingReason>) {

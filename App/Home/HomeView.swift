@@ -139,8 +139,10 @@ struct HomeView: View {
                 Text(state.dateLine).font(Theme.text(15, .semibold))
                 Text(state.gregorianLine).font(Theme.text(12)).opacity(0.8)
                 // The farm's count lives here, so nothing sits over the farm itself.
+                // Three pieces, so the dot sits between them in either direction.
                 HStack(spacing: 4) {
-                    Text("\(farm.palmsText) ·")
+                    Text(farm.palmsText)
+                    Text(verbatim: "·")
                     Text(farm.fruitText)
                 }
                 .font(Theme.text(12, .semibold))
@@ -202,7 +204,7 @@ private struct HomeFarmView: View {
     let onSelect: (DayKey) -> Void
 
     /// A little closer than the farm screen's camera, since the farm sits in a shorter space here.
-    static let startCamera = FarmCamera(yaw: -0.62, pitch: 0.62, zoom: 1.12)
+    static let startCamera = FarmCamera(yaw: -0.62, pitch: 0.55, zoom: 1.12)
     @State private var camera = HomeFarmView.startCamera
 
     var body: some View {

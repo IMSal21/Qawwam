@@ -17,6 +17,9 @@ struct HomeView: View {
     /// grows by both while the cards below move down only by this.
     static let openGrowth: CGFloat = 58
     static let arcHeight: CGFloat = 74
+    /// Short enough that the week card clears the tab bar on an iPhone 18 Pro.
+    static let heroHeight: CGFloat = 400
+    static let farmHeight: CGFloat = 192
 
     var body: some View {
         let today = store.state
@@ -66,6 +69,8 @@ struct HomeView: View {
                 header(today, ink: ink)
                     .padding(.top, 58)
                     .padding(.horizontal, 20)
+                    // Its top edge would peek out above the day card; the close-up shows the palm alone.
+                    .opacity(selectedDay == nil ? 1 : 0)
                 SkyArcView(stops: home.stops, sunPosition: home.sunPosition, sky: home.sky)
                     .frame(height: selectedDay == nil ? Self.arcHeight : 0)
                     .padding(.top, 2)
@@ -78,7 +83,8 @@ struct HomeView: View {
                     selectedDay = day
                 }
                 // With a palm open the hero grows, and the farm with it, so the palm has room under the day card.
-                .frame(height: selectedDay == nil ? 220 : 220 + Self.arcHeight + Self.openGrowth)
+                .frame(
+                    height: selectedDay == nil ? Self.farmHeight : Self.farmHeight + Self.arcHeight + Self.openGrowth)
                 .brightness(home.sky == .night ? -0.22 : 0)
                 .onTapGesture(count: 2) { withAnimation(.easeOut(duration: 0.3)) { camera = Self.startCamera } }
                 .accessibilityElement(children: .ignore)
@@ -88,7 +94,7 @@ struct HomeView: View {
 
             HStack {
                 farmChip {
-                    Text("\(farm.palmsText) · ").foregroundStyle(Theme.ink)
+                    Text("\(farm.palmsText) ·").foregroundStyle(Theme.ink)
                     Text(farm.fruitText).foregroundStyle(Theme.fruitText)
                 }
                 Spacer()
@@ -119,7 +125,7 @@ struct HomeView: View {
                     .accessibilityAddTraits(.isModal)
             }
         }
-        .frame(height: selectedDay == nil ? 428 : 428 + Self.openGrowth)
+        .frame(height: selectedDay == nil ? Self.heroHeight : Self.heroHeight + Self.openGrowth)
         .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 34, bottomTrailingRadius: 34))
         .animation(.easeOut(duration: 0.3).delay(selectedDay == nil ? 0 : 0.25), value: selectedDay)
     }
@@ -145,7 +151,8 @@ struct HomeView: View {
     }
 
     private func farmChip(@ViewBuilder _ content: () -> some View) -> some View {
-        HStack(spacing: 0) { content() }
+        // The gap is a spacing, not a trailing space in the text, which right-to-left layout drops.
+        HStack(spacing: 4) { content() }
             .font(Theme.text(12, .semibold))
             .lineLimit(1)
             .padding(.horizontal, 10)

@@ -119,7 +119,7 @@ struct FarmSceneView: View {
 
     /// How close the camera comes to a focused palm, as a zoom. The main screen makes the farm taller while a
     /// palm is open, so at this zoom a full-grown palm and its plot fill the space under the day card.
-    static let focusZoom: Float = 2.6
+    static let focusZoom: Float = 3.1
     static let flight: TimeInterval = 0.7
 
     /// Places the camera, flying it smoothly when the focus changes. While a flight runs, other updates leave
@@ -130,7 +130,7 @@ struct FarmSceneView: View {
             // Aim well above the plot, so the plot sits low in the frame and a full-grown palm fits under the
             // header and the day card.
             transform = Self.transform(
-                target: plot.position(relativeTo: nil) + [0, 1.3, 0], zoom: Self.focusZoom, pitch: camera.pitch)
+                target: plot.position(relativeTo: nil) + [0, 1.5, 0], zoom: Self.focusZoom, pitch: camera.pitch)
         } else if fitsFarm, size.height > topInset + 20 {
             transform = fitting(scene)
         } else {

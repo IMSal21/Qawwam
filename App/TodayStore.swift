@@ -283,6 +283,11 @@ final class TodayStore {
         await rescheduleFajrAlarm()
     }
 
+    func setAdhanNotifications(on: Bool) async {
+        guard await fajrAlarm.setAdhanOn(on) else { return }
+        await rescheduleFajrAlarm()
+    }
+
     func setFajrAlarmMinutesBefore(_ minutes: Int) async {
         fajrAlarm.setMinutesBefore(minutes)
         await rescheduleFajrAlarm()

@@ -19,8 +19,16 @@ protocol FajrAlarmScheduling: Sendable {
     func authorization() async -> FajrAlarmAuthorization
     /// Asks once; later calls answer with what the user chose.
     func requestAuthorization() async -> Bool
-    /// Makes what is scheduled match `plan`: cancels what isn't in it and adds what is missing.
-    func apply(_ plan: FajrAlarmPlan, words: Words) async
+    /// Asks for notifications only, for the adhan notifications.
+    func requestNotificationAuthorization() async -> Bool
+    /// Makes what is scheduled match `plan` and `adhans`: cancels what isn't in them and adds what is missing.
+    func apply(_ plan: FajrAlarmPlan, adhans: [AdhanNotice], words: Words) async
+}
+
+extension FajrAlarmScheduling {
+    func requestNotificationAuthorization() async -> Bool {
+        await FajrNotifications.requestAuthorization()
+    }
 }
 
 enum FajrAlarmSchedulers {
@@ -38,7 +46,8 @@ struct PreviewFajrAlarmScheduler: FajrAlarmScheduling {
     var usesAlarmKit = true
     func authorization() async -> FajrAlarmAuthorization { .authorized }
     func requestAuthorization() async -> Bool { true }
-    func apply(_ plan: FajrAlarmPlan, words: Words) async {}
+    func requestNotificationAuthorization() async -> Bool { true }
+    func apply(_ plan: FajrAlarmPlan, adhans: [AdhanNotice], words: Words) async {}
 }
 
 #if canImport(AlarmKit)
@@ -65,7 +74,7 @@ struct PreviewFajrAlarmScheduler: FajrAlarmScheduling {
             return granted
         }
 
-        func apply(_ plan: FajrAlarmPlan, words: Words) async {
+        func apply(_ plan: FajrAlarmPlan, adhans: [AdhanNotice], words: Words) async {
             let manager = AlarmManager.shared
             let existing = ((try? manager.alarms) ?? []).filter { FajrAlarmPlan.isFajrAlarm($0.id) }
             let changes = plan.changes(scheduled: Set(existing.map(\.id)))
@@ -79,7 +88,7 @@ struct PreviewFajrAlarmScheduler: FajrAlarmScheduling {
                 }
             }
             // Clears any fallback alarms left from before an iOS update, and sets the follow-ups.
-            await FajrNotifications.schedule(alarms: [], checkIns: plan.checkIns, words: words)
+            await FajrNotifications.schedule(alarms: [], checkIns: plan.checkIns, adhans: adhans, words: words)
         }
 
         private func configuration(_ alarm: FajrAlarm, words: Words)
@@ -115,22 +124,26 @@ struct NotificationFajrScheduler: FajrAlarmScheduling {
         await FajrNotifications.requestAuthorization()
     }
 
-    func apply(_ plan: FajrAlarmPlan, words: Words) async {
-        await FajrNotifications.schedule(alarms: plan.alarms, checkIns: plan.checkIns, words: words)
+    func apply(_ plan: FajrAlarmPlan, adhans: [AdhanNotice], words: Words) async {
+        await FajrNotifications.schedule(alarms: plan.alarms, checkIns: plan.checkIns, adhans: adhans, words: words)
     }
 }
 
-/// The Fajr notifications: the fallback alarm and the «صلّيت الفجر؟» follow-up with its «صلّيت» action.
+/// The app's notifications: the fallback Fajr alarm, the «صلّيت الفجر؟» follow-up, and one at each adhan. The
+/// follow-up and the adhans carry a «صلّيت» button; `prayerKey` in their user info says which prayer it logs.
 enum FajrNotifications {
     static let checkInCategory = "FAJR_CHECK_IN"
+    static let adhanCategory = "ADHAN"
     static let prayedAction = "FAJR_PRAYED"
+    static let prayerKey = "prayer"
 
-    /// Adds the follow-up's «صلّيت» button. Called at launch, before any notification arrives.
+    /// Adds the «صلّيت» button. Called at launch, before any notification arrives.
     static func registerCategory(words: Words) {
         let prayed = UNNotificationAction(identifier: prayedAction, title: words.prayedAction, options: [])
-        let category = UNNotificationCategory(
-            identifier: checkInCategory, actions: [prayed], intentIdentifiers: [], options: [])
-        UNUserNotificationCenter.current().setNotificationCategories([category])
+        let categories = [checkInCategory, adhanCategory].map {
+            UNNotificationCategory(identifier: $0, actions: [prayed], intentIdentifiers: [], options: [])
+        }
+        UNUserNotificationCenter.current().setNotificationCategories(Set(categories))
     }
 
     static func authorization() async -> FajrAlarmAuthorization {
@@ -145,11 +158,12 @@ enum FajrNotifications {
         (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
     }
 
-    /// Replaces every pending Fajr notification with `alarms` and `checkIns`.
-    static func schedule(alarms: [FajrAlarm], checkIns: [FajrCheckIn], words: Words) async {
+    /// Replaces every pending Falah notification with `alarms`, `checkIns` and `adhans`.
+    static func schedule(alarms: [FajrAlarm], checkIns: [FajrCheckIn], adhans: [AdhanNotice], words: Words) async {
         let center = UNUserNotificationCenter.current()
         let pending = await center.pendingNotificationRequests().map(\.identifier).filter {
             $0.hasPrefix(FajrAlarmPlan.alarmPrefix) || $0.hasPrefix(FajrAlarmPlan.checkInPrefix)
+                || $0.hasPrefix(AdhanNotice.prefix)
         }
         center.removePendingNotificationRequests(withIdentifiers: pending)
 
@@ -168,8 +182,24 @@ enum FajrNotifications {
             content.body = words.fajrCheckInBody
             content.sound = .default
             content.categoryIdentifier = checkInCategory
+            content.userInfo = [prayerKey: Prayer.fajr.rawValue]
             try? await center.add(
                 UNNotificationRequest(identifier: checkIn.identifier, content: content, trigger: trigger(checkIn.date)))
+        }
+        await add(adhans, words: words, to: center)
+    }
+
+    /// Called by `schedule` after the Fajr ones.
+    private static func add(_ adhans: [AdhanNotice], words: Words, to center: UNUserNotificationCenter) async {
+        for adhan in adhans {
+            let content = UNMutableNotificationContent()
+            content.title = words.adhanTitle(adhan)
+            content.body = words.adhanBody(adhan)
+            content.sound = .default
+            content.categoryIdentifier = adhanCategory
+            content.userInfo = [prayerKey: adhan.prayer.rawValue]
+            try? await center.add(
+                UNNotificationRequest(identifier: adhan.identifier, content: content, trigger: trigger(adhan.date)))
         }
     }
 

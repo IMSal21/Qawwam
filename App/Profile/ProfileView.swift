@@ -130,9 +130,24 @@ struct ProfileView: View {
             streakCard(
                 icon: "flame", tint: Theme.gold, title: state.streakTitle, value: state.streakText,
                 best: state.bestStreakText)
-            streakCard(
-                icon: "sunrise", tint: Theme.palm, title: state.fajrStreakTitle, value: state.fajrStreakText,
-                best: state.bestFajrStreakText)
+            // The Fajr streak opens the Fajr alarm; the alarm icon shows it does.
+            Button {
+                showingFajrAlarm = true
+            } label: {
+                streakCard(
+                    icon: "sunrise", tint: Theme.palm, title: state.fajrStreakTitle, value: state.fajrStreakText,
+                    best: state.bestFajrStreakText
+                )
+                .overlay(alignment: .topTrailing) {
+                    Image(systemName: store.fajrAlarm.settings.isOn ? "alarm.fill" : "alarm")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(Theme.palm)
+                        .padding(12)
+                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(store.words.fajrAlarmTitle)
+            .accessibilityIdentifier("fajr-streak-card")
         }
     }
 
@@ -227,6 +242,7 @@ struct ProfileView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(state.settingsTitle).font(Theme.text(16, .bold)).padding(.horizontal, 4)
                 .accessibilityAddTraits(.isHeader)
+            fajrAlarmRow
             Button {
                 pickingCity = true
             } label: {
@@ -244,21 +260,21 @@ struct ProfileView: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("city-row")
-            fajrAlarmRow
             linkRow(store.words.privacyPolicy, to: AppLinks.privacy, id: "privacy-row")
             linkRow(store.words.support, to: AppLinks.support, id: "support-row")
         }
         .padding(.top, 4)
     }
 
-    /// منبّه الفجر, with "قبل 15 دقيقة" or "مطفأ" beside it.
+    /// المنبّه والأذان, first in the settings, with the Fajr alarm's time or "مطفأ" beside it.
     private var fajrAlarmRow: some View {
         let settings = store.fajrAlarm.settings
         return Button {
             showingFajrAlarm = true
         } label: {
             HStack {
-                Text(store.words.fajrAlarmTitle).font(Theme.text(15, .semibold))
+                Image(systemName: "alarm").foregroundStyle(Theme.palm).font(.system(size: 15, weight: .semibold))
+                Text(store.words.alarmAndAdhanTitle).font(Theme.text(15, .semibold))
                 Spacer()
                 Text(settings.isOn ? store.words.fajrAlarmChoice(settings.minutesBefore) : store.words.fajrAlarmOff)
                     .font(Theme.text(15)).foregroundStyle(Theme.muted)

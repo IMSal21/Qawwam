@@ -2,7 +2,7 @@ import FalahCore
 import SwiftUI
 import UIKit
 
-/// منبّه الفجر: on or off, how long before the adhan, the next alarm, and what to do if permission was refused.
+/// المنبّه والأذان: a notification at each adhan, and the Fajr alarm: on or off, how long before the adhan, the next alarm, and what to do if permission was refused.
 struct FajrAlarmView: View {
     let store: TodayStore
     @Environment(\.dismiss) private var dismiss
@@ -23,11 +23,15 @@ struct FajrAlarmView: View {
                 }
                 .accessibilityLabel(words.back)
                 .padding(.leading, -10)
+                Text(words.alarmAndAdhanTitle).font(Theme.heading(30)).accessibilityAddTraits(.isHeader)
+                adhan
                 VStack(alignment: .leading, spacing: 6) {
-                    Text(words.fajrAlarmTitle).font(Theme.heading(30)).accessibilityAddTraits(.isHeader)
-                    Text(words.fajrAlarmSubtitle).font(Theme.text(15)).foregroundStyle(Theme.muted)
+                    Text(words.fajrAlarmTitle).font(Theme.text(18, .bold)).accessibilityAddTraits(.isHeader)
+                    Text(words.fajrAlarmSubtitle).font(Theme.text(14)).foregroundStyle(Theme.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                .padding(.horizontal, 4)
+                .padding(.top, 6)
                 toggle
                 if alarm.isDenied { denied }
                 if alarm.settings.isOn {
@@ -65,6 +69,28 @@ struct FajrAlarmView: View {
         .frame(minHeight: 56)
         .background(.white, in: .rect(cornerRadius: 14))
         .accessibilityIdentifier("fajr-alarm-toggle")
+    }
+
+    /// A small notification at each of the five adhans.
+    private var adhan: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Toggle(
+                isOn: Binding(
+                    get: { alarm.adhanSettings.isOn },
+                    set: { on in Task { await store.setAdhanNotifications(on: on) } })
+            ) {
+                HStack(spacing: 10) {
+                    Image(systemName: "bell").foregroundStyle(Theme.palm).font(.system(size: 18, weight: .semibold))
+                    Text(words.adhanNotificationsToggle).font(Theme.text(16, .semibold))
+                }
+            }
+            .tint(Theme.palm)
+            .accessibilityIdentifier("adhan-toggle")
+            Text(words.adhanNotificationsSubtitle).font(Theme.text(13)).foregroundStyle(Theme.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(14)
+        .background(.white, in: .rect(cornerRadius: 14))
     }
 
     @ViewBuilder

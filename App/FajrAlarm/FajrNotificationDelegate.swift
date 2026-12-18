@@ -2,7 +2,7 @@ import FalahCore
 import UIKit
 import UserNotifications
 
-/// Registers the «صلّيت» button of the «صلّيت الفجر؟» notification and logs Fajr when it is tapped, through the
+/// Registers the «صلّيت» button of the «صلّيت الفجر؟» and adhan notifications and logs the prayer when it is tapped, through the
 /// widgets' intent, so the app, widgets and log agree. The app may be woken in the background for it.
 @MainActor
 final class FajrNotificationDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
@@ -19,7 +19,8 @@ final class FajrNotificationDelegate: NSObject, UIApplicationDelegate, UNUserNot
         _ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse
     ) async {
         guard response.actionIdentifier == FajrNotifications.prayedAction else { return }
-        _ = try? await MarkPrayedIntent(prayer: .fajr).perform()
+        let raw = response.notification.request.content.userInfo[FajrNotifications.prayerKey] as? Int
+        _ = try? await MarkPrayedIntent(prayer: raw.flatMap(Prayer.init(rawValue:)) ?? .fajr).perform()
     }
 
     /// Shows Fajr notifications as banners even while the app is open.

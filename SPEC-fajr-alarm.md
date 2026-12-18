@@ -82,3 +82,16 @@ work is open on HomeView, HomeCards and FarmSceneView).
 - Always: schedule only from the FalahCore plan; log Fajr only through `WidgetActions.markPrayed`.
 - Ask first: an adhan sound file, alarms for other prayers, a Live Activity beyond the snooze countdown.
 - Never: network calls; cancel an alarm that is ringing or snoozed.
+
+## Adhan notifications (Meshari, 2026-12-18)
+
+"I would like to add a small notification for each prayer when its adhan comes." The app had no reminders before.
+
+- A switch «تنبيه عند كل أذان» on the same screen, renamed «المنبّه والأذان». Off by default; turning it on asks
+  for notification permission.
+- At each of the five adhans: «حان وقت العصر» (Friday's Dhuhr is «حان وقت الجمعة») with «3:05 م · حيّ على الصلاة»,
+  the default sound, and a «صلّيت» button that logs that prayer through `MarkPrayedIntent`.
+- Six days ahead (30 notifications), because iOS keeps at most 64 pending and the Fajr alarm's follow-ups and
+  fallback take up to 28. Topped up whenever the alarm is.
+- The screen is now the first row of the profile's settings, and the Fajr streak card opens it too (Meshari found
+  the row at the bottom of the profile hard to see).

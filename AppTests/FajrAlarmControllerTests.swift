@@ -14,7 +14,12 @@ private final class FakeScheduler: FajrAlarmScheduling, @unchecked Sendable {
     var usesAlarmKit: Bool { true }
     func authorization() async -> FajrAlarmAuthorization { allows ? .authorized : .denied }
     func requestAuthorization() async -> Bool { allows }
-    func apply(_ plan: FajrAlarmPlan, words: Words) async { applied.append(plan) }
+    var adhans: [[AdhanNotice]] = []
+    func requestNotificationAuthorization() async -> Bool { allows }
+    func apply(_ plan: FajrAlarmPlan, adhans: [AdhanNotice], words: Words) async {
+        applied.append(plan)
+        self.adhans.append(adhans)
+    }
 }
 
 @MainActor
@@ -90,5 +95,29 @@ private final class FakeScheduler: FajrAlarmScheduling, @unchecked Sendable {
         store.changeCity(SaudiCities.city(id: "jeddah")!)
         #expect(store.fajrAlarmSignature != before)
         #expect(!before.isEmpty)
+    }
+
+    @Test func adhanNotificationsAreSavedAndScheduled() async throws {
+        let scheduler = FakeScheduler(allows: true)
+        let store = try makeStore(scheduler)
+
+        await store.setAdhanNotifications(on: true)
+
+        #expect(AdhanNotificationSettings(defaults: defaults).isOn)
+        let adhans = try #require(scheduler.adhans.last)
+        #expect(adhans.count == 30)
+        // At 3:20 PM Asr has come in, so the first is Maghrib.
+        #expect(adhans.first?.prayer == .maghrib)
+        #expect(scheduler.applied.last == .empty)
+    }
+
+    @Test func refusedNotificationsKeepAdhanOff() async throws {
+        let scheduler = FakeScheduler(allows: false)
+        let store = try makeStore(scheduler)
+
+        await store.setAdhanNotifications(on: true)
+
+        #expect(!AdhanNotificationSettings(defaults: defaults).isOn)
+        #expect(scheduler.adhans.isEmpty)
     }
 }

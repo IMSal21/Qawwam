@@ -1,6 +1,6 @@
 import XCTest
 
-/// Opens منبّه الفجر from the profile on the mockup's scene, turns it on, picks a time, and keeps screenshots.
+/// Opens المنبّه والأذان from the profile (and the Fajr streak card) on the mockup's scene, turns it on, picks a time, and keeps screenshots.
 @MainActor
 final class FajrAlarmTests: XCTestCase {
     override func setUp() async throws {
@@ -42,8 +42,14 @@ final class FajrAlarmTests: XCTestCase {
 
     func testFajrAlarmInArabic() {
         let app = launch(language: "ar", locale: "ar_SA")
-        openAlarm(app, tab: "ملفي")
-        XCTAssertTrue(app.staticTexts["منبّه الفجر"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.tabBars.buttons["ملفي"].waitForExistence(timeout: 10))
+        app.tabBars.buttons["ملفي"].tap()
+        // The Fajr streak card opens the screen too.
+        app.buttons["fajr-streak-card"].tap()
+        XCTAssertTrue(app.staticTexts["المنبّه والأذان"].waitForExistence(timeout: 5))
+        let adhan = app.switches["adhan-toggle"]
+        adhan.switches.firstMatch.exists ? adhan.switches.firstMatch.tap() : adhan.tap()
+        XCTAssertEqual(adhan.value as? String, "1")
         turnOn(app)
         XCTAssertTrue(app.descendants(matching: .any)["fajr-alarm-next"].label.contains("المنبّه القادم: الأربعاء"))
         app.buttons["fajr-choice-0"].tap()
@@ -54,7 +60,7 @@ final class FajrAlarmTests: XCTestCase {
     func testFajrAlarmInEnglish() {
         let app = launch(language: "en", locale: "en_SA")
         openAlarm(app, tab: "Profile")
-        XCTAssertTrue(app.staticTexts["Fajr alarm"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Alarm and adhan"].waitForExistence(timeout: 5))
         turnOn(app)
         XCTAssertTrue(app.descendants(matching: .any)["fajr-alarm-next"].label.contains("Next alarm: Wednesday"))
         keepScreenshot(app, name: "fajr-alarm-en")

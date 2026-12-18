@@ -11,8 +11,10 @@ final class FajrAlarmController {
     private let scheduler: FajrAlarmScheduling
     private let calculator = PrayerTimesCalculator(settings: .ummAlQura)
     private(set) var settings: FajrAlarmSettings
+    private(set) var adhanSettings: AdhanNotificationSettings
     /// What was last handed to the scheduler.
     private(set) var plan: FajrAlarmPlan = .empty
+    private(set) var adhans: [AdhanNotice] = []
     /// The user refused alarms (or notifications on older iOS), so the screen points to Settings.
     private(set) var isDenied = false
 
@@ -20,6 +22,7 @@ final class FajrAlarmController {
         self.defaults = defaults
         self.scheduler = scheduler
         self.settings = FajrAlarmSettings(defaults: defaults)
+        self.adhanSettings = AdhanNotificationSettings(defaults: defaults)
     }
 
     var usesAlarmKit: Bool { scheduler.usesAlarmKit }
@@ -40,6 +43,21 @@ final class FajrAlarmController {
         return true
     }
 
+    /// Turning on asks for notifications first; if they are refused it stays off. Returns whether it changed.
+    @discardableResult
+    func setAdhanOn(_ on: Bool) async -> Bool {
+        if on {
+            guard await scheduler.requestNotificationAuthorization() else {
+                isDenied = true
+                return false
+            }
+            isDenied = false
+        }
+        adhanSettings.isOn = on
+        adhanSettings.save(to: defaults)
+        return true
+    }
+
     func setMinutesBefore(_ minutes: Int) {
         settings.setMinutesBefore(minutes)
         settings.save(to: defaults)
@@ -50,7 +68,9 @@ final class FajrAlarmController {
         let plan = FajrAlarmPlan(
             settings: settings, log: log, at: city.location, now: now, calculator: calculator)
         self.plan = plan
+        let adhans = AdhanNotice.plan(settings: adhanSettings, at: city.location, now: now, calculator: calculator)
+        self.adhans = adhans
         if settings.isOn { isDenied = await scheduler.authorization() == .denied }
-        await scheduler.apply(plan, words: words)
+        await scheduler.apply(plan, adhans: adhans, words: words)
     }
 }

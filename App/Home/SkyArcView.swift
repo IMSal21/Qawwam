@@ -52,14 +52,14 @@ struct SkyArcView: View {
                         .foregroundStyle(Color(hex: 0xF6E9C4))
                         .position(x: x(4.15, width: width), y: 14)
                 } else {
-                    // On the arc itself, under the stops, so at its highest it stays inside the arc's own space
-                    // and never covers the dates above.
+                    // Just above the arc, so it clears the stops' dots and names as it passes them, and low
+                    // enough at its highest to stay under the header's dates.
                     let sun = point(sunPosition, width: width)
-                    Circle().fill(Color(hex: 0xF7C65A).opacity(0.3)).frame(width: 40, height: 40)
-                        .position(sun)
+                    Circle().fill(Color(hex: 0xF7C65A).opacity(0.3)).frame(width: 34, height: 34)
+                        .position(x: sun.x, y: sun.y - Self.sunLift)
                     Circle().fill(sky == .sunset ? Color(hex: 0xF06B3C) : Color(hex: 0xF2B23C))
-                        .frame(width: 24, height: 24)
-                        .position(sun)
+                        .frame(width: 22, height: 22)
+                        .position(x: sun.x, y: sun.y - Self.sunLift)
                 }
 
                 ForEach(Array(stops.enumerated()), id: \.element.id) { index, stop in
@@ -84,6 +84,9 @@ struct SkyArcView: View {
         .accessibilityHidden(true)
     }
 
+    /// How far above the arc the sun's centre sits: its radius and a due stop's radius, so they just meet.
+    static let sunLift: CGFloat = 20
+
     private func x(_ position: Double, width: CGFloat) -> CGFloat {
         let inset: CGFloat = 40
         let along = inset + CGFloat(position) * (width - inset * 2) / 4
@@ -91,9 +94,9 @@ struct SkyArcView: View {
     }
 
     private func point(_ position: Double, width: CGFloat) -> CGPoint {
-        // The top of the arc sits 20 pt down, so the sun's glow (20 pt across each way) stays below the header.
+        // The top of the arc sits 28 pt down, so the sun, 20 pt above it, stays below the header.
         let rise = sin(min(max(position, 0), 4) / 4 * .pi) * 30
-        return CGPoint(x: x(position, width: width), y: 50 - rise)
+        return CGPoint(x: x(position, width: width), y: 58 - rise)
     }
 
     static func fill(_ segment: RingSegment) -> Color {

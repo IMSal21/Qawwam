@@ -48,7 +48,7 @@ final class ScreenshotTests: XCTestCase {
     func testTodayInEnglish() {
         let app = launch(language: "en", locale: "en_SA")
         XCTAssertTrue(app.staticTexts["Time for Asr"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["Your palm grows to stage 3 · +10"].exists)
+        XCTAssertTrue(app.staticTexts["Grows to stage 3 · +10"].exists)
         XCTAssertTrue(app.staticTexts["12 days in a row"].exists)
         XCTAssertTrue(app.buttons["Prayed"].exists)
         sleep(3)

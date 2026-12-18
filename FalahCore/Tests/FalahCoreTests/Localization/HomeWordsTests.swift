@@ -8,7 +8,7 @@ import Testing
 
     @Test func whatPrayingEarns() {
         #expect(Self.arabic.growsTo(stage: 3, points: 10) == "تكبر نخلتك للمرحلة 3 · +10")
-        #expect(Self.english.growsTo(stage: 3, points: 10) == "Your palm grows to stage 3 · +10")
+        #expect(Self.english.growsTo(stage: 3, points: 10) == "Grows to stage 3 · +10")
     }
 
     @Test func palmGrew() {

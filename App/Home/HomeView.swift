@@ -122,7 +122,7 @@ struct HomeView: View {
                     .shadow(color: Theme.ink.opacity(0.2), radius: 14, y: 6)
                     .padding(.horizontal, 20)
                     // Under the header, which stays in view (Meshari, 2026-12-18), and over where the arc was.
-                    .padding(.top, headerBottom + 10)
+                    .padding(.top, headerBottom + 20)
                     .transition(.opacity.combined(with: .move(edge: .top)))
                     .accessibilityAddTraits(.isModal)
             }

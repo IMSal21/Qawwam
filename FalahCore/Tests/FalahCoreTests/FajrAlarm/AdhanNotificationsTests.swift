@@ -30,17 +30,57 @@ private let saudi = TimeZone(identifier: "Asia/Riyadh")!
         #expect(plan.isEmpty)
     }
 
-    @Test func plansEveryAdhanAheadForSixDays() throws {
-        let plan = AdhanNotice.plan(
-            settings: AdhanNotificationSettings(isOn: true), at: riyadh, now: at(13), calculator: calculator)
-        let today = try calculator.day(DateComponents(year: 2026, month: 12, day: 18), at: riyadh, in: saudi)
+    func day(_ number: Int) throws -> PrayerDay {
+        try calculator.day(DateComponents(year: 2026, month: 12, day: number), at: riyadh, in: saudi)
+    }
 
-        #expect(plan.count == 30)
-        // Fajr and Dhuhr have passed at 1 PM, so today starts with Asr.
-        #expect(plan.first == AdhanNotice(prayer: .asr, day: DayKey(today), date: today.time(of: .asr)))
-        #expect(plan.allSatisfy { $0.date > at(13) })
-        #expect(Set(plan.map(\.identifier)).count == 30)
-        #expect(plan.first?.identifier == "adhan-2026-12-18-2")
+    func plan(now: Date, log: PrayerLog = PrayerLog(), fajrCovered: Set<DayKey> = []) -> [AdhanNotice] {
+        AdhanNotice.plan(
+            settings: AdhanNotificationSettings(isOn: true), log: log, fajrCoveredDays: fajrCovered, at: riyadh,
+            now: now, calculator: calculator)
+    }
+
+    @Test func plansThreeDaysOfAdhansAndReminders() throws {
+        let result = plan(now: at(12))
+        let today = try day(18)
+        let adhans = result.filter { $0.kind == .adhan }
+        let reminders = result.filter { $0.kind == .reminder }
+
+        #expect(adhans.count == 15)
+        #expect(reminders.count == 15)
+        // At noon Fajr and Dhuhr's adhans have passed, so today's adhans start with Asr…
+        #expect(adhans.first == AdhanNotice(prayer: .asr, day: DayKey(today), date: today.time(of: .asr)))
+        #expect(adhans.first?.identifier == "adhan-2026-12-18-2")
+        // …but Dhuhr's reminder, an hour after its adhan, is still ahead.
+        let dhuhr = today.time(of: .dhuhr).addingTimeInterval(3600)
+        #expect(reminders.first == AdhanNotice(.reminder, prayer: .dhuhr, day: DayKey(today), date: dhuhr))
+        #expect(reminders.first?.identifier == "adhan-reminder-2026-12-18-1")
+        #expect(result.allSatisfy { $0.date > at(12) })
+        #expect(result == result.sorted { $0.date < $1.date })
+        #expect(Set(result.map(\.identifier)).count == 30)
+    }
+
+    @Test func aLoggedPrayerGetsNoReminder() throws {
+        let today = try day(18)
+        var log = PrayerLog()
+        try log.markPrayed(.dhuhr, in: today, at: at(12))
+        let result = plan(now: at(12), log: log)
+        #expect(!result.contains { $0.kind == .reminder && $0.prayer == .dhuhr && $0.day == DayKey(today) })
+    }
+
+    @Test func fajrsReminderComesBeforeSunrise() throws {
+        let result = plan(now: at(1))
+        let today = try day(18)
+        let fajr = try #require(result.first { $0.kind == .reminder && $0.prayer == .fajr })
+        #expect(fajr.date <= today.sunrise.addingTimeInterval(-10 * 60))
+        #expect(fajr.date > today.time(of: .fajr))
+    }
+
+    @Test func fajrDaysCoveredByTheAlarmGetNoFajrReminder() throws {
+        let today = try day(18)
+        let result = plan(now: at(1), fajrCovered: [DayKey(today)])
+        #expect(!result.contains { $0.kind == .reminder && $0.prayer == .fajr && $0.day == DayKey(today) })
+        #expect(result.contains { $0.kind == .reminder && $0.prayer == .fajr })
     }
 
     @Test func words() throws {
@@ -53,5 +93,8 @@ private let saudi = TimeZone(identifier: "Asia/Riyadh")!
         #expect(arabic.adhanBody(asr) == "\(arabic.time(asr.date)) · حيّ على الصلاة")
         #expect(Words(.english).adhanTitle(asr) == "Time for Asr")
         #expect(arabic.alarmAndAdhanTitle == "المنبّه والأذان")
+        let reminder = AdhanNotice(.reminder, prayer: .asr, day: DayKey(today), date: today.time(of: .asr))
+        #expect(arabic.reminderTitle(reminder) == "صلّيت العصر؟")
+        #expect(Words(.english).reminderTitle(reminder) == "Did you pray Asr?")
     }
 }

@@ -89,9 +89,13 @@ work is open on HomeView, HomeCards and FarmSceneView).
 
 - A switch «تنبيه عند كل أذان» on the same screen, renamed «المنبّه والأذان». Off by default; turning it on asks
   for notification permission.
-- At each of the five adhans: «حان وقت العصر» (Friday's Dhuhr is «حان وقت الجمعة») with «3:05 م · حيّ على الصلاة»,
-  the default sound, and a «صلّيت» button that logs that prayer through `MarkPrayedIntent`.
-- Six days ahead (30 notifications), because iOS keeps at most 64 pending and the Fajr alarm's follow-ups and
-  fallback take up to 28. Topped up whenever the alarm is.
+- At each of the five adhans: «حان وقت العصر» (Friday's Dhuhr is «حان وقت الجمعة») with «3:05 م · حيّ على الصلاة»
+  and the default sound. No button (Meshari: "الاشعار حق تنبيه الاذان ما يكون في صليت").
+- An hour after the adhan, if the prayer isn't logged: «صلّيت العصر؟» with a «صلّيت» button that logs it through
+  `MarkPrayedIntent`. It comes earlier if the hour would be within 10 minutes of the prayer's time ending (Fajr's
+  sunrise), and Fajr gets none on days the Fajr alarm's own «صلّيت الفجر؟» covers. Logging a prayer removes its
+  reminder.
+- Three days ahead (up to 30 notifications), because iOS keeps at most 64 pending and the Fajr alarm's follow-ups
+  and fallback take up to 28. Topped up whenever the alarm is.
 - The screen is now the first row of the profile's settings, and the Fajr streak card opens it too (Meshari found
   the row at the bottom of the profile hard to see).

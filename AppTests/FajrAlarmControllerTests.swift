@@ -105,9 +105,11 @@ private final class FakeScheduler: FajrAlarmScheduling, @unchecked Sendable {
 
         #expect(AdhanNotificationSettings(defaults: defaults).isOn)
         let adhans = try #require(scheduler.adhans.last)
-        #expect(adhans.count == 30)
-        // At 3:20 PM Asr has come in, so the first is Maghrib.
-        #expect(adhans.first?.prayer == .maghrib)
+        let onlyAdhans = adhans.filter { $0.kind == .adhan }
+        #expect(onlyAdhans.count == 15)
+        // At 3:20 PM Asr has come in, so the first adhan is Maghrib, and Asr's reminder is still ahead.
+        #expect(onlyAdhans.first?.prayer == .maghrib)
+        #expect(adhans.contains { $0.kind == .reminder && $0.prayer == .asr })
         #expect(scheduler.applied.last == .empty)
     }
 

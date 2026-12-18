@@ -293,10 +293,11 @@ final class TodayStore {
         await rescheduleFajrAlarm()
     }
 
-    /// Changes whenever the alarms should be worked out again: a new city, a new day, or Fajr logged.
+    /// Changes whenever the alarms and reminders should be worked out again: a new city, a new day, or a prayer logged.
     var fajrAlarmSignature: String {
         guard isOnboarded, let today = try? calculator.prayerDay(containing: now, at: city.location, in: Self.saudi)
         else { return "" }
-        return "\(city.id) \(DayKey(today)) \(log.entry(for: .fajr, in: today) != nil)"
+        let logged = Prayer.allCases.filter { log.entry(for: $0, in: today) != nil }.map(\.rawValue)
+        return "\(city.id) \(DayKey(today)) \(logged)"
     }
 }

@@ -68,7 +68,9 @@ final class FajrAlarmController {
         let plan = FajrAlarmPlan(
             settings: settings, log: log, at: city.location, now: now, calculator: calculator)
         self.plan = plan
-        let adhans = AdhanNotice.plan(settings: adhanSettings, at: city.location, now: now, calculator: calculator)
+        let adhans = AdhanNotice.plan(
+            settings: adhanSettings, log: log, fajrCoveredDays: Set(plan.checkIns.map(\.day)), at: city.location,
+            now: now, calculator: calculator)
         self.adhans = adhans
         if settings.isOn { isDenied = await scheduler.authorization() == .denied }
         await scheduler.apply(plan, adhans: adhans, words: words)

@@ -130,7 +130,7 @@ struct NotificationFajrScheduler: FajrAlarmScheduling {
 }
 
 /// The app's notifications: the fallback Fajr alarm, the «صلّيت الفجر؟» follow-up, and one at each adhan. The
-/// follow-up and the adhans carry a «صلّيت» button; `prayerKey` in their user info says which prayer it logs.
+/// follow-up and the reminder an hour after each adhan carry a «صلّيت» button; `prayerKey` in their user info says which prayer it logs.
 enum FajrNotifications {
     static let checkInCategory = "FAJR_CHECK_IN"
     static let adhanCategory = "ADHAN"
@@ -193,11 +193,18 @@ enum FajrNotifications {
     private static func add(_ adhans: [AdhanNotice], words: Words, to center: UNUserNotificationCenter) async {
         for adhan in adhans {
             let content = UNMutableNotificationContent()
-            content.title = words.adhanTitle(adhan)
-            content.body = words.adhanBody(adhan)
             content.sound = .default
-            content.categoryIdentifier = adhanCategory
-            content.userInfo = [prayerKey: adhan.prayer.rawValue]
+            switch adhan.kind {
+            case .adhan:
+                // Just the adhan, with no button (Meshari, 2026-12-18).
+                content.title = words.adhanTitle(adhan)
+                content.body = words.adhanBody(adhan)
+            case .reminder:
+                content.title = words.reminderTitle(adhan)
+                content.body = words.reminderBody
+                content.categoryIdentifier = adhanCategory
+                content.userInfo = [prayerKey: adhan.prayer.rawValue]
+            }
             try? await center.add(
                 UNNotificationRequest(identifier: adhan.identifier, content: content, trigger: trigger(adhan.date)))
         }

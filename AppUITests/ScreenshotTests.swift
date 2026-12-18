@@ -41,7 +41,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["الفناء بعد 18 يومًا"].exists)
         XCTAssertTrue(app.buttons["صلّيت"].exists)
         XCTAssertFalse(app.tabBars.buttons["المزرعة"].exists)
-        sleep(3)  // let the 3D farm render
+        sleep(5)  // let the 3D farm render and its palms grow in
         keepScreenshot(app, name: "today-ar")
     }
 

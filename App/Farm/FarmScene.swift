@@ -18,19 +18,10 @@ final class FarmScene {
     private var isolatedDay: DayKey?
     /// What the scene was built from, so it is rebuilt only when that changes.
     let signature: String
-    /// The whole farm's box before it is turned, for framing it all in view. Worked out on first use, once the
-    /// farm is in a scene: on a device, bounds read before that can come back empty.
-    var bounds: BoundingBox {
-        if let measured { return measured }
-        let box = root.visualBounds(relativeTo: root)
-        // A farm is never smaller than its island, about 9 by 8; anything less is a box read too early.
-        guard box.extents.x > 4, box.extents.z > 4 else { return Self.islandBox }
-        measured = box
-        return box
-    }
-    private var measured: BoundingBox?
-    /// The island's box, for when the farm can't be measured yet.
-    static let islandBox = BoundingBox(min: [-4.6, -0.6, -4.4], max: [4.6, 1.6, 3.6])
+    /// The points that outline the whole farm before it is turned: the island's top and underside, and a box
+    /// over the plots and buildings as tall as a full-grown palm. They come from the island's known size, not
+    /// from measuring the models, so the framing is the same on every device and before anything has grown.
+    let outline: [SIMD3<Float>]
 
     static let spacing: Float = 1.08
     static let tileSize: Float = 0.96
@@ -39,6 +30,7 @@ final class FarmScene {
         signature = Self.signature(plots, buildings)
         let rows = (plots.map(\.position.row).max() ?? 4) + 1
         if let ground = FarmModels.ground(rows: rows) { root.addChild(ground) }
+        outline = Self.outline(rows: rows)
 
         for plot in plots {
             let entity = Self.plotEntity(plot)
@@ -128,6 +120,18 @@ final class FarmScene {
     }
 
     // MARK: Layout
+
+    /// The farm's outline for `rows` rows of plots, matching the island `tools/farm-art` draws for them.
+    static func outline(rows: Int) -> [SIMD3<Float>] {
+        let front = z(row: rows - 1) + 1.15
+        let back: Float = -4.6
+        func corners(_ x: Float, _ near: Float, _ far: Float, _ y: Float) -> [SIMD3<Float>] {
+            [[-x, y, far], [x, y, far], [-x, y, near], [x, y, near]]
+        }
+        return corners(4.35, front, back, 0)  // the island's top edge
+            + corners(3.1, front - 1.25, back + 1.25, -1.15)  // its narrower underside
+            + corners(3.9, z(row: rows - 1) + 0.5, -3.9, 2.1)  // the tops of the palms and buildings
+    }
 
     /// Sunday on the right, as the mockup reads in Arabic.
     static func x(column: Int) -> Float { Float(3 - column) * spacing }

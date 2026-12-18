@@ -58,7 +58,7 @@ struct HijriDateSmallView: View {
                     .font(Theme.text(12, .semibold))
                     .foregroundStyle(.white.opacity(0.75))
                 Text(state.hijriDay)
-                    .font(Theme.heading(50))
+                    .font(Theme.heading(42))
                     .foregroundStyle(.white)
                     .padding(.top, -4)
                 Text(state.hijriMonth)
@@ -69,15 +69,18 @@ struct HijriDateSmallView: View {
                     .font(Theme.text(11, .medium))
                     .foregroundStyle(.white.opacity(0.7))
                 Spacer(minLength: 4)
-                HStack(spacing: 5) {
-                    Image(systemName: "moon.fill").font(.system(size: 11)).foregroundStyle(Theme.goldSoft)
-                    Text(state.untilCaption).font(Theme.text(11.5, .medium)).foregroundStyle(.white.opacity(0.8))
-                    Spacer(minLength: 2)
-                    LiveTimer(until: state.nextAdhanAt).font(Theme.text(13, .bold)).foregroundStyle(.white)
-                        .multilineTextAlignment(.trailing)
+                // Caption over the timer: side by side, "باقي على المغرب" was cut off.
+                VStack(alignment: .leading, spacing: -2) {
+                    Text(state.untilCaption)
+                        .font(Theme.text(11, .medium))
+                        .foregroundStyle(.white.opacity(0.8))
+                    LiveTimer(until: state.nextAdhanAt)
+                        .font(Theme.text(15, .bold))
+                        .foregroundStyle(.white)
+                        .multilineTextAlignment(.leading)
                 }
                 .padding(.horizontal, 8)
-                .padding(.vertical, 5)
+                .padding(.vertical, 4)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 10))
             }

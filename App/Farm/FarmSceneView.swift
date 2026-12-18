@@ -27,12 +27,17 @@ struct FarmSceneView: View {
     var turnOnly = false
     /// A day to fly the camera to, close up on its palm. Nil flies back to the whole farm.
     var focus: DayKey? = nil
+    /// Frames the whole farm, however many rows it has, in the view below `topInset` points, instead of
+    /// looking from a fixed distance. The zoom then scales that framing, 1 being the whole farm.
+    var fitsFarm = false
+    var topInset: CGFloat = 0
     let onSelect: (DayKey) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var box = SceneBox()
     @State private var dragStart: CGSize = .zero
     @State private var zoomStart: Float?
+    @State private var size: CGSize = .zero
 
     var body: some View {
         RealityView { content in
@@ -96,6 +101,7 @@ struct FarmSceneView: View {
                 }
                 .onEnded { _ in zoomStart = nil }
         )
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
     }
 
     /// A warm key light with soft shadows, which give the farm its depth, and a cool fill.
@@ -119,15 +125,17 @@ struct FarmSceneView: View {
     /// Places the camera, flying it smoothly when the focus changes. While a flight runs, other updates leave
     /// the camera alone so it doesn't jump.
     private func placeLens(_ lens: PerspectiveCamera, in scene: FarmScene) {
-        var target: SIMD3<Float> = [0, 0, -0.4]
-        var zoom = camera.zoom
+        let transform: Transform
         if let focus, let plot = scene.plotEntities[focus] {
             // Aim well above the plot, so the plot sits low in the frame and a full-grown palm fits under the
             // header and the day card.
-            target = plot.position(relativeTo: nil) + [0, 1.3, 0]
-            zoom = Self.focusZoom
+            transform = Self.transform(
+                target: plot.position(relativeTo: nil) + [0, 1.3, 0], zoom: Self.focusZoom, pitch: camera.pitch)
+        } else if fitsFarm, size.height > topInset + 20 {
+            transform = fitting(scene)
+        } else {
+            transform = Self.transform(target: [0, 0, -0.4], zoom: camera.zoom, pitch: camera.pitch)
         }
-        let transform = Self.transform(target: target, zoom: zoom, pitch: camera.pitch)
         if focus != box.focused {
             box.focused = focus
             if reduceMotion {
@@ -142,9 +150,38 @@ struct FarmSceneView: View {
         lens.transform = transform
     }
 
+    /// The whole farm in the view below `topInset`, centred there, at any turn. The farm's footprint is taken
+    /// as a circle so the distance doesn't change while it turns, and the zoom scales the result.
+    private func fitting(_ scene: FarmScene) -> Transform {
+        let bounds = scene.bounds
+        let extents = bounds.extents
+        let radius = simd_length(SIMD2(extents.x, extents.z)) / 2
+        let centre = scene.root.orientation.act(bounds.center)
+        let pitch = camera.pitch
+        let halfFov = Float(20 * Double.pi / 180)
+        let shown = Float(size.height - topInset)
+        let aspect = Float(size.width) / shown
+        // How tall and wide the farm looks from this tilt, with room around it.
+        let tall = (2 * radius * sin(pitch) + extents.y * cos(pitch)) * 1.12
+        let wide = 2 * radius * 1.06
+        let distance = max(tall / 2 / tan(halfFov), wide / 2 / (tan(halfFov) * aspect)) + radius * cos(pitch) * 0.5
+        let zoomed = distance / (camera.zoom / Self.homeZoom)
+        // Move the aim up the screen by half the inset, so the farm centres in the part that shows.
+        let visible = 2 * zoomed * tan(halfFov)
+        let lift = visible * Float(topInset / size.height) / 2
+        let up = SIMD3<Float>(0, cos(pitch), -sin(pitch))
+        return Self.transform(target: centre + up * lift, distance: zoomed, pitch: pitch)
+    }
+
+    /// The main screen's starting zoom, which `fitsFarm` treats as "the whole farm".
+    static let homeZoom: Float = 1.12
+
     /// The camera looks at `target` from a distance set by the zoom and a height set by the tilt.
     static func transform(target: SIMD3<Float>, zoom: Float, pitch: Float) -> Transform {
-        let distance = 16.5 / zoom
+        transform(target: target, distance: 16.5 / zoom, pitch: pitch)
+    }
+
+    static func transform(target: SIMD3<Float>, distance: Float, pitch: Float) -> Transform {
         let eye = target + [0, sin(pitch) * distance, cos(pitch) * distance]
         let lens = Entity()
         lens.look(at: target, from: eye, relativeTo: nil)

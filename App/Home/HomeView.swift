@@ -21,7 +21,14 @@ struct HomeView: View {
     static let arcHeight: CGFloat = 74
     /// Short enough that the week card clears the tab bar on an iPhone 18 Pro.
     static let heroHeight: CGFloat = 400
-    static let farmHeight: CGFloat = 192
+    /// How far the farm reaches up behind the arc, and so how much of its top the camera leaves clear.
+    static let arcOverlap: CGFloat = 44
+    static let openFarmHeight: CGFloat = 416
+
+    /// From under the arc's names down to where the action card starts.
+    private var restingFarmHeight: CGFloat {
+        max(Self.heroHeight - 30 - (headerBottom + 2 + Self.arcHeight - Self.arcOverlap), 140)
+    }
 
     var body: some View {
         let today = store.state
@@ -68,7 +75,7 @@ struct HomeView: View {
             SkyView(sky: home.sky)
 
             VStack(spacing: 0) {
-                header(today, ink: ink)
+                header(today, farm: farm, ink: ink)
                     .padding(.top, 58)
                     .padding(.horizontal, 20)
                     .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named("hero")).maxY } action: {
@@ -81,32 +88,23 @@ struct HomeView: View {
                     .opacity(selectedDay == nil ? 1 : 0)
                 FarmSceneView(
                     plots: farm.plots, buildings: farm.buildings, selected: farm.selected.day, camera: $camera,
-                    turnOnly: true, focus: selectedDay
+                    turnOnly: true, focus: selectedDay, fitsFarm: true, topInset: Self.arcOverlap
                 ) { day in
                     selectedDay = day
                 }
-                // With a palm open the hero grows, and the farm with it, so the palm has room under the day card.
-                .frame(
-                    height: selectedDay == nil ? Self.farmHeight : Self.farmHeight + Self.arcHeight + Self.openGrowth)
+                // At rest the farm reaches up behind the arc's lower half and down to the action card, and the
+                // camera frames all of it in the part under the arc's names. With a palm open the hero grows, and
+                // the farm with it, so the palm has room under the day card.
+                .frame(height: selectedDay == nil ? restingFarmHeight : Self.openFarmHeight)
+                .padding(.top, selectedDay == nil ? -Self.arcOverlap : 0)
                 .brightness(home.sky == .night ? -0.22 : 0)
                 .onTapGesture(count: 2) { withAnimation(.easeOut(duration: 0.3)) { camera = Self.startCamera } }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(farm.sceneLabel)
+                .accessibilityHint(words.swipeHint)
                 .accessibilityIdentifier("home-farm")
             }
 
-            HStack {
-                farmChip {
-                    Text("\(farm.palmsText) ·").foregroundStyle(Theme.ink)
-                    Text(farm.fruitText).foregroundStyle(Theme.fruitText)
-                }
-                Spacer()
-                farmChip { Text(words.swipeHint).foregroundStyle(Theme.muted) }
-            }
-            .padding(.horizontal, 14)
-            .frame(maxHeight: .infinity, alignment: .bottom)
-            .padding(.bottom, 42)
-            .opacity(selectedDay == nil ? 1 : 0)
 
             if let celebration {
                 CelebrationView(celebration: celebration)
@@ -133,12 +131,19 @@ struct HomeView: View {
         .animation(.easeOut(duration: 0.3).delay(selectedDay == nil ? 0 : 0.25), value: selectedDay)
     }
 
-    private func header(_ state: TodayState, ink: Color) -> some View {
+    private func header(_ state: TodayState, farm: FarmScreenState, ink: Color) -> some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(state.title).font(Theme.heading(30)).accessibilityAddTraits(.isHeader)
                 Text(state.dateLine).font(Theme.text(15, .semibold))
                 Text(state.gregorianLine).font(Theme.text(12)).opacity(0.8)
+                // The farm's count lives here, so nothing sits over the farm itself.
+                HStack(spacing: 4) {
+                    Text("\(farm.palmsText) ·")
+                    Text(farm.fruitText)
+                }
+                .font(Theme.text(12, .semibold))
+                .padding(.top, 2)
             }
             .foregroundStyle(ink)
             Spacer()
@@ -151,16 +156,6 @@ struct HomeView: View {
             .padding(.vertical, 5)
             .background(.white.opacity(0.75), in: .capsule)
         }
-    }
-
-    private func farmChip(@ViewBuilder _ content: () -> some View) -> some View {
-        // The gap is a spacing, not a trailing space in the text, which right-to-left layout drops.
-        HStack(spacing: 4) { content() }
-            .font(Theme.text(12, .semibold))
-            .lineLimit(1)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(.white.opacity(0.88), in: .rect(cornerRadius: 12))
     }
 
     /// `-FalahFocus today` flies to today's palm after the farm has drawn, for the UI tests' screenshots.

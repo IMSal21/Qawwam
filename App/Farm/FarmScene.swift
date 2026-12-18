@@ -18,6 +18,8 @@ final class FarmScene {
     private var isolatedDay: DayKey?
     /// What the scene was built from, so it is rebuilt only when that changes.
     let signature: String
+    /// The whole farm's box before it is turned, for framing it all in view.
+    private(set) var bounds = BoundingBox()
 
     static let spacing: Float = 1.08
     static let tileSize: Float = 0.96
@@ -39,6 +41,7 @@ final class FarmScene {
             entity.position = Self.place(of: building)
             root.addChild(entity)
         }
+        bounds = root.visualBounds(relativeTo: root)
     }
 
     /// Moves the bright gold outline to `day`.

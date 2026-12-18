@@ -20,12 +20,16 @@ struct HomeView: View {
     /// the hero grows to keep room for the palm below the card. The arc's 74 pt goes to the farm as well.
     static let openGrowth: CGFloat = 150
     static let arcHeight: CGFloat = 74
-    /// Room for the whole farm, while the week card still clears the tab bar on an iPhone 18 Pro with the adhan
-    /// clock above the action card.
-    static let heroHeight: CGFloat = 450
+    /// As tall as it can be while the week card, and the prayer row with a palm open, clear the tab bar on an
+    /// iPhone 18 Pro with the adhan clock above the action card. 450 pt was too tall.
+    static let heroHeight: CGFloat = 400
     /// How far the farm reaches up behind the arc, and so how much of its top the camera leaves clear.
     static let arcOverlap: CGFloat = 44
-    static let openFarmHeight: CGFloat = 416
+
+    /// With a palm open: from under the header down to where the action card starts, in the taller hero.
+    private var openFarmHeight: CGFloat {
+        max(Self.heroHeight + Self.openGrowth - 30 - (headerBottom + 2), 200)
+    }
 
     /// From under the arc's names down to where the action card starts.
     private var restingFarmHeight: CGFloat {
@@ -98,7 +102,7 @@ struct HomeView: View {
                 // At rest the farm reaches up behind the arc's lower half and down to the action card, and the
                 // camera frames all of it in the part under the arc's names. With a palm open the hero grows, and
                 // the farm with it, so the palm has room under the day card.
-                .frame(height: selectedDay == nil ? restingFarmHeight : Self.openFarmHeight)
+                .frame(height: selectedDay == nil ? restingFarmHeight : openFarmHeight)
                 .padding(.top, selectedDay == nil ? -Self.arcOverlap : 0)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(farm.sceneLabel)
@@ -128,7 +132,9 @@ struct HomeView: View {
                     .accessibilityAddTraits(.isModal)
             }
         }
-        .frame(height: selectedDay == nil ? Self.heroHeight : Self.heroHeight + Self.openGrowth)
+        // Top-aligned, so the header never moves: a centred frame would shift everything if the content ran
+        // taller than the hero.
+        .frame(height: selectedDay == nil ? Self.heroHeight : Self.heroHeight + Self.openGrowth, alignment: .top)
         .onScrollVisibilityChange(threshold: 0.02) { farmInView = $0 }
         .coordinateSpace(.named("hero"))
         .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 34, bottomTrailingRadius: 34))

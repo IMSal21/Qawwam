@@ -18,8 +18,19 @@ final class FarmScene {
     private var isolatedDay: DayKey?
     /// What the scene was built from, so it is rebuilt only when that changes.
     let signature: String
-    /// The whole farm's box before it is turned, for framing it all in view.
-    private(set) var bounds = BoundingBox()
+    /// The whole farm's box before it is turned, for framing it all in view. Worked out on first use, once the
+    /// farm is in a scene: on a device, bounds read before that can come back empty.
+    var bounds: BoundingBox {
+        if let measured { return measured }
+        let box = root.visualBounds(relativeTo: root)
+        // A farm is never smaller than its island, about 9 by 8; anything less is a box read too early.
+        guard box.extents.x > 4, box.extents.z > 4 else { return Self.islandBox }
+        measured = box
+        return box
+    }
+    private var measured: BoundingBox?
+    /// The island's box, for when the farm can't be measured yet.
+    static let islandBox = BoundingBox(min: [-4.6, -0.6, -4.4], max: [4.6, 1.6, 3.6])
 
     static let spacing: Float = 1.08
     static let tileSize: Float = 0.96
@@ -41,7 +52,6 @@ final class FarmScene {
             entity.position = Self.place(of: building)
             root.addChild(entity)
         }
-        bounds = root.visualBounds(relativeTo: root)
     }
 
     /// Moves the bright gold outline to `day`.

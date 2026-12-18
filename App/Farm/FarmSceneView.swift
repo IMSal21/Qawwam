@@ -143,7 +143,7 @@ struct FarmSceneView: View {
 
     /// How close the camera comes to a focused palm, as a zoom. The main screen makes the farm taller while a
     /// palm is open, so at this zoom a full-grown palm and its plot fill the space under the day card.
-    static let focusZoom: Float = 2.6
+    static let focusZoom: Float = 3.1
     static let flight: TimeInterval = 0.7
 
     /// Places the camera, flying it smoothly when the focus changes. While a flight runs, other updates leave
@@ -154,7 +154,7 @@ struct FarmSceneView: View {
             // Aim well above the plot, so the plot sits low in the frame and a full-grown palm fits under the
             // header and the day card.
             transform = Self.transform(
-                target: plot.position(relativeTo: nil) + [0, 1.3, 0], zoom: Self.focusZoom, pitch: camera.pitch)
+                target: plot.position(relativeTo: nil) + [0, 1.5, 0], zoom: Self.focusZoom, pitch: camera.pitch)
         } else if fitsFarm, size.height > topInset + 20 {
             transform = fitting(scene)
         } else {
@@ -220,10 +220,11 @@ struct FarmSceneView: View {
             let (low, high, wide) = spread(middle)
             if high - low <= regionSpan && wide <= 0.94 { far = middle } else { near = middle }
         }
-        let distance = far / (camera.zoom / Self.homeZoom)
+        // Never nearer or farther than a sensible range around the old fixed view, whatever the inputs.
+        let distance = min(max(far, 9), 30) / (camera.zoom / Self.homeZoom)
         // Slide the aim so the farm's middle sits in the region's middle.
         let (low, high, _) = spread(distance)
-        let shift = ((low + high) / 2 - (regionTop - 1) / 2) * distance * tanV
+        let shift = min(max(((low + high) / 2 - (regionTop - 1) / 2) * distance * tanV, -3), 3)
         return Self.transform(target: centre + up * shift, distance: distance, pitch: pitch)
     }
 

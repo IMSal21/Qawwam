@@ -19,9 +19,9 @@ struct HomeView: View {
     /// the hero grows to keep room for the palm below the card. The arc's 74 pt goes to the farm as well.
     static let openGrowth: CGFloat = 150
     static let arcHeight: CGFloat = 74
-    /// Room for the whole farm, while the week card still clears the tab bar on an iPhone 18 Pro with the adhan
-    /// clock above the action card.
-    static let heroHeight: CGFloat = 450
+    /// As tall as it can be while the week card, and the prayer row with a palm open, clear the tab bar on an
+    /// iPhone 18 Pro with the adhan clock above the action card. 450 pt was too tall.
+    static let heroHeight: CGFloat = 400
     /// How far the farm reaches up behind the arc, and so how much of its top the camera leaves clear.
     static let arcOverlap: CGFloat = 44
     static let openFarmHeight: CGFloat = 416

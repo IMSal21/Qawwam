@@ -8,12 +8,12 @@ final class ScreenshotTests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func launch(language: String, locale: String) -> XCUIApplication {
+    private func launch(language: String, locale: String, extra: [String] = []) -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments = [
             "-AppleLanguages", "(\(language))", "-AppleLocale", locale,
             "-FalahNow", "2026-11-10T12:20:00Z", "-FalahScene", "mockup",
-        ]
+        ] + extra
         app.launch()
         return app
     }
@@ -48,7 +48,7 @@ final class ScreenshotTests: XCTestCase {
     func testTodayInEnglish() {
         let app = launch(language: "en", locale: "en_SA")
         XCTAssertTrue(app.staticTexts["Time for Asr"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["Your palm grows to stage 3 · +10"].exists)
+        XCTAssertTrue(app.staticTexts["Grows to stage 3 · +10"].exists)
         XCTAssertTrue(app.staticTexts["12 days in a row"].exists)
         XCTAssertTrue(app.buttons["Prayed"].exists)
         sleep(3)
@@ -62,7 +62,8 @@ final class ScreenshotTests: XCTestCase {
 
         app.buttons["صلّيت"].tap()
 
-        XCTAssertTrue(app.staticTexts["نمت نخلتك! المرحلة 3 من 5"].waitForExistence(timeout: 2))
+        // The farm rebuilds as the palm grows, which can hold the main thread for a moment on a slow simulator.
+        XCTAssertTrue(app.staticTexts["نمت نخلتك! المرحلة 3 من 5"].waitForExistence(timeout: 5))
         keepScreenshot(app, name: "today-ar-after")
         XCTAssertTrue(app.staticTexts["التالي: المغرب"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["صلاتان وتكتمل نخلة اليوم"].exists)
@@ -88,5 +89,20 @@ final class ScreenshotTests: XCTestCase {
         let app = launch(language: "ar", locale: "ar_SA")
         XCTAssertTrue(app.buttons["prayer-maghrib"].waitForExistence(timeout: 10))
         XCTAssertFalse(app.buttons["prayer-maghrib"].isEnabled)
+    }
+
+    func testTappingAPalmZoomsInOnIt() {
+        for (language, locale, status, dayCardButton) in [
+            ("ar", "ar_SA", "نبتة تنمو · المرحلة 2 من 5", "صلّيت العصر"),
+            ("en", "en_SA", "Growing · stage 2 of 5", "Prayed Asr"),
+        ] {
+            let app = launch(language: language, locale: locale, extra: ["-FalahFocus", "today"])
+            XCTAssertTrue(app.staticTexts[status].waitForExistence(timeout: 10))
+            // The summary has no pray button of its own; the action card below is the one place to log.
+            XCTAssertFalse(app.buttons[dayCardButton].exists)
+            sleep(2)  // let the camera finish its flight
+            keepScreenshot(app, name: "palm-zoom-\(language)")
+            app.terminate()
+        }
     }
 }

@@ -151,26 +151,56 @@ struct FarmSceneView: View {
     }
 
     /// The whole farm in the view below `topInset`, centred there, at any turn. The farm's footprint is taken
-    /// as a circle so the distance doesn't change while it turns, and the zoom scales the result.
+    /// as a circle so the distance doesn't change while it turns, and the zoom scales the result. Its rim is
+    /// projected through the lens, so the near edge, which perspective makes larger, is allowed for.
     private func fitting(_ scene: FarmScene) -> Transform {
         let bounds = scene.bounds
-        let extents = bounds.extents
-        let radius = simd_length(SIMD2(extents.x, extents.z)) / 2
+        let radius = simd_length(SIMD2(bounds.extents.x, bounds.extents.z)) / 2
         let centre = scene.root.orientation.act(bounds.center)
         let pitch = camera.pitch
-        let halfFov = Float(20 * Double.pi / 180)
-        let shown = Float(size.height - topInset)
-        let aspect = Float(size.width) / shown
-        // How tall and wide the farm looks from this tilt, with room around it.
-        let tall = (2 * radius * sin(pitch) + extents.y * cos(pitch)) * 1.12
-        let wide = 2 * radius * 1.06
-        let distance = max(tall / 2 / tan(halfFov), wide / 2 / (tan(halfFov) * aspect)) + radius * cos(pitch) * 0.5
-        let zoomed = distance / (camera.zoom / Self.homeZoom)
-        // Move the aim up the screen by half the inset, so the farm centres in the part that shows.
-        let visible = 2 * zoomed * tan(halfFov)
-        let lift = visible * Float(topInset / size.height) / 2
+        let tanV = tan(Float(20 * Double.pi / 180))
+        let tanH = tanV * Float(size.width / size.height)
+        // The part of the view below the inset, in the lens's -1...1 units, less a margin.
+        let regionTop = 1 - 2 * Float(topInset / size.height)
+        let regionSpan = (regionTop + 1) * 0.88
+        let forward = -SIMD3<Float>(0, sin(pitch), cos(pitch))
         let up = SIMD3<Float>(0, cos(pitch), -sin(pitch))
-        return Self.transform(target: centre + up * lift, distance: zoomed, pitch: pitch)
+        let rim = (0..<24).flatMap { step -> [SIMD3<Float>] in
+            let angle = Float(step) / 24 * 2 * .pi
+            let around = centre + SIMD3(cos(angle) * radius, 0, sin(angle) * radius)
+            return [
+                around + [0, bounds.min.y - bounds.center.y, 0],
+                around + [0, bounds.max.y - bounds.center.y, 0],
+            ]
+        }
+        func spread(_ distance: Float) -> (low: Float, high: Float, wide: Float) {
+            let eye = centre - forward * distance
+            var low = Float.infinity
+            var high = -Float.infinity
+            var wide: Float = 0
+            for point in rim {
+                let offset = point - eye
+                let depth = max(simd_dot(offset, forward), 0.01)
+                let y = simd_dot(offset, up) / depth / tanV
+                low = min(low, y)
+                high = max(high, y)
+                wide = max(wide, abs(offset.x / depth / tanH))
+            }
+            return (low, high, wide)
+        }
+        // The nearest distance at which the farm fits the region's height and the view's width.
+        var near = radius
+        var far = radius * 40
+        for _ in 0..<24 {
+            let middle = (near + far) / 2
+            let (low, high, wide) = spread(middle)
+            if high - low <= regionSpan && wide <= 0.94 { far = middle } else { near = middle }
+        }
+        let distance = far / (camera.zoom / Self.homeZoom)
+        // Slide the aim so the farm's middle sits in the region's middle.
+        let (low, high, _) = spread(distance)
+        let shift = ((low + high) / 2 - (regionTop - 1) / 2) * distance * tanV
+        return Self.transform(target: centre + up * shift, distance: distance, pitch: pitch)
     }
 
     /// The main screen's starting zoom, which `fitsFarm` treats as "the whole farm".

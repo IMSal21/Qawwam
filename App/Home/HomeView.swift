@@ -14,7 +14,7 @@ struct HomeView: View {
     @State private var celebrationTask: Task<Void, Never>?
 
     /// A little closer than the farm screen's camera, since the farm sits in a shorter space here.
-    static let startCamera = FarmCamera(yaw: -0.62, pitch: 0.62, zoom: 1.12)
+    static let startCamera = FarmCamera(yaw: -0.62, pitch: 0.55, zoom: 1.12)
     /// How much taller the hero gets while a palm is open. The header stays and the day card sits under it, so
     /// the hero grows to keep room for the palm below the card. The arc's 74 pt goes to the farm as well.
     static let openGrowth: CGFloat = 150
@@ -138,8 +138,10 @@ struct HomeView: View {
                 Text(state.dateLine).font(Theme.text(15, .semibold))
                 Text(state.gregorianLine).font(Theme.text(12)).opacity(0.8)
                 // The farm's count lives here, so nothing sits over the farm itself.
+                // Three pieces, so the dot sits between them in either direction.
                 HStack(spacing: 4) {
-                    Text("\(farm.palmsText) ·")
+                    Text(farm.palmsText)
+                    Text(verbatim: "·")
                     Text(farm.fruitText)
                 }
                 .font(Theme.text(12, .semibold))

@@ -113,7 +113,7 @@ struct FarmSceneView: View {
 
     /// How close the camera comes to a focused palm, as a zoom. With the rest of the farm faded away, the palm
     /// and its plot fill the space under the day card.
-    static let focusZoom: Float = 3.8
+    static let focusZoom: Float = 4.6
     static let flight: TimeInterval = 0.7
 
     /// Places the camera, flying it smoothly when the focus changes. While a flight runs, other updates leave
@@ -122,8 +122,9 @@ struct FarmSceneView: View {
         var target: SIMD3<Float> = [0, 0, -0.4]
         var zoom = camera.zoom
         if let focus, let plot = scene.plotEntities[focus] {
-            // Aim at the middle of the palm.
-            target = plot.position(relativeTo: nil) + [0, 0.7, 0]
+            // Aim a little above the plot, so a full-grown palm fits under the day card and the plot sits
+            // at the bottom of the frame.
+            target = plot.position(relativeTo: nil) + [0, 0.8, 0]
             zoom = Self.focusZoom
         }
         let transform = Self.transform(target: target, zoom: zoom, pitch: camera.pitch)

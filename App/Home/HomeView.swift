@@ -65,6 +65,8 @@ struct HomeView: View {
                 SkyArcView(stops: home.stops, sunPosition: home.sunPosition, sky: home.sky)
                     .frame(height: 74)
                     .padding(.top, 2)
+                    // Under the day card, the arc's labels would peek out; the close-up shows the palm alone.
+                    .opacity(selectedDay == nil ? 1 : 0)
                 FarmSceneView(
                     plots: farm.plots, buildings: farm.buildings, selected: farm.selected.day, camera: $camera,
                     turnOnly: true, focus: selectedDay
@@ -90,6 +92,7 @@ struct HomeView: View {
             .padding(.horizontal, 14)
             .frame(maxHeight: .infinity, alignment: .bottom)
             .padding(.bottom, 42)
+            .opacity(selectedDay == nil ? 1 : 0)
 
             if let celebration {
                 CelebrationView(celebration: celebration)

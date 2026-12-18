@@ -84,6 +84,7 @@ struct FarmSceneView: View {
             scene.root.orientation = simd_quatf(angle: camera.yaw, axis: [0, 1, 0])
             if let lens = box.lens { placeLens(lens, in: scene) }
         }
+        .contentShape(.rect)
         .gesture(
             SpatialTapGesture()
                 .onEnded { value in
@@ -303,8 +304,9 @@ final class StageView: UIView {
         self.anchor = anchor
         super.init(frame: .zero)
         backgroundColor = .clear
-        // Touches go to the SwiftUI gestures on the farm, and up-and-down drags to the page.
-        isUserInteractionEnabled = false
+        // The stage itself takes the touches, so SwiftUI's gestures on the farm get them; a view that doesn't
+        // let SwiftUI's touches fall through to whatever is behind, and the farm stopped responding.
+        arView.isUserInteractionEnabled = false
         for view in [arView, still] as [UIView] {
             view.frame = bounds
             view.autoresizingMask = [.flexibleWidth, .flexibleHeight]

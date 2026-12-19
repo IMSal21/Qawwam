@@ -8,6 +8,11 @@ struct HomeView: View {
     @State private var selectedDay: DayKey?
     /// Where the header ends, so an open palm's card sits just under it.
     @State private var headerBottom: CGFloat = 150
+    /// The screen's height, and the cards' heights, so the hero shrinks on a shorter phone and the cards still
+    /// clear the tab bar.
+    @State private var screenHeight: CGFloat = 874
+    @State private var cardsHeight: CGFloat = 0
+    @State private var actionAndPrayersHeight: CGFloat = 0
     @State private var sheet: SheetItem?
     @State private var celebration: Celebration?
     @State private var celebrationTask: Task<Void, Never>?
@@ -16,24 +21,48 @@ struct HomeView: View {
     @State private var scrolling = false
     @State private var farmInView = true
 
-    /// How much taller the hero gets while a palm is open. The header stays and the day card sits under it, so
-    /// the hero grows to keep room for the palm below the card. The arc's 74 pt goes to the farm as well.
+    /// The most the hero grows while a palm is open. The header stays and the day card sits under it, so the
+    /// hero grows to keep room for the palm below the card. The arc's 74 pt goes to the farm as well.
     static let openGrowth: CGFloat = 150
     static let arcHeight: CGFloat = 74
-    /// As tall as it can be while the week card, and the prayer row with a palm open, clear the tab bar on an
-    /// iPhone 18 Pro with the adhan clock above the action card. 450 pt was too tall.
-    static let heroHeight: CGFloat = 400
+    /// The hero's height on a tall phone; 450 pt pushed the cards under the tab bar. A shorter phone gets less.
+    static let tallestHero: CGFloat = 400
+    static let shortestHero: CGFloat = 300
+    /// How far the cards overlap the hero.
+    static let cardsOverlap: CGFloat = 30
+    /// From the screen's bottom edge to a little above the floating tab bar.
+    static let tabBarRoom: CGFloat = 100
+    /// The gap the camera leaves between the farm and the action card, so its front corner is never hidden.
+    static let farmGap: CGFloat = 10
+    /// The farm view's bottom that the camera leaves empty: the part behind the action card, and the gap.
+    static let farmBottomInset: CGFloat = cardsOverlap + farmGap
+
+    /// As tall as it can be while the whole week card, "الفناء بعد" line included, clears the tab bar.
+    private var heroHeight: CGFloat {
+        guard cardsHeight > 0 else { return Self.tallestHero }
+        let room = screenHeight - Self.tabBarRoom - (cardsHeight - Self.cardsOverlap)
+        return min(max(room, Self.shortestHero), Self.tallestHero)
+    }
+
+    /// With a palm open, as tall as it can be while the prayer row's times clear the tab bar.
+    private var openHeroHeight: CGFloat {
+        guard actionAndPrayersHeight > 0 else { return heroHeight + Self.openGrowth }
+        let room = screenHeight - Self.tabBarRoom - (actionAndPrayersHeight - Self.cardsOverlap)
+        return min(max(room, heroHeight), heroHeight + Self.openGrowth)
+    }
     /// How far the farm reaches up behind the arc, and so how much of its top the camera leaves clear.
     static let arcOverlap: CGFloat = 44
 
-    /// With a palm open: from under the header down to where the action card starts, in the taller hero.
+    /// With a palm open: from under the header down to the hero's bottom, in the taller hero.
     private var openFarmHeight: CGFloat {
-        max(Self.heroHeight + Self.openGrowth - 30 - (headerBottom + 2), 200)
+        max(openHeroHeight - (headerBottom + 2), 160 + Self.farmBottomInset)
     }
 
-    /// From under the arc's names down to where the action card starts.
+    /// From under the arc's names down to the hero's bottom, behind the action card's top. The camera keeps
+    /// the farm above the card, with a small gap.
     private var restingFarmHeight: CGFloat {
-        max(Self.heroHeight - 30 - (headerBottom + 2 + Self.arcHeight - Self.arcOverlap), 140)
+        let top = headerBottom + 2 + Self.arcHeight - Self.arcOverlap
+        return max(heroHeight - top, 120 + Self.farmBottomInset)
     }
 
     var body: some View {
@@ -44,21 +73,28 @@ struct HomeView: View {
             VStack(spacing: 0) {
                 hero(today: today, home: home, words: words)
                 VStack(spacing: 10) {
-                    ActionCardView(action: home.action, ring: today.ring, stage: home.todayStage, words: words) {
-                        prayer in log(prayer, inCongregation: false)
+                    VStack(spacing: 10) {
+                        ActionCardView(action: home.action, ring: today.ring, stage: home.todayStage, words: words) {
+                            prayer in log(prayer, inCongregation: false)
+                        }
+                        // The prayers come first, so they are never under the tab bar when the screen opens.
+                        PrayerStripView(rows: today.rows) { prayer in sheet = SheetItem(prayer: prayer) }
                     }
-                    // The prayers come first, so they are never under the tab bar when the screen opens.
-                    PrayerStripView(rows: today.rows) { prayer in sheet = SheetItem(prayer: prayer) }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { actionAndPrayersHeight = $0 }
                     WeekCardView(home: home, words: words)
                 }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cardsHeight = $0 }
                 .padding(.horizontal, 16)
-                .padding(.top, -30)
+                .padding(.top, -Self.cardsOverlap)
                 // Room for the floating tab bar, which sits over the content.
                 .padding(.bottom, 110)
             }
         }
         .onScrollPhaseChange { _, phase in scrolling = phase != .idle }
         .ignoresSafeArea(edges: .top)
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY + $0.safeAreaInsets.bottom } action: {
+            screenHeight = $0
+        }
         .task { await focusForScreenshot() }
         .background(Theme.ground)
         .foregroundStyle(Theme.ink)
@@ -95,7 +131,8 @@ struct HomeView: View {
                     .opacity(selectedDay == nil ? 1 : 0)
                 HomeFarmView(
                     plots: farm.plots, buildings: farm.buildings, selected: farm.selected.day, focus: selectedDay,
-                    topInset: Self.arcOverlap, dimmed: home.sky == .night, frozen: scrolling || !farmInView
+                    topInset: Self.arcOverlap, bottomInset: Self.farmBottomInset, dimmed: home.sky == .night,
+                    frozen: scrolling || !farmInView
                 ) { day in
                     selectedDay = day
                 }
@@ -134,7 +171,7 @@ struct HomeView: View {
         }
         // Top-aligned, so the header never moves: a centred frame would shift everything if the content ran
         // taller than the hero.
-        .frame(height: selectedDay == nil ? Self.heroHeight : Self.heroHeight + Self.openGrowth, alignment: .top)
+        .frame(height: selectedDay == nil ? heroHeight : openHeroHeight, alignment: .top)
         .onScrollVisibilityChange(threshold: 0.02) { farmInView = $0 }
         .coordinateSpace(.named("hero"))
         .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 34, bottomTrailingRadius: 34))
@@ -208,6 +245,7 @@ private struct HomeFarmView: View {
     let selected: DayKey
     let focus: DayKey?
     let topInset: CGFloat
+    let bottomInset: CGFloat
     let dimmed: Bool
     let frozen: Bool
     let onSelect: (DayKey) -> Void
@@ -219,7 +257,7 @@ private struct HomeFarmView: View {
     var body: some View {
         FarmSceneView(
             plots: plots, buildings: buildings, selected: selected, camera: $camera, turnOnly: true, focus: focus,
-            fitsFarm: true, topInset: topInset, dimmed: dimmed, frozen: frozen, onSelect: onSelect
+            fitsFarm: true, topInset: topInset, bottomInset: bottomInset, dimmed: dimmed, frozen: frozen, onSelect: onSelect
         )
         .onTapGesture(count: 2) { withAnimation(.easeOut(duration: 0.3)) { camera = Self.startCamera } }
     }

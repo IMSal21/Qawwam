@@ -31,6 +31,9 @@ struct FarmSceneView: View {
     /// looking from a fixed distance. The zoom then scales that framing, 1 being the whole farm.
     var fitsFarm = false
     var topInset: CGFloat = 0
+    /// How much of the view's bottom the farm stays out of, where cards overlap it. Anything that strays there
+    /// is tucked under the cards instead of cut off flat at the view's edge.
+    var bottomInset: CGFloat = 0
     /// Darker at night. Done with the lights, since a brightness filter on the view forces it to be drawn
     /// off screen on every frame.
     var dimmed = false
@@ -46,12 +49,15 @@ struct FarmSceneView: View {
 
     var body: some View {
         FarmStage(box: box, frozen: frozen) { anchor in
-            let scene = FarmScene(plots: plots, buildings: buildings)
+            let scene = FarmScene(plots: plots, buildings: buildings, marksToday: fitsFarm)
             scene.select(selected)
             scene.root.orientation = simd_quatf(angle: camera.yaw, axis: [0, 1, 0])
             anchor.addChild(scene.root)
             box.scene = scene
-            if !reduceMotion { scene.grow() }
+            if !reduceMotion {
+                scene.grow()
+                scene.bobPin()
+            }
 
             let lights = Self.lights()
             Self.dim(lights, dimmed)
@@ -69,9 +75,10 @@ struct FarmSceneView: View {
             if scene.signature != FarmScene.signature(plots, buildings) {
                 let before = scene.artNames
                 scene.root.removeFromParent()
-                scene = FarmScene(plots: plots, buildings: buildings)
+                scene = FarmScene(plots: plots, buildings: buildings, marksToday: fitsFarm)
                 anchor.addChild(scene.root)
                 box.scene = scene
+                if !reduceMotion { scene.bobPin() }
                 let grew = Set(scene.artNames.filter { before[$0.key] != $0.value }.keys)
                 if !reduceMotion && !grew.isEmpty { scene.grow(only: grew, from: 0.55) }
             }
@@ -82,6 +89,7 @@ struct FarmSceneView: View {
                 box.dimmed = dimmed
             }
             scene.root.orientation = simd_quatf(angle: camera.yaw, axis: [0, 1, 0])
+            scene.facePin(yaw: camera.yaw)
             if let lens = box.lens { placeLens(lens, in: scene) }
         }
         .contentShape(.rect)
@@ -154,8 +162,8 @@ struct FarmSceneView: View {
             // Aim well above the plot, so the plot sits low in the frame and a full-grown palm fits under the
             // header and the day card.
             transform = Self.transform(
-                target: plot.position(relativeTo: nil) + [0, 1.5, 0], zoom: Self.focusZoom, pitch: camera.pitch)
-        } else if fitsFarm, size.height > topInset + 20 {
+                target: plot.position(relativeTo: nil) + [0, 1.28, 0], zoom: Self.focusZoom, pitch: camera.pitch)
+        } else if fitsFarm, size.height > topInset + bottomInset + 20 {
             transform = fitting(scene)
         } else {
             transform = Self.transform(target: [0, 0, -0.4], zoom: camera.zoom, pitch: camera.pitch)
@@ -183,9 +191,10 @@ struct FarmSceneView: View {
         let pitch = camera.pitch
         let tanV = tan(Float(20 * Double.pi / 180))
         let tanH = tanV * Float(size.width / size.height)
-        // The part of the view below the inset, in the lens's -1...1 units, less a small margin.
+        // The part of the view between the insets, in the lens's -1...1 units, less a small margin.
         let regionTop = 1 - 2 * Float(topInset / size.height)
-        let regionSpan = (regionTop + 1) * 0.95
+        let regionBottom = -1 + 2 * Float(bottomInset / size.height)
+        let regionSpan = (regionTop - regionBottom) * 0.95
         let forward = -SIMD3<Float>(0, sin(pitch), cos(pitch))
         let up = SIMD3<Float>(0, cos(pitch), -sin(pitch))
         let right = SIMD3<Float>(1, 0, 0)
@@ -215,7 +224,7 @@ struct FarmSceneView: View {
         let distance = far / (camera.zoom / Self.homeZoom)
         // Slide the aim so the farm's middle sits in the region's middle.
         let (low, high, _) = spread(distance)
-        let shift = ((low + high) / 2 - (regionTop - 1) / 2) * distance * tanV
+        let shift = ((low + high) / 2 - (regionTop + regionBottom) / 2) * distance * tanV
         return Self.transform(target: centre + up * shift, distance: distance, pitch: pitch)
     }
 

@@ -32,6 +32,15 @@ final class ScreenshotTests: XCTestCase {
         return value.unicodeScalars.filter { !(0x2066...0x2069).contains($0.value) }.map(String.init).joined()
     }
 
+    /// Fails when `element` ends under the floating tab bar, which hides it on a shorter phone.
+    private func assertClearsTabBar(_ app: XCUIApplication, _ element: XCUIElement, file: StaticString = #filePath,
+                                    line: UInt = #line) {
+        let bar = app.tabBars.firstMatch
+        XCTAssertTrue(bar.exists, file: file, line: line)
+        XCTAssertLessThanOrEqual(element.frame.maxY, bar.frame.minY, "\(element) is under the tab bar",
+                                 file: file, line: line)
+    }
+
     func testTodayInArabic() {
         let app = launch(language: "ar", locale: "ar_SA")
         XCTAssertTrue(app.staticTexts["حان وقت العصر"].waitForExistence(timeout: 10))
@@ -41,6 +50,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["الفناء بعد 18 يومًا"].exists)
         XCTAssertTrue(app.buttons["صلّيت"].exists)
         XCTAssertFalse(app.tabBars.buttons["المزرعة"].exists)
+        assertClearsTabBar(app, app.staticTexts["الفناء بعد 18 يومًا"].firstMatch)
         sleep(5)  // let the 3D farm render and its palms grow in
         keepScreenshot(app, name: "today-ar")
     }

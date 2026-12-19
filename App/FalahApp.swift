@@ -10,6 +10,8 @@ struct FalahApp: App {
         Locale.preferredLanguages.first?.hasPrefix("en") == true ? .english : .arabic
     @State private var store: TodayStore
     @Environment(\.scenePhase) private var scenePhase
+    /// Handles the «صلّيت» button on the Fajr follow-up notification.
+    @UIApplicationDelegateAdaptor(FajrNotificationDelegate.self) private var notificationDelegate
 
     init() {
         Theme.registerFonts()
@@ -85,6 +87,7 @@ struct FalahApp: App {
         let file = FilePrayerLogStore(fileURL: folder.appendingPathComponent(SharedStorage.logFileName))
         let defaults = UserDefaults(suiteName: TodayStore.appGroup) ?? .standard
         return TodayStore(
-            store: file, defaults: defaults, words: words, clock: clock, accountService: service)
+            store: file, defaults: defaults, words: words, clock: clock, accountService: service,
+            fajrAlarmScheduler: FajrAlarmSchedulers.system())
     }
 }

@@ -31,13 +31,17 @@ final class TodayStore {
     var signInFailed = false
     /// The last backup started, so saves run in order and a delete can wait for them.
     private var pendingBackUp: Task<Void, Never>?
+    /// The Fajr alarm setting and what is scheduled from it.
+    let fajrAlarm: FajrAlarmController
 
     init(
         store: PrayerLogStore, defaults: UserDefaults, words: Words,
         clock: @escaping @MainActor () -> Date = { Date() },
-        accountService: AccountService? = nil
+        accountService: AccountService? = nil,
+        fajrAlarmScheduler: FajrAlarmScheduling = PreviewFajrAlarmScheduler()
     ) {
         self.store = store
+        self.fajrAlarm = FajrAlarmController(defaults: defaults, scheduler: fajrAlarmScheduler)
         self.accountService = accountService
         self.account =
             accountService == nil
@@ -316,5 +320,36 @@ final class TodayStore {
         } catch {
             // The log stays as it was; nothing half-saved.
         }
+    }
+
+    // MARK: Fajr alarm
+
+    /// Sets the Fajr alarm for the next two weeks from the current log, city and time. Nothing before onboarding.
+    func rescheduleFajrAlarm() async {
+        guard isOnboarded else { return }
+        await fajrAlarm.reschedule(log: log, city: city, now: clock(), words: words)
+    }
+
+    func setFajrAlarm(on: Bool) async {
+        guard await fajrAlarm.setOn(on) else { return }
+        await rescheduleFajrAlarm()
+    }
+
+    func setAdhanNotifications(on: Bool) async {
+        guard await fajrAlarm.setAdhanOn(on) else { return }
+        await rescheduleFajrAlarm()
+    }
+
+    func setFajrAlarmMinutesBefore(_ minutes: Int) async {
+        fajrAlarm.setMinutesBefore(minutes)
+        await rescheduleFajrAlarm()
+    }
+
+    /// Changes whenever the alarms and reminders should be worked out again: a new city, a new day, or a prayer logged.
+    var fajrAlarmSignature: String {
+        guard isOnboarded, let today = try? calculator.prayerDay(containing: now, at: city.location, in: Self.saudi)
+        else { return "" }
+        let logged = Prayer.allCases.filter { log.entry(for: $0, in: today) != nil }.map(\.rawValue)
+        return "\(city.id) \(DayKey(today)) \(logged)"
     }
 }

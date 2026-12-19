@@ -267,5 +267,8 @@ struct FalahWidgets: WidgetBundle {
         PrayerTimesWidget()
         NextAdhanWidget()
         FarmWidget()
+        #if canImport(AlarmKit)
+            if #available(iOS 26.0, *) { FajrAlarmLiveActivity() }
+        #endif
     }
 }

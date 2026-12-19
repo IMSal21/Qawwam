@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- Xcode merges these with the keys it generates from INFOPLIST_KEY_* in project.yml. AlarmKit has no
+	     INFOPLIST_KEY_ build setting, so its usage text lives here. -->
+	<key>NSAlarmKitUsageDescription</key>
+	<string>يضبط فلاح منبّه الفجر كل يوم حسب وقت الأذان في مدينتك، ويرن حتى في الوضع الصامت.</string>
+</dict>
+</plist>

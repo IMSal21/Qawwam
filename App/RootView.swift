@@ -23,7 +23,14 @@ struct RootView: View {
             if phase == .active {
                 store.reloadLog()
                 store.refresh()
+                // Tops the Fajr alarms up to two weeks ahead each time the app opens.
+                if Self.widgetGallery == nil { Task { await store.rescheduleFajrAlarm() } }
             }
+        }
+        // A new city, a new day or Fajr logged moves the alarms or the «صلّيت الفجر؟» follow-up.
+        .task(id: store.fajrAlarmSignature) {
+            guard Self.widgetGallery == nil else { return }
+            await store.rescheduleFajrAlarm()
         }
         // The widgets read the same log and city, so redraw them on every change.
         .onChange(of: store.log) { WidgetCenter.shared.reloadAllTimelines() }

@@ -4,6 +4,7 @@ import SwiftUI
 import UserNotifications
 
 #if canImport(AlarmKit)
+    import ActivityKit
     import AlarmKit
 #endif
 

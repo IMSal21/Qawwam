@@ -181,13 +181,13 @@ struct PrayerStripView: View {
     }
 }
 
-/// What can be done with one prayer: log it, or for a logged prayer change congregation, timing or undo.
+/// What can be done with one prayer: log it, or for a logged prayer change its timing or undo it. There is no
+/// congregation switch: Meshari found it too much (2026-12-19). The log still keeps the flag, always off now.
 struct PrayerSheet: View {
     let row: TodayState.Row
     let words: Words
     let store: TodayStore
-    let onPray: (Bool) -> Void
-    @State private var inCongregation = false
+    let onPray: () -> Void
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -200,15 +200,8 @@ struct PrayerSheet: View {
                 Spacer()
             }
             if row.actions.contains(.pray) {
-                Toggle(isOn: $inCongregation) {
-                    Text(words.inCongregation).font(Theme.text(15, .semibold))
-                }
-                .tint(Theme.palm)
-                .padding(.horizontal, 16)
-                .frame(minHeight: 50)
-                .background(Theme.ground, in: .rect(cornerRadius: 16))
                 Button {
-                    onPray(inCongregation)
+                    onPray()
                 } label: {
                     Text(words.prayed).font(Theme.text(18, .bold)).foregroundStyle(.white)
                         .frame(maxWidth: .infinity, minHeight: 54)
@@ -217,15 +210,6 @@ struct PrayerSheet: View {
                 .buttonStyle(.plain)
             }
             if row.actions.contains(.undo) {
-                Toggle(
-                    isOn: Binding(get: { row.inCongregation }, set: { _ in store.toggleCongregation(for: row.prayer) })
-                ) {
-                    Text(words.inCongregation).font(Theme.text(15, .semibold))
-                }
-                .tint(Theme.palm)
-                .padding(.horizontal, 16)
-                .frame(minHeight: 50)
-                .background(Theme.ground, in: .rect(cornerRadius: 16))
                 if row.actions.contains(.setOnTime) {
                     sheetButton(words.prayedItOnTime, color: Theme.palm) { store.setTiming(.onTime, for: row.prayer) }
                 }

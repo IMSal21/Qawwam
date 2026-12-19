@@ -459,7 +459,7 @@ struct PrayerTimesRectangularView: View {
             VStack(alignment: .leading, spacing: 0) {
                 let marked = state.slots.first { $0.segment == .due }?.prayer
                     ?? state.slots.first { $0.segment == .upcoming }?.prayer
-                HStack(spacing: 0) {
+                HStack(spacing: 4) {
                     ForEach(state.slots) { slot in
                         let now = slot.prayer == marked
                         VStack(spacing: 0) {

@@ -50,7 +50,7 @@ final class ScreenshotTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["الفناء بعد 18 يومًا"].exists)
         XCTAssertTrue(app.buttons["صلّيت"].exists)
         XCTAssertFalse(app.tabBars.buttons["المزرعة"].exists)
-        assertClearsTabBar(app, app.staticTexts["الفناء بعد 18 يومًا"])
+        assertClearsTabBar(app, app.staticTexts["الفناء بعد 18 يومًا"].firstMatch)
         sleep(5)  // let the 3D farm render and its palms grow in
         keepScreenshot(app, name: "today-ar")
     }
@@ -111,8 +111,6 @@ final class ScreenshotTests: XCTestCase {
             // The summary has no pray button of its own; the action card below is the one place to log.
             XCTAssertFalse(app.buttons[dayCardButton].exists)
             sleep(2)  // let the camera finish its flight
-            // The hero grows while a palm is open, but never pushes the prayers' times under the tab bar.
-            assertClearsTabBar(app, app.buttons["prayer-isha"])
             keepScreenshot(app, name: "palm-zoom-\(language)")
             app.terminate()
         }

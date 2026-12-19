@@ -463,8 +463,8 @@ struct PrayerTimesRectangularView: View {
                     ForEach(state.slots) { slot in
                         let now = slot.prayer == marked
                         VStack(spacing: 0) {
-                            Text(slot.name).font(Theme.text(13, .bold))
-                            Text(slot.shortTime).font(Theme.text(14, .semibold).monospacedDigit())
+                            Text(slot.name).font(Theme.text(12, .bold))
+                            Text(slot.shortTime).font(Theme.text(13, .semibold).monospacedDigit())
                             Capsule().frame(height: 2).opacity(now ? 1 : 0).padding(.horizontal, 4)
                         }
                         .opacity(now ? 1 : 0.7)

@@ -25,8 +25,9 @@ struct HomeView: View {
     /// hero grows to keep room for the palm below the card. The arc's 74 pt goes to the farm as well.
     static let openGrowth: CGFloat = 150
     static let arcHeight: CGFloat = 74
-    /// The hero's height on a tall phone; 450 pt pushed the cards under the tab bar. A shorter phone gets less.
-    static let tallestHero: CGFloat = 400
+    /// The most the hero takes: on a tall phone it uses all the room the cards leave above the tab bar, so the
+    /// farm is as big as it can be (Meshari, 2026-12-19). A shorter phone gets less.
+    static let tallestHero: CGFloat = 560
     static let shortestHero: CGFloat = 300
     /// How far the cards overlap the hero.
     static let cardsOverlap: CGFloat = 30

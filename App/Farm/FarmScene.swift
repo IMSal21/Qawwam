@@ -49,10 +49,10 @@ final class FarmScene {
 
         if marksToday, let today = plots.first(where: \.isToday), let plot = plotEntities[today.day] {
             let pin = Self.pin()
-            pin.position = plot.position + [0, Self.palmTop(today.artName) + 0.3, 0]
+            pin.position = plot.position + [0, Self.palmTop(today.artName) + 0.12, 0]
             root.addChild(pin)
             todayPin = pin
-            outline.append(pin.position + [0, 0.6, 0])
+            outline.append(pin.position + [0, Self.pinTop, 0])
         }
         self.outline = outline
     }
@@ -109,26 +109,32 @@ final class FarmScene {
         return FarmModels.soilTop + height
     }
 
-    /// A gold map pin, pointing down at today's palm, drawn unlit so it reads in any light.
+    /// A gold map pin, pointing down at today's palm, drawn unlit so it reads in any light. Its tip is at its
+    /// origin. It is about a plot tall, so it shows at a glance however far the camera is.
     private static func pin() -> Entity {
         let pin = Entity()
         pin.name = "today-pin"
         let gold = UnlitMaterial(color: UIColor(hex: 0xF2B632))
-        let head = ModelEntity(mesh: .generateSphere(radius: 0.24), materials: [gold])
-        head.position.y = 0.2
-        let dot = ModelEntity(mesh: .generateSphere(radius: 0.1), materials: [UnlitMaterial(color: .white)])
-        dot.position = [0, 0.2, 0.17]
-        let point = ModelEntity(mesh: .generateCone(height: 0.42, radius: 0.19), materials: [gold])
+        let point = ModelEntity(mesh: .generateCone(height: pinPoint, radius: 0.3), materials: [gold])
         point.orientation = simd_quatf(angle: .pi, axis: [1, 0, 0])
-        point.position.y = -0.04
+        point.position.y = pinPoint / 2
+        let head = ModelEntity(mesh: .generateSphere(radius: pinHead), materials: [gold])
+        head.position.y = pinPoint + pinHead * 0.55
+        let dot = ModelEntity(mesh: .generateSphere(radius: 0.17), materials: [UnlitMaterial(color: .white)])
+        dot.position = [0, head.position.y, pinHead * 0.72]
         let face = Entity()
         face.name = "face"
+        face.addChild(point)
         face.addChild(head)
         face.addChild(dot)
-        face.addChild(point)
         pin.addChild(face)
         return pin
     }
+
+    static let pinPoint: Float = 0.6
+    static let pinHead: Float = 0.4
+    /// From the pin's tip to the top of its head, at the top of its bob.
+    static let pinTop: Float = pinPoint + pinHead * 1.55 + 0.16
 
     /// Bobs the pin gently up and down, forever. Not called with Reduce Motion.
     func bobPin() {

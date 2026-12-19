@@ -45,16 +45,18 @@ struct ActionCardView: View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, 18)
                         .frame(minHeight: 54)
-                        .background(Theme.palm, in: .rect(cornerRadius: 18))
-                        .shadow(color: Theme.palm.opacity(0.35), radius: 6, y: 4)
+                        .background(
+                            Theme.palm.shadow(.drop(color: Theme.palm.opacity(0.35), radius: 6, y: 4)),
+                            in: .rect(cornerRadius: 18))
                 }
                 .buttonStyle(.plain)
             }
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
-        .background(Theme.surface, in: .rect(cornerRadius: 24))
-        .shadow(color: Theme.ink.opacity(0.08), radius: 11, y: 6)
+        // The shadow is on the card's shape, not on its text and icons, so it is cheap to draw while scrolling.
+        .background(
+            Theme.surface.shadow(.drop(color: Theme.ink.opacity(0.08), radius: 11, y: 6)), in: .rect(cornerRadius: 24))
     }
 }
 
@@ -108,8 +110,9 @@ struct WeekCardView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(Theme.surface, in: .rect(cornerRadius: 24))
-        .shadow(color: Theme.ink.opacity(0.06), radius: 11, y: 6)
+        // The shadow is on the card's shape, not on its text and icons, so it is cheap to draw while scrolling.
+        .background(
+            Theme.surface.shadow(.drop(color: Theme.ink.opacity(0.06), radius: 11, y: 6)), in: .rect(cornerRadius: 24))
     }
 
     private func background(_ day: HomeState.WeekDay) -> Color {
@@ -152,8 +155,9 @@ struct PrayerStripView: View {
             }
         }
         .padding(8)
-        .background(Theme.surface, in: .rect(cornerRadius: 24))
-        .shadow(color: Theme.ink.opacity(0.06), radius: 11, y: 6)
+        // The shadow is on the card's shape, not on its text and icons, so it is cheap to draw while scrolling.
+        .background(
+            Theme.surface.shadow(.drop(color: Theme.ink.opacity(0.06), radius: 11, y: 6)), in: .rect(cornerRadius: 24))
     }
 
     private func isDue(_ row: TodayState.Row) -> Bool {

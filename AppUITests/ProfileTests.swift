@@ -77,4 +77,30 @@ final class ProfileTests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Where do you live?"].waitForExistence(timeout: 5))
         keepScreenshot(app, name: "city-sheet-en")
     }
+
+    func testSwitchingTheLanguageInTheSettings() {
+        let app = launch(language: "ar", locale: "ar_SA")
+        XCTAssertTrue(app.tabBars.buttons["ملفي"].waitForExistence(timeout: 10))
+        app.tabBars.buttons["ملفي"].tap()
+        let english = app.buttons["language-en"]
+        XCTAssertTrue(english.waitForExistence(timeout: 5))
+        scroll(app, to: english)
+        XCTAssertTrue(app.buttons["language-ar"].isSelected)
+        keepScreenshot(app, name: "lang-settings-ar")
+
+        english.tap()
+        XCTAssertTrue(app.tabBars.buttons["Profile"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["language-en"].isSelected)
+        XCTAssertTrue(app.buttons["city-row"].label.contains("Riyadh"))
+        keepScreenshot(app, name: "lang-settings-en")
+        app.tabBars.buttons["Today"].tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Riyadh")).firstMatch
+            .waitForExistence(timeout: 5))
+
+        app.tabBars.buttons["Profile"].tap()
+        scroll(app, to: app.buttons["language-ar"])
+        app.buttons["language-ar"].tap()
+        XCTAssertTrue(app.tabBars.buttons["ملفي"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["language-ar"].isSelected)
+    }
 }

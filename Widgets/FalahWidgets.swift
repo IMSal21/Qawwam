@@ -19,7 +19,10 @@ struct PrayerEntry: TimelineEntry {
 struct PrayerProvider: TimelineProvider {
     /// The farm widget also needs the month's plots.
     var includesFarm = false
-    static let words = Words(Locale.preferredLanguages.first?.hasPrefix("en") == true ? .english : .arabic)
+    /// The language chosen in the app, read on every update so a switch in the settings reaches the widgets.
+    static var words: Words {
+        Words(LanguageSetting.current(in: UserDefaults(suiteName: SharedStorage.appGroup) ?? .standard))
+    }
     private static let calculator = PrayerTimesCalculator(settings: .ummAlQura)
 
     func placeholder(in context: Context) -> PrayerEntry {
@@ -146,7 +149,7 @@ private struct FamilyFace<Face: View>: View {
     }
 }
 
-private let words = PrayerProvider.words
+private var words: Words { PrayerProvider.words }
 
 struct NextPrayerWidget: Widget {
     var body: some WidgetConfiguration {
@@ -267,5 +270,8 @@ struct FalahWidgets: WidgetBundle {
         PrayerTimesWidget()
         NextAdhanWidget()
         FarmWidget()
+        #if canImport(AlarmKit)
+            if #available(iOS 26.0, *) { FajrAlarmLiveActivity() }
+        #endif
     }
 }

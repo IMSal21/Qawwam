@@ -34,11 +34,17 @@ targets:
       properties:
         com.apple.security.application-groups: [group.com.imsal21.falah]
         com.apple.developer.applesignin: [Default]
+        # The Fajr alarm's notification on iOS before 26.1 shows through Focus.
+        com.apple.developer.usernotifications.time-sensitive: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.imsal21.falah
         TARGETED_DEVICE_FAMILY: "1"
         GENERATE_INFOPLIST_FILE: YES
+        # Merged with the generated keys: holds NSAlarmKitUsageDescription, which has no INFOPLIST_KEY_ setting.
+        INFOPLIST_FILE: App/Info.plist
+        # The snoozed Fajr alarm's countdown is a Live Activity.
+        INFOPLIST_KEY_NSSupportsLiveActivities: YES
         INFOPLIST_KEY_CFBundleDisplayName: فلاح
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_UILaunchScreen_Generation: YES

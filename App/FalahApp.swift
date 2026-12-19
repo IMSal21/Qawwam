@@ -5,23 +5,23 @@ import SwiftUI
 
 @main
 struct FalahApp: App {
-    /// Arabic unless the phone's first language is English.
-    private let language: AppLanguage =
-        Locale.preferredLanguages.first?.hasPrefix("en") == true ? .english : .arabic
     @State private var store: TodayStore
     @Environment(\.scenePhase) private var scenePhase
+    /// Handles the «صلّيت» button on the Fajr follow-up notification.
+    @UIApplicationDelegateAdaptor(FajrNotificationDelegate.self) private var notificationDelegate
 
     init() {
         Theme.registerFonts()
-        let words = Words(language)
-        _store = State(initialValue: Self.makeStore(words: words))
+        _store = State(initialValue: Self.makeStore())
     }
 
     var body: some Scene {
         WindowGroup {
+            // The language chosen in the app (Arabic unless the phone is in English, until one is chosen). Switching
+            // it in the settings flips the direction and words of every screen at once.
             RootView(store: store)
-                .environment(\.layoutDirection, language == .arabic ? .rightToLeft : .leftToRight)
-                .environment(\.locale, Locale(identifier: language.rawValue))
+                .environment(\.layoutDirection, store.words.language == .arabic ? .rightToLeft : .leftToRight)
+                .environment(\.locale, Locale(identifier: store.words.language.rawValue))
                 .alert(store.words.signInFailed, isPresented: $store.signInFailed) {
                     Button(store.words.ok, role: .cancel) {}
                 }
@@ -60,7 +60,7 @@ struct FalahApp: App {
     /// or a fresh install that shows onboarding (`-FalahScene fresh`, cleared by `-FalahReset YES`).
     /// `-FalahSignedIn YES` starts the mockup scene signed in, saved two minutes ago.
     @MainActor
-    private static func makeStore(words: Words) -> TodayStore {
+    private static func makeStore() -> TodayStore {
         let arguments = UserDefaults.standard
         let fixedNow = arguments.string(forKey: "FalahNow").flatMap { ISO8601DateFormatter().date(from: $0) }
         let clock: @MainActor () -> Date = { fixedNow ?? Date() }
@@ -69,11 +69,13 @@ struct FalahApp: App {
         if arguments.string(forKey: "FalahScene") == "mockup", let fixedNow {
             let (store, defaults) = DemoScene.mockup(now: fixedNow)
             if arguments.bool(forKey: "FalahSignedIn") { DemoScene.signIn(defaults, savedAt: fixedNow) }
+            let words = Words(LanguageSetting.current(in: defaults))
             return TodayStore(
                 store: store, defaults: defaults, words: words, clock: clock, accountService: service)
         }
         if arguments.string(forKey: "FalahScene") == "fresh" {
             let (store, defaults) = DemoScene.fresh(reset: arguments.bool(forKey: "FalahReset"))
+            let words = Words(LanguageSetting.current(in: defaults))
             return TodayStore(
                 store: store, defaults: defaults, words: words, clock: clock, accountService: service)
         }
@@ -84,7 +86,9 @@ struct FalahApp: App {
         try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         let file = FilePrayerLogStore(fileURL: folder.appendingPathComponent(SharedStorage.logFileName))
         let defaults = UserDefaults(suiteName: TodayStore.appGroup) ?? .standard
+        let words = Words(LanguageSetting.current(in: defaults))
         return TodayStore(
-            store: file, defaults: defaults, words: words, clock: clock, accountService: service)
+            store: file, defaults: defaults, words: words, clock: clock, accountService: service,
+            fajrAlarmScheduler: FajrAlarmSchedulers.system(), systemLanguages: .standard)
     }
 }

@@ -25,8 +25,8 @@ Meshari found the farm, which sat on its own tab, wasn't engaging enough next to
 - Title "اليوم", the weekday and Hijri date, the Gregorian date and city, and the streak pill: all as today.
 - An arc across the sky with the five prayers as stops, Fajr first (on the right in Arabic). Each stop is coloured by status like the ring. The sun sits on the arc where the time of day is.
 - The 3D farm. Today's plot is outlined, with a "نخلة اليوم" label while a prayer is due.
-- Two chips on the farm: "25 نخلة · 15 مثمرة" and the hint "اسحب للتدوير · اضغط على يوم".
-- **Tap a plot:** a card opens over the farm with that day's Hijri and Gregorian dates, an "اليوم" badge on today, its status line ("نخلة مثمرة · الخمس في وقتها" and so on, as on the farm screen today), and its five prayers as chips. Tapping outside the card closes it.
+- Nothing sits over the farm: the count "25 نخلة · 15 مثمرة" is a line under the header's dates, and the hint "اسحب للتدوير · اضغط على يوم" is VoiceOver's hint for the farm. The camera frames the whole farm, however many rows it has, between the arc's names and the action card, filling that space and staying whole at every turn. The framing comes from the island's known size, not from measuring the models, so it is the same on a phone as in the simulator (Meshari, 2026-12-18).
+- **Tap a plot:** the camera flies in close to that palm (0.7 s, none with Reduce Motion) while the rest of the farm, the island and the buildings fade away, leaving the palm and its plot alone. Then a card opens just under the header, which stays in view (the arc gives way to it, and the hero grows so the palm has room below), with that day's Hijri and Gregorian dates, an "اليوم" badge on today, its status line ("نخلة مثمرة · الخمس في وقتها" and so on, as on the farm screen today), and its five prayers as chips. It has no pray button, since the action card below is the one place to log a prayer. Tapping outside the card closes it and the camera flies back to the whole farm (Meshari, 2026-12-18).
 
 **Action card** (overlapping the hero's bottom edge)
 - A small ring with "2 من 5".

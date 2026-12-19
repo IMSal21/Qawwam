@@ -24,7 +24,7 @@ final class ProfileTests: XCTestCase {
         add(shot)
     }
 
-    /// Swipes up until `element` can be tapped. The save card makes the page longer than one swipe.
+    /// Swipes up until `element` can be tapped. The page is longer than one swipe.
     private func scroll(_ app: XCUIApplication, to element: XCUIElement) {
         for _ in 0..<4 where !element.isHittable { app.swipeUp() }
         XCTAssertTrue(element.isHittable)

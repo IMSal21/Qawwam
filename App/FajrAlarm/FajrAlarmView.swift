@@ -41,6 +41,11 @@ struct FajrAlarmView: View {
                     next
                     choices
                 }
+                if FajrAlarmSound.isBundled {
+                    Text(words.fajrAlarmSoundCredit).font(Theme.text(12)).foregroundStyle(Theme.muted)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, 4)
+                }
                 if !alarm.usesAlarmKit {
                     Text(words.fajrAlarmFallbackNote).font(Theme.text(13)).foregroundStyle(Theme.muted)
                         .fixedSize(horizontal: false, vertical: true)

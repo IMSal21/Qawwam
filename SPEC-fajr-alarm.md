@@ -99,3 +99,16 @@ work is open on HomeView, HomeCards and FarmSceneView).
   and fallback take up to 28. Topped up whenever the alarm is.
 - The screen is now the first row of the profile's settings, and the Fajr streak card opens it too (Meshari found
   the row at the bottom of the profile hard to see).
+
+## Alarm sound (Meshari, 2026-12-19)
+
+The alarm plays the opening takbirs of the adhan at Masjid al-Haram (27.5 s,
+`App/Sounds/adhan-haram.caf`, mono 44.1 kHz PCM, with a short fade-out).
+
+- Source: Wikimedia Commons, "Adhan, Great Mosque of Mecca - Jan 21, 2013.webm",
+  recorded by Seyfula Islam, first published on YouTube (KYi-PuOqVnA) under CC BY.
+- Licence: CC BY 3.0, confirmed by a Commons licence review (MZaplotnik, 2018-07-19).
+- Credit: shown on the alarm screen (`Words.fajrAlarmSoundCredit`), as CC BY requires.
+- Caveat: the muezzin's performer rights are not separately cleared.
+- AlarmKit plays it via `AlertSound.named("adhan-haram.caf")`; the fallback
+  notification uses the same file. If the file is missing, both use the default sound.

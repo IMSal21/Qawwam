@@ -34,6 +34,17 @@ extension FajrAlarmScheduling {
     }
 }
 
+/// The alarm's sound: the opening of the adhan at Masjid al-Haram, recorded by Seyfula Islam on 21 January 2013,
+/// CC BY 3.0 (Wikimedia Commons). Credited on the alarm screen. Under 30 seconds, as iOS requires.
+enum FajrAlarmSound {
+    static let fileName = "adhan-haram.caf"
+    /// False until the file is in the app; the system sound plays instead.
+    static var isBundled: Bool { Bundle.main.url(forResource: "adhan-haram", withExtension: "caf") != nil }
+    static var notificationSound: UNNotificationSound {
+        isBundled ? UNNotificationSound(named: UNNotificationSoundName(fileName)) : .default
+    }
+}
+
 enum FajrAlarmSchedulers {
     /// The scheduler for this phone.
     static func system() -> FajrAlarmScheduling {
@@ -117,9 +128,12 @@ struct PreviewFajrAlarmScheduler: FajrAlarmScheduling {
             let attributes = AlarmAttributes<FajrAlarmMetadata>(
                 presentation: AlarmPresentation(alert: alert, countdown: countdown),
                 metadata: FajrAlarmMetadata(), tintColor: Theme.palm)
+            // The name needs its extension, or AlarmKit plays the default sound.
+            let sound: AlertConfiguration.AlertSound =
+                FajrAlarmSound.isBundled ? .named(FajrAlarmSound.fileName) : .default
             return AlarmManager.AlarmConfiguration(
                 countdownDuration: Alarm.CountdownDuration(preAlert: nil, postAlert: Self.snoozeSeconds),
-                schedule: .fixed(alarm.fireDate), attributes: attributes)
+                schedule: .fixed(alarm.fireDate), attributes: attributes, sound: sound)
         }
     }
 #endif
@@ -140,7 +154,7 @@ struct NotificationFajrScheduler: FajrAlarmScheduling {
         let content = UNMutableNotificationContent()
         content.title = words.fajrAlarmTestTitle
         content.body = words.fajrAlarmBody
-        content.sound = .default
+        content.sound = FajrAlarmSound.notificationSound
         content.interruptionLevel = .timeSensitive
         let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 60, repeats: false)
         try? await UNUserNotificationCenter.current().add(
@@ -194,7 +208,7 @@ enum FajrNotifications {
             let content = UNMutableNotificationContent()
             content.title = words.fajrAlarmAlert(alarm)
             content.body = words.fajrAlarmBody
-            content.sound = .default
+            content.sound = FajrAlarmSound.notificationSound
             content.interruptionLevel = .timeSensitive
             let id = FajrAlarmPlan.alarmPrefix + alarm.day.description
             try? await center.add(UNNotificationRequest(identifier: id, content: content, trigger: trigger(alarm.fireDate)))

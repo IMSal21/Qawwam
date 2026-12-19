@@ -81,6 +81,13 @@ extension Words {
     }
     public var fajrAlarmTestTitle: String { pick("تجربة منبّه الفجر", "Fajr alarm test") }
 
+    /// The CC BY 3.0 credit for the adhan recording the alarm plays.
+    public var fajrAlarmSoundCredit: String {
+        pick(
+            "صوت المنبّه: أذان المسجد الحرام، تسجيل Seyfula Islam، 21 يناير 2013، برخصة CC BY 3.0.",
+            "Alarm sound: the adhan at Masjid al-Haram, recorded by Seyfula Islam, 21 January 2013, CC BY 3.0.")
+    }
+
     public var snooze: String { pick("غفوة", "Snooze") }
 
     /// The fallback notification's body.

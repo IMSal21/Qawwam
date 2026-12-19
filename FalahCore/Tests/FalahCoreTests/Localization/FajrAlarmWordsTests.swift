@@ -61,4 +61,10 @@ import Testing
         #expect(Self.english.prayedAction == "I prayed")
         #expect(Self.arabic.fajrAlarmBody == "حيّ على الصلاة، حيّ على الفلاح")
     }
+
+    @Test func soundCreditNamesTheRecordingAndLicence() {
+        #expect(Self.arabic.fajrAlarmSoundCredit.contains("Seyfula Islam"))
+        #expect(Self.arabic.fajrAlarmSoundCredit.contains("CC BY 3.0"))
+        #expect(Self.english.fajrAlarmSoundCredit.contains("CC BY 3.0"))
+    }
 }

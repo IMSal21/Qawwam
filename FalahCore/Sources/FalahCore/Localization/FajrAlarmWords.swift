@@ -89,6 +89,8 @@ extension Words {
     }
 
     public var snooze: String { pick("غفوة", "Snooze") }
+    /// Stops a snoozed alarm from its Live Activity.
+    public var stopAlarm: String { pick("إيقاف", "Stop") }
 
     /// The ringing alarm's title (Meshari, 2026-12-19).
     public var fajrAlarmRingTitle: String { pick("حيّ على الفلاح", "Come to success") }

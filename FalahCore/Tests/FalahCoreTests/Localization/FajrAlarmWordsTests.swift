@@ -69,6 +69,8 @@ import Testing
         #expect(Self.english.snoozeButton(5) == "Snooze 5 minutes")
         #expect(Self.arabic.fajrAlarmSnoozeTitle == "مدة الغفوة")
         #expect(Self.arabic.snoozeChoice(20) == "20 دقيقة")
+        #expect(Self.arabic.stopAlarm == "إيقاف")
+        #expect(Self.english.stopAlarm == "Stop")
     }
 
     @Test func soundCreditNamesTheRecordingAndLicence() {

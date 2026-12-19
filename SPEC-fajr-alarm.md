@@ -120,3 +120,5 @@ The alarm plays the opening takbirs of the adhan at Masjid al-Haram (27.5 s,
   the button with the tint colour (palm on palm showed a blank green pill).
 - The user picks the snooze length (5, 10, 15 or 20 minutes, default 10) under «مدة الغفوة». The length
   is part of each alarm's id, so changing it replaces the scheduled alarms.
+- A snoozed alarm's Live Activity (lock screen and the expanded Dynamic Island) has an «إيقاف» button
+  (`StopFajrAlarmIntent`, `AlarmManager.stop(id:)`), so it can be stopped before it rings again.

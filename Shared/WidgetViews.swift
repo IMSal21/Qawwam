@@ -367,15 +367,16 @@ struct NextPrayerRectangularView: View {
 
     var body: some View {
         if let state {
-            VStack(alignment: .leading, spacing: 1) {
+            VStack(alignment: .leading, spacing: -1) {
                 Text(state.dateLine)
-                    .font(Theme.text(11, .semibold))
+                    .font(Theme.text(10.5, .semibold))
                     .foregroundStyle(.secondary)
+                    .lineLimit(1)
                 HStack(alignment: .top, spacing: 8) {
                     AdhanColumn(name: state.previousAdhanName, time: state.previousAdhanTime, label: words.elapsed) {
                         LiveTimer(since: state.previousAdhanAt)
                     }
-                    .opacity(0.75)
+                    .opacity(0.85)
                     AdhanColumn(name: state.nextAdhanName, time: state.nextAdhanTime, label: words.remaining) {
                         LiveTimer(until: state.nextAdhanAt)
                     }
@@ -401,16 +402,20 @@ private struct AdhanColumn<Timer: View>: View {
     @ViewBuilder let timer: Timer
 
     var body: some View {
-        VStack(alignment: .leading, spacing: -1) {
-            Text(name).font(Theme.text(13, .bold))
-            Text(time).font(Theme.text(11.5, .medium))
+        VStack(alignment: .leading, spacing: -4) {
             HStack(alignment: .firstTextBaseline, spacing: 3) {
-                Text(label).font(Theme.text(11, .medium))
-                timer.font(Theme.text(14, .bold)).multilineTextAlignment(.leading)
+                Text(label).font(Theme.text(11, .semibold))
+                Text(name).font(Theme.text(12, .bold))
+                Text(time).font(Theme.text(10.5, .medium)).foregroundStyle(.secondary)
             }
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            timer
+                .font(Theme.text(21, .bold).monospacedDigit())
+                .multilineTextAlignment(.leading)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
         }
-        .lineLimit(1)
-        .minimumScaleFactor(0.7)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
@@ -549,17 +554,17 @@ struct NextAdhanCircularView: View {
                 AdhanArc(progress: state.adhanProgress)
                     .padding(3)
                 VStack(spacing: -2) {
-                    Text(state.nextAdhanName).font(Theme.text(10, .bold))
+                    Text(state.nextAdhanName).font(Theme.text(11, .bold))
                     LiveTimer(until: state.nextAdhanAt)
-                        .font(Theme.text(12, .bold))
+                        .font(Theme.text(16, .bold).monospacedDigit())
                         .multilineTextAlignment(.center)
                     Text(state.nextAdhanTime.split(separator: " ").first.map(String.init) ?? state.nextAdhanTime)
-                        .font(Theme.text(9, .medium))
+                        .font(Theme.text(10, .medium))
                         .foregroundStyle(.secondary)
                 }
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
-                .padding(.horizontal, 9)
+                .padding(.horizontal, 7)
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel("\(state.untilCaption) \(state.untilDuration)")
             } else {

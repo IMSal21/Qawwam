@@ -22,15 +22,17 @@ final class FarmScene {
     /// over the plots and buildings as tall as a full-grown palm. They come from the island's known size, not
     /// from measuring the models, so the framing is the same on every device and before anything has grown.
     let outline: [SIMD3<Float>]
+    /// The gold pin over today's palm, so it stands out at a glance on the main screen.
+    private(set) var todayPin: Entity?
 
     static let spacing: Float = 1.08
     static let tileSize: Float = 0.96
 
-    init(plots: [Plot], buildings: [Building]) {
+    init(plots: [Plot], buildings: [Building], marksToday: Bool = false) {
         signature = Self.signature(plots, buildings)
         let rows = (plots.map(\.position.row).max() ?? 4) + 1
         if let ground = FarmModels.ground(rows: rows) { root.addChild(ground) }
-        outline = Self.outline(rows: rows)
+        var outline = Self.outline(rows: rows)
 
         for plot in plots {
             let entity = Self.plotEntity(plot)
@@ -44,6 +46,15 @@ final class FarmScene {
             entity.position = Self.place(of: building)
             root.addChild(entity)
         }
+
+        if marksToday, let today = plots.first(where: \.isToday), let plot = plotEntities[today.day] {
+            let pin = Self.pin()
+            pin.position = plot.position + [0, Self.pinHeight, 0]
+            root.addChild(pin)
+            todayPin = pin
+            outline.append(pin.position + [0, 0.6, 0])
+        }
+        self.outline = outline
     }
 
     /// Moves the bright gold outline to `day`.
@@ -86,6 +97,46 @@ final class FarmScene {
             try? await Task.sleep(for: .seconds(duration))
             if let self, self.isolatedDay == day { entity?.isEnabled = false }
         }
+    }
+
+    /// How high the pin floats over today's plot: above a full-grown palm, so it never hides in the fronds.
+    static let pinHeight: Float = 2.45
+
+    /// A gold map pin, pointing down at today's palm, drawn unlit so it reads in any light.
+    private static func pin() -> Entity {
+        let pin = Entity()
+        pin.name = "today-pin"
+        let gold = UnlitMaterial(color: UIColor(hex: 0xF2B632))
+        let head = ModelEntity(mesh: .generateSphere(radius: 0.24), materials: [gold])
+        head.position.y = 0.2
+        let dot = ModelEntity(mesh: .generateSphere(radius: 0.1), materials: [UnlitMaterial(color: .white)])
+        dot.position = [0, 0.2, 0.17]
+        let point = ModelEntity(mesh: .generateCone(height: 0.42, radius: 0.19), materials: [gold])
+        point.orientation = simd_quatf(angle: .pi, axis: [1, 0, 0])
+        point.position.y = -0.04
+        let face = Entity()
+        face.name = "face"
+        face.addChild(head)
+        face.addChild(dot)
+        face.addChild(point)
+        pin.addChild(face)
+        return pin
+    }
+
+    /// Bobs the pin gently up and down, forever. Not called with Reduce Motion.
+    func bobPin() {
+        guard let pin = todayPin else { return }
+        var up = pin.transform
+        up.translation.y += 0.16
+        let bob = FromToByAnimation<Transform>(
+            from: pin.transform, to: up, duration: 0.9, timing: .easeInOut, bindTarget: .transform,
+            repeatMode: .autoReverse)
+        if let animation = try? AnimationResource.generate(with: bob) { pin.playAnimation(animation) }
+    }
+
+    /// Keeps the pin's dot facing the camera as the farm turns, so it always reads as a pin.
+    func facePin(yaw: Float) {
+        todayPin?.findEntity(named: "face")?.orientation = simd_quatf(angle: -yaw, axis: [0, 1, 0])
     }
 
     /// Grows the palms in: all of them one after another on opening, or only those in `days`.

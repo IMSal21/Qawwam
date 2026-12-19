@@ -42,12 +42,15 @@ struct FarmSceneView: View {
     var body: some View {
         RealityView { content in
             content.camera = .virtual
-            let scene = FarmScene(plots: plots, buildings: buildings)
+            let scene = FarmScene(plots: plots, buildings: buildings, marksToday: fitsFarm)
             scene.select(selected)
             scene.root.orientation = simd_quatf(angle: camera.yaw, axis: [0, 1, 0])
             content.add(scene.root)
             box.scene = scene
-            if !reduceMotion { scene.grow() }
+            if !reduceMotion {
+                scene.grow()
+                scene.bobPin()
+            }
 
             for light in Self.lights() { content.add(light) }
 
@@ -61,15 +64,17 @@ struct FarmSceneView: View {
             if scene.signature != FarmScene.signature(plots, buildings) {
                 let before = scene.artNames
                 content.remove(scene.root)
-                scene = FarmScene(plots: plots, buildings: buildings)
+                scene = FarmScene(plots: plots, buildings: buildings, marksToday: fitsFarm)
                 content.add(scene.root)
                 box.scene = scene
+                if !reduceMotion { scene.bobPin() }
                 let grew = Set(scene.artNames.filter { before[$0.key] != $0.value }.keys)
                 if !reduceMotion && !grew.isEmpty { scene.grow(only: grew, from: 0.55) }
             }
             scene.select(selected)
             scene.isolate(focus, duration: reduceMotion ? 0 : Self.flight)
             scene.root.orientation = simd_quatf(angle: camera.yaw, axis: [0, 1, 0])
+            scene.facePin(yaw: camera.yaw)
             if let lens = box.lens { placeLens(lens, in: scene) }
         }
         .gesture(

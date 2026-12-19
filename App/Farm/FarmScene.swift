@@ -102,7 +102,7 @@ final class FarmScene {
     /// How tall the palm in `artName` stands, from the tile, so the pin points at its top, whatever its stage.
     /// The heights are the tops of the models `tools/farm-art` draws.
     static func palmTop(_ artName: String) -> Float {
-        let heights: [Character: Float] = ["1": 0.18, "2": 0.28, "3": 0.34, "4": 0.65, "5": 1.19]
+        let heights: [Character: Float] = ["1": 0.18, "2": 0.28, "3": 0.34, "4": 0.71, "5": 1.27]
         guard artName.hasPrefix("palm.stage"), let stage = artName.dropFirst("palm.stage".count).first,
             let height = heights[stage]
         else { return FarmModels.soilTop }
@@ -203,7 +203,7 @@ final class FarmScene {
         ]
         return bands.flatMap { corners(inset: $0.inset, y: $0.y) }
             // Full-grown palms over the plots and the gate on the left edge, and the mosque's minaret, the tallest building, along the back.
-            + corners(inset: 0, y: 1.3, x: 4.1, near: z(row: rows - 1) + 0.5, far: -2.2)
+            + corners(inset: 0, y: 1.35, x: 4.1, near: z(row: rows - 1) + 0.5, far: -2.2)
             + corners(inset: 0, y: 2.05, x: 3.9, near: -2.8, far: -4.1)
     }
 

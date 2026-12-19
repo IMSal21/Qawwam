@@ -53,6 +53,10 @@ public struct WidgetState: Equatable, Sendable {
     public let streakLabel: String
     /// "12 يومًا".
     public let streakText: String
+    /// 12, for the lock screen circle that shows only the number.
+    public let streakDays: Int
+    /// "المرحلة 2 من 5" / "Stage 2 of 5".
+    public let palmStageText: String
     public let slots: [Slot]
 
     // MARK: Date (every widget shows it)
@@ -135,6 +139,7 @@ public struct WidgetState: Equatable, Sendable {
         ringLabel = words.prayedOutOfFive(prayed)
         streakLabel = words.streak
         streakText = words.days(score.currentStreak)
+        streakDays = score.currentStreak
         slots = zip(Prayer.allCases, ring).map { prayer, segment in
             Slot(
                 prayer: prayer, name: words.name(of: prayer, in: day, log: log, at: now),
@@ -191,6 +196,7 @@ public struct WidgetState: Equatable, Sendable {
         streakHint = words.noPrayerMissed
         palmStage = prayed
         palmStageName = words.palmStage(prayed)
+        palmStageText = words.stageOfFive(prayed)
 
         let current = Prayer.allCases.first { prayer in
             log.status(of: prayer, in: day, at: now) == .due && now < day.window(for: prayer).end

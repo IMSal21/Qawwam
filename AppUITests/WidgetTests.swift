@@ -86,6 +86,22 @@ final class WidgetTests: XCTestCase {
         keepScreenshot(app, name: "widgets-lock-ar")
     }
 
+    func testMoreLockScreenWidgetsInArabic() {
+        let app = launch(language: "ar", locale: "ar_SA", page: "lock-more")
+        XCTAssertTrue(element(app, containing: "باقي على المغرب").waitForExistence(timeout: 10))
+        XCTAssertTrue(element(app, containing: "المرحلة 2 من 5").exists)
+        XCTAssertTrue(element(app, containing: "12 يومًا").exists)
+        keepScreenshot(app, name: "widgets-lock-more-ar")
+    }
+
+    func testMoreLockScreenWidgetsInEnglish() {
+        let app = launch(language: "en", locale: "en_SA", page: "lock-more")
+        XCTAssertTrue(element(app, containing: "Until Maghrib").waitForExistence(timeout: 10))
+        XCTAssertTrue(element(app, containing: "Stage 2 of 5").exists)
+        XCTAssertTrue(element(app, containing: "12 days").exists)
+        keepScreenshot(app, name: "widgets-lock-more-en")
+    }
+
     func testLockScreenWidgetsInEnglish() {
         let app = launch(language: "en", locale: "en_SA", page: "lock")
         XCTAssertTrue(element(app, containing: "30 Jumada al-Ula · Maghrib in").waitForExistence(timeout: 10))

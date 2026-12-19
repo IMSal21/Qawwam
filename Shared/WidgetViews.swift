@@ -434,18 +434,21 @@ private struct LiveTimer: View {
     @Environment(\.widgetPreviewNow) private var previewNow
 
     var body: some View {
-        Group {
-            if let previewNow {
-                // The debug gallery runs at a fixed moment, which the system's timers don't know about.
-                let seconds = Int(abs((since ?? until ?? previewNow).timeIntervalSince(previewNow)))
-                Text(verbatim: String(format: "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60))
-            } else if let since {
-                Text(since, style: .timer)
-            } else if let until {
-                Text(timerInterval: Date()...max(until, Date()), countsDown: true)
-            }
+        Self.text(since: since, until: until, previewNow: previewNow).monospacedDigit()
+    }
+
+    /// The timer as a `Text`, so the inline widget can join it to words.
+    static func text(since: Date? = nil, until: Date? = nil, previewNow: Date?) -> Text {
+        if let previewNow {
+            // The debug gallery runs at a fixed moment, which the system's timers don't know about.
+            let seconds = Int(abs((since ?? until ?? previewNow).timeIntervalSince(previewNow)))
+            return Text(verbatim: String(format: "%d:%02d:%02d", seconds / 3600, seconds / 60 % 60, seconds % 60))
+        } else if let since {
+            return Text(since, style: .timer)
+        } else if let until {
+            return Text(timerInterval: Date()...max(until, Date()), countsDown: true)
         }
-        .monospacedDigit()
+        return Text(verbatim: "")
     }
 }
 
@@ -590,6 +593,323 @@ struct NextPrayerInlineView: View {
 
     var body: some View {
         Label(state?.inline ?? words.openToStart, systemImage: "moon.stars")
+    }
+}
+
+/// Lock screen line above the clock: "باقي على المغرب 1:48:46", ticking.
+struct NextAdhanInlineView: View {
+    let state: WidgetState?
+    let words: Words
+    @Environment(\.widgetPreviewNow) private var previewNow
+
+    var body: some View {
+        if let state {
+            Label {
+                Text(verbatim: "\(state.untilCaption) ")
+                    + LiveTimer.text(until: state.nextAdhanAt, previewNow: previewNow)
+            } icon: {
+                Image(systemName: "moon.stars")
+            }
+        } else {
+            Label(words.openToStart, systemImage: "moon.stars")
+        }
+    }
+}
+
+/// Lock screen rectangle: how many of today's five are prayed, and a box for each, ticked once prayed.
+struct TodayRectangularView: View {
+    let state: WidgetState?
+    let words: Words
+
+    var body: some View {
+        if let state {
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 4) {
+                    Image(systemName: "checkmark.circle.fill").font(.system(size: 12, weight: .semibold))
+                    Text(verbatim: state.ofFiveText).font(Theme.text(13, .bold))
+                }
+                HStack(spacing: 4) {
+                    ForEach(state.slots) { slot in
+                        VStack(spacing: 1) {
+                            SlotBox(segment: slot.segment)
+                            Text(slot.name)
+                                .font(Theme.text(11, slot.segment == .due ? .bold : .semibold))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.6)
+                        }
+                        .opacity([.upcoming, .missed].contains(slot.segment) ? 0.6 : 1)
+                        .frame(maxWidth: .infinity)
+                    }
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(state.ringLabel)
+        } else {
+            Text(words.openToStart)
+                .font(Theme.text(14, .medium))
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+/// One prayer's box on the lock screen: filled with a tick once prayed, outlined while due, a cross if missed.
+private struct SlotBox: View {
+    let segment: RingSegment
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 6, style: .continuous)
+        ZStack {
+            switch segment {
+            case .onTime, .late:
+                shape.fill(.primary)
+                Image(systemName: "checkmark").font(.system(size: 12, weight: .heavy)).blendMode(.destinationOut)
+            case .due:
+                shape.stroke(.primary, lineWidth: 2)
+            case .missed:
+                shape.fill(.primary.opacity(0.25))
+                Image(systemName: "xmark").font(.system(size: 10, weight: .bold))
+            case .upcoming:
+                shape.fill(.primary.opacity(0.25))
+            }
+        }
+        .compositingGroup()
+        .frame(height: 22)
+    }
+}
+
+/// Lock screen rectangle: the streak in large type over the last seven days, a dot each.
+struct StreakRectangularView: View {
+    let state: WidgetState?
+    let words: Words
+
+    var body: some View {
+        if let state {
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 4) {
+                    Image(systemName: "flame.fill").font(.system(size: 16))
+                    Text(verbatim: state.streakText).font(Theme.text(19, .bold))
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(state.streakLabel) \(state.streakText)")
+                HStack(spacing: 0) {
+                    ForEach(state.week) { day in
+                        VStack(spacing: 1) {
+                            DayDot(day: day)
+                            Text(day.letter).font(Theme.text(10, .semibold))
+                        }
+                        .frame(maxWidth: .infinity)
+                    }
+                }
+                .accessibilityHidden(true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            Text(words.openToStart)
+                .font(Theme.text(14, .medium))
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+/// A day of the week on the lock screen: full when all five were prayed, ringed for today, faint otherwise.
+private struct DayDot: View {
+    let day: WidgetState.WeekDay
+
+    var body: some View {
+        let prayed = day.segments?.filter { $0 == .onTime || $0 == .late }.count ?? 0
+        ZStack {
+            if day.isToday {
+                Circle().stroke(.primary, lineWidth: 2)
+                Circle().trim(from: 0, to: Double(prayed) / 5).fill(.primary.opacity(0.5)).rotationEffect(.degrees(-90))
+            } else if prayed == 5 {
+                Circle().fill(.primary)
+            } else {
+                Circle().fill(.primary.opacity(prayed > 0 ? 0.45 : 0.22))
+            }
+        }
+        .frame(width: 17, height: 17)
+    }
+}
+
+/// Lock screen rectangle: the Hijri date large, the weekday and year above, the Gregorian date below.
+struct HijriDateRectangularView: View {
+    let state: WidgetState?
+    let words: Words
+
+    var body: some View {
+        if let state {
+            VStack(alignment: .leading, spacing: -2) {
+                Text(verbatim: "\(state.weekday) · \(state.hijriYear)")
+                    .font(Theme.text(11.5, .semibold))
+                    .foregroundStyle(.secondary)
+                Text(verbatim: state.hijriDate)
+                    .font(Theme.heading(25))
+                    .widgetAccentable()
+                Text(verbatim: state.gregorianDate)
+                    .font(Theme.text(11.5, .semibold))
+                    .foregroundStyle(.secondary)
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .combine)
+        } else {
+            Text(words.openToStart)
+                .font(Theme.text(14, .medium))
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+/// Lock screen rectangle: today's palm, its stage as five bars, and what grows it next.
+struct PalmRectangularView: View {
+    let state: WidgetState?
+    let words: Words
+
+    var body: some View {
+        if let state {
+            HStack(spacing: 9) {
+                ZStack {
+                    AccessoryWidgetBackground().clipShape(Circle())
+                    Image(systemName: "leaf.fill").font(.system(size: 24, weight: .semibold))
+                }
+                .frame(width: 50, height: 50)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: state.palmStageText).font(Theme.text(16, .bold))
+                    HStack(spacing: 3) {
+                        ForEach(0..<5, id: \.self) { index in
+                            Capsule().fill(.primary.opacity(index < state.palmStage ? 1 : 0.25)).frame(height: 5)
+                        }
+                    }
+                    Text(verbatim: state.palmNudge).font(Theme.text(11, .semibold))
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(words.todaysPalm), \(state.palmStageText). \(state.palmNudge)")
+        } else {
+            Text(words.openToStart)
+                .font(Theme.text(14, .medium))
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+}
+
+/// Lock screen circle: a flame and the streak's number.
+struct StreakCircularView: View {
+    let state: WidgetState?
+    let words: Words
+
+    var body: some View {
+        ZStack {
+            AccessoryWidgetBackground()
+            if let state {
+                VStack(spacing: -3) {
+                    Image(systemName: "flame.fill").font(.system(size: 15))
+                    Text(words.number(state.streakDays)).font(Theme.text(24, .bold)).widgetAccentable()
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .padding(.horizontal, 6)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(state.streakLabel) \(state.streakText)")
+            } else {
+                Image(systemName: "flame").font(.system(size: 20))
+            }
+        }
+    }
+}
+
+/// Lock screen circle: a live timer counting up from the last adhan, inside the arc to the next one.
+struct SinceAdhanCircularView: View {
+    let state: WidgetState?
+    let words: Words
+
+    var body: some View {
+        ZStack {
+            AccessoryWidgetBackground()
+            if let state {
+                AdhanArc(progress: state.adhanProgress)
+                    .padding(3)
+                VStack(spacing: -2) {
+                    Text(words.elapsed).font(Theme.text(10, .semibold)).foregroundStyle(.secondary)
+                    LiveTimer(since: state.previousAdhanAt)
+                        .font(Theme.text(16, .bold).monospacedDigit())
+                        .multilineTextAlignment(.center)
+                    Text(verbatim: state.previousAdhanName).font(Theme.text(11, .bold))
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .padding(.horizontal, 7)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(state.sinceCaption) \(state.sinceDuration)")
+            } else {
+                Image(systemName: "moon.stars").font(.system(size: 20))
+            }
+        }
+    }
+}
+
+/// Lock screen circle: today's palm stage, as a ring filling a fifth per prayer.
+struct PalmCircularView: View {
+    let state: WidgetState?
+    let words: Words
+
+    var body: some View {
+        ZStack {
+            AccessoryWidgetBackground()
+            if let state {
+                Circle().stroke(.primary.opacity(0.25), lineWidth: 4).padding(4)
+                Circle().trim(from: 0, to: Double(min(state.palmStage, 5)) / 5)
+                    .stroke(.primary, style: StrokeStyle(lineWidth: 4, lineCap: .round))
+                    .rotationEffect(.degrees(-90))
+                    .scaleEffect(x: -1)
+                    .padding(4)
+                    .widgetAccentable()
+                VStack(spacing: -1) {
+                    Image(systemName: "leaf.fill").font(.system(size: 18, weight: .semibold))
+                    Text(verbatim: state.ofFiveText).font(Theme.text(11, .bold))
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(words.todaysPalm), \(state.palmStageText)")
+            } else {
+                Image(systemName: "leaf").font(.system(size: 20))
+            }
+        }
+    }
+}
+
+/// Lock screen circle: the next prayer's name and adhan time, with no timer.
+struct AdhanTimeCircularView: View {
+    let state: WidgetState?
+    let words: Words
+
+    var body: some View {
+        ZStack {
+            AccessoryWidgetBackground()
+            if let state {
+                VStack(spacing: -2) {
+                    Text(words.upNext).font(Theme.text(10, .semibold)).foregroundStyle(.secondary)
+                    Text(verbatim: state.nextAdhanName).font(Theme.text(15, .bold)).widgetAccentable()
+                    Text(verbatim: state.nextAdhanTime.split(separator: " ").first.map(String.init) ?? state.nextAdhanTime)
+                        .font(Theme.text(14, .semibold).monospacedDigit())
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .padding(.horizontal, 7)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("\(state.nextAdhanName) \(state.nextAdhanTime)")
+            } else {
+                Image(systemName: "moon.stars").font(.system(size: 20))
+            }
+        }
     }
 }
 

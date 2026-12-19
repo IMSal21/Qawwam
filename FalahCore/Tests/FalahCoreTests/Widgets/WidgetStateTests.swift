@@ -73,6 +73,7 @@ private func mockupScene() -> (PrayerLog, [PrayerDay], Date) {
         #expect(state.ringLabel == "صُلّيت 2 من 5 صلوات اليوم")
         #expect(state.streakLabel == "السلسلة")
         #expect(state.streakText == "12 يومًا")
+        #expect(state.streakDays == 12)
         #expect(state.slots.map(\.name) == ["الفجر", "الظهر", "العصر", "المغرب", "العشاء"])
         #expect(state.slots.map(\.time) == Prayer.allCases.map { words.time(day.time(of: $0)) })
         #expect(state.slots.map(\.segment) == state.ring)
@@ -255,12 +256,14 @@ private func mockupScene() -> (PrayerLog, [PrayerDay], Date) {
         let state = WidgetState(log: log, days: days, words: Words(.arabic), now: now)
         #expect(state.palmStage == 2)
         #expect(state.palmStageName == "نبتة تنمو")
+        #expect(state.palmStageText == "المرحلة 2 من 5")
         #expect(state.palmNudge == "صلِّ العصر لتكبر نخلتك")
 
         try? log.markPrayed(.asr, in: days.last!, at: now)
         let after = WidgetState(log: log, days: days, words: Words(.english), now: now)
         #expect(after.palmStage == 3)
         #expect(after.palmStageName == "A young palm")
+        #expect(after.palmStageText == "Stage 3 of 5")
         #expect(after.palmNudge == "Grows again at Maghrib")
     }
 

@@ -99,6 +99,11 @@ extension Words {
         }
     }
 
+    /// "المرحلة 2 من 5" / "Stage 2 of 5".
+    public func stageOfFive(_ stage: Int) -> String {
+        pick("المرحلة \(number(stage)) من 5", "Stage \(number(stage)) of 5")
+    }
+
     /// "صلِّ العصر لتكبر نخلتك" / "Pray Asr to grow your palm".
     public func prayToGrow(_ prayerName: String) -> String {
         pick("صلِّ \(prayerName) لتكبر نخلتك", "Pray \(prayerName) to grow your palm")
@@ -134,8 +139,19 @@ extension Words {
     }
     public var nextAdhanWidget: String { pick("الأذان القادم", "Next adhan") }
     public var nextAdhanWidgetHint: String {
-        pick("الأذان القادم ووقته على شاشة القفل", "The next adhan and its time on the Lock Screen")
+        pick("الأذان القادم بعدّاد مباشر على شاشة القفل", "The next adhan with a live countdown")
     }
+
+    public var sinceAdhanWidget: String { pick("منذ الأذان", "Since the adhan") }
+    public var sinceAdhanWidgetHint: String {
+        pick("كم مضى على آخر أذان، بعدّاد مباشر", "How long since the last adhan, as a live timer")
+    }
+    public var adhanTimeWidget: String { pick("وقت الأذان", "Adhan time") }
+    public var adhanTimeWidgetHint: String {
+        pick("اسم الصلاة القادمة ووقت أذانها", "The next prayer and its adhan time")
+    }
+    /// Over the next prayer's name in the lock screen circle: "القادمة" / "Next".
+    public var upNext: String { pick("القادمة", "Next") }
 
     // MARK: Since and until the adhan
 

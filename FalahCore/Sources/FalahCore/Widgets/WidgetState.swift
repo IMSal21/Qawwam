@@ -100,7 +100,7 @@ public struct WidgetState: Equatable, Sendable {
 
     /// The last seven days, oldest first, today last.
     public let week: [WeekDay]
-    /// "بلا صلاة فائتة" / "no prayer missed".
+    /// "كل صلاة مسجّلة" / "every prayer logged".
     public let streakHint: String
     /// Today's palm grows a stage with each prayer: 0 to 5.
     public let palmStage: Int

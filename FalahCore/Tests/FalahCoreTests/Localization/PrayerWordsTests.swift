@@ -44,7 +44,7 @@ import Testing
         #expect(Self.arabic.status(.due) == "حان وقتها")
         #expect(Self.arabic.status(.prayed(.onTime)) == "في وقتها")
         #expect(Self.arabic.status(.prayed(.late)) == "متأخرة")
-        #expect(Self.arabic.status(.missed) == "فائتة")
+        #expect(Self.arabic.status(.missed) == "لم تُسجَّل")
     }
 
     @Test func englishStatuses() {
@@ -52,6 +52,6 @@ import Testing
         #expect(Self.english.status(.due) == "Time to pray")
         #expect(Self.english.status(.prayed(.onTime)) == "On time")
         #expect(Self.english.status(.prayed(.late)) == "Late")
-        #expect(Self.english.status(.missed) == "Missed")
+        #expect(Self.english.status(.missed) == "Not logged")
     }
 }

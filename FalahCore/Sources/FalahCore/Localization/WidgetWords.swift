@@ -85,7 +85,7 @@ extension Words {
 
     // MARK: Streak and today's palm
 
-    public var noPrayerMissed: String { pick("بلا صلاة فائتة", "no prayer missed") }
+    public var noPrayerMissed: String { pick("كل صلاة مسجّلة", "every prayer logged") }
 
     /// Today's palm by how many prayers are in: bare soil up to a full palm.
     public func palmStage(_ stage: Int) -> String {

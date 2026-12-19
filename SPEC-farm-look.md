@@ -22,10 +22,10 @@ house and well) and makes it look finished.
 3. **Today**: a bolder, raised green outline (0.08 wide, was 0.05).
 4. **Light** (`FarmSceneView.lights()`): a warmer afternoon sun, a cool sky fill, and a faint warm bounce from
    below. Shadows stay on the sun only, so the cost on the GPU is the same as before.
-5. **Bigger farm on the main screen**: the starting zoom goes from 1.12 to 1.62, the farm's space from 220 to
-   300 points (the hero grows by 80), and the camera aims a little below the farm (`FarmCamera.lift`) so the farm sits up under the sky
-   arc, filling the hero instead of floating in empty sky. A double tap still goes back to the
-   starting camera.
+5. **Camera and hero size are left alone here.** The main screen's camera, the farm's size and the gold pin over
+   today's palm belong to the palm zoom work (PR 31), so this change doesn't touch them and the two merge
+   cleanly. Palms at stage 4 and 5 are now a little taller (tops at 0.71 and 1.27 above the soil, were 0.65
+   and 1.19), which the pin's height table should pick up.
 
 The farm widgets' picture uses the same scene and lights, so it picks up the new look on its own.
 

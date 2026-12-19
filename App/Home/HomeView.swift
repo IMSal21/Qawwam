@@ -11,9 +11,8 @@ struct HomeView: View {
     @State private var celebration: Celebration?
     @State private var celebrationTask: Task<Void, Never>?
 
-    /// Closer than the farm screen's camera, and aimed a little low so the farm sits up under the sky arc,
-    /// filling the hero instead of floating in empty sky with its front behind the chips.
-    static let startCamera = FarmCamera(yaw: -0.62, pitch: 0.62, zoom: 1.62, lift: 1.1)
+    /// A little closer than the farm screen's camera, since the farm sits in a shorter space here.
+    static let startCamera = FarmCamera(yaw: -0.62, pitch: 0.62, zoom: 1.12)
 
     var body: some View {
         let today = store.state
@@ -71,7 +70,7 @@ struct HomeView: View {
                 ) { day in
                     selectedDay = day
                 }
-                .frame(height: 300)
+                .frame(height: 220)
                 .brightness(home.sky == .night ? -0.22 : 0)
                 .onTapGesture(count: 2) { withAnimation(.easeOut(duration: 0.3)) { camera = Self.startCamera } }
                 .accessibilityElement(children: .ignore)
@@ -93,7 +92,7 @@ struct HomeView: View {
 
             if let celebration {
                 CelebrationView(celebration: celebration)
-                    .padding(.top, 272)
+                    .padding(.top, 232)
                     .transition(.opacity)
             }
 
@@ -109,7 +108,7 @@ struct HomeView: View {
                     .accessibilityAddTraits(.isModal)
             }
         }
-        .frame(height: 508)
+        .frame(height: 428)
         .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 34, bottomTrailingRadius: 34))
         .animation(.easeOut(duration: 0.25), value: selectedDay)
     }

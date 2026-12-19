@@ -8,8 +8,6 @@ struct FarmCamera: Equatable {
     var yaw: Float = -0.62
     var pitch: Float = 0.6
     var zoom: Float = 1
-    /// How far below the farm's middle the camera aims. More lifts the farm higher in its space.
-    var lift: Float = 0
 
     static let pitchRange: ClosedRange<Float> = 0.32...1.15
     static let zoomRange: ClosedRange<Float> = 0.6...2.6
@@ -119,7 +117,7 @@ struct FarmSceneView: View {
     /// The camera looks at the middle of the farm from a distance set by the zoom and a height set by the tilt.
     static func place(_ lens: PerspectiveCamera, camera: FarmCamera) {
         let distance = 16.5 / camera.zoom
-        let target: SIMD3<Float> = [0, -camera.lift, -0.4]
+        let target: SIMD3<Float> = [0, 0, -0.4]
         let eye = target + [0, sin(camera.pitch) * distance, cos(camera.pitch) * distance]
         lens.look(at: target, from: eye, relativeTo: nil)
     }

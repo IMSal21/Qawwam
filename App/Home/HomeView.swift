@@ -21,9 +21,8 @@ struct HomeView: View {
     /// A little closer than the farm screen's camera, since the farm sits in a shorter space here.
     static let startCamera = FarmCamera(yaw: -0.62, pitch: 0.55, zoom: 1.12)
     /// The most the hero grows while a palm is open. The header stays and the day card sits under it, so the
-    /// hero grows to keep room for the palm below the card. The arc's 74 pt goes to the farm as well.
+    /// hero grows to keep room for the palm below the card.
     static let openGrowth: CGFloat = 150
-    static let arcHeight: CGFloat = 74
     /// The most the hero takes: on a tall phone it uses all the room the cards leave above the tab bar, so the
     /// farm is as big as it can be (Meshari, 2026-12-19). A shorter phone gets less.
     static let tallestHero: CGFloat = 560
@@ -50,19 +49,18 @@ struct HomeView: View {
         let room = screenHeight - Self.tabBarRoom - (actionAndPrayersHeight - Self.cardsOverlap)
         return min(max(room, heroHeight), heroHeight + Self.openGrowth)
     }
-    /// How far the farm reaches up behind the arc, and so how much of its top the camera leaves clear.
-    static let arcOverlap: CGFloat = 44
+    /// The little the camera leaves clear at the farm's top, under the header.
+    static let farmTopInset: CGFloat = 6
 
     /// With a palm open: from under the header down to the hero's bottom, in the taller hero.
     private var openFarmHeight: CGFloat {
         max(openHeroHeight - (headerBottom + 2), 160 + Self.farmBottomInset)
     }
 
-    /// From under the arc's names down to the hero's bottom, behind the action card's top. The camera keeps
-    /// the farm above the card, with a small gap.
+    /// From under the header down to the hero's bottom, behind the action card's top. The camera keeps the
+    /// farm above the card, with a small gap.
     private var restingFarmHeight: CGFloat {
-        let top = headerBottom + 2 + Self.arcHeight - Self.arcOverlap
-        return max(heroHeight - top, 120 + Self.farmBottomInset)
+        max(heroHeight - (headerBottom + 2), 120 + Self.farmBottomInset)
     }
 
     var body: some View {
@@ -116,6 +114,12 @@ struct HomeView: View {
         return ZStack(alignment: .top) {
             SkyView(sky: home.sky)
 
+            // Behind the farm, so at midday the sun sits over the island's back, and hidden while a palm is open.
+            SunView(sunPosition: home.sunPosition, sky: home.sky)
+                .frame(height: SunView.height)
+                .padding(.top, headerBottom + 4)
+                .opacity(selectedDay == nil ? 1 : 0)
+
             VStack(spacing: 0) {
                 header(today, farm: farm, ink: ink)
                     .padding(.top, 58)
@@ -123,23 +127,17 @@ struct HomeView: View {
                     .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named("hero")).maxY } action: {
                         headerBottom = $0
                     }
-                SkyArcView(stops: home.stops, sunPosition: home.sunPosition, sky: home.sky)
-                    .frame(height: selectedDay == nil ? Self.arcHeight : 0)
-                    .padding(.top, 2)
-                    // Under the day card, the arc's labels would peek out; the close-up shows the palm alone.
-                    .opacity(selectedDay == nil ? 1 : 0)
                 FarmSceneView(
                     plots: farm.plots, buildings: farm.buildings, selected: farm.selected.day, camera: $camera,
-                    turnOnly: true, focus: selectedDay, fitsFarm: true, topInset: Self.arcOverlap,
+                    turnOnly: true, focus: selectedDay, fitsFarm: true, topInset: Self.farmTopInset,
                     bottomInset: Self.farmBottomInset
                 ) { day in
                     selectedDay = day
                 }
-                // At rest the farm reaches up behind the arc's lower half and down to the action card, and the
-                // camera frames all of it in the part under the arc's names. With a palm open the hero grows, and
-                // the farm with it, so the palm has room under the day card.
+                // The farm fills the hero from under the header down behind the action card's top. With a palm open
+                // the hero grows, and the farm with it, so the palm has room under the day card.
                 .frame(height: selectedDay == nil ? restingFarmHeight : openFarmHeight)
-                .padding(.top, selectedDay == nil ? -Self.arcOverlap : 0)
+                .padding(.top, 2)
                 .brightness(home.sky == .night ? -0.22 : 0)
                 .onTapGesture(count: 2) { withAnimation(.easeOut(duration: 0.3)) { camera = Self.startCamera } }
                 .accessibilityElement(children: .ignore)

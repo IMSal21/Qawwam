@@ -201,6 +201,10 @@ final class FarmScene {
             + corners(inset: 0, y: 2.05, x: 3.9, near: -2.8, far: -4.1)
     }
 
+    /// Sunday on the right, as the mockup reads in Arabic.
+    static func x(column: Int) -> Float { Float(3 - column) * spacing }
+    static func z(row: Int) -> Float { Float(row - 2) * spacing + 0.5 }
+
     /// Where each building stands: along the back of the island, and the gate on the left edge.
     /// `tools/farm-art` keeps the island's shrubs and stones clear of these spots.
     static func place(of building: Building) -> SIMD3<Float> {

@@ -32,7 +32,7 @@ final class FarmScene {
         signature = Self.signature(plots, buildings)
         let rows = (plots.map(\.position.row).max() ?? 4) + 1
         if let ground = FarmModels.ground(rows: rows) { root.addChild(ground) }
-        var outline = Self.outline(rows: rows)
+        var outline = Self.outline(rows: rows) + buildings.flatMap(Self.outline(of:))
 
         for plot in plots {
             let entity = Self.plotEntity(plot)
@@ -202,9 +202,23 @@ final class FarmScene {
             (0, -0.05), (-0.32, 0), (-0.36, 0.05), (-0.6, 0.12), (-0.66, 0.2), (-0.95, 0.55), (-1.15, 1.25),
         ]
         return bands.flatMap { corners(inset: $0.inset, y: $0.y) }
-            // Full-grown palms over the plots and the gate on the left edge, and the mosque's minaret, the tallest building, along the back.
-            + corners(inset: 0, y: 1.35, x: 4.1, near: z(row: rows - 1) + 0.5, far: -2.2)
-            + corners(inset: 0, y: 2.05, x: 3.9, near: -2.8, far: -4.1)
+            // Full-grown palms over the plots.
+            + corners(inset: 0, y: 1.35, x: 3.8, near: z(row: rows - 1) + 0.5, far: -2.2)
+    }
+
+    /// A box round `building` as tall as its art, so only the buildings the farm has can make it smaller.
+    static func outline(of building: Building) -> [SIMD3<Float>] {
+        let height: Float =
+            switch building {
+            case .well: 0.98
+            case .farmhouse: 1.4
+            case .courtyard: 0.64
+            case .gate: 1.15
+            case .mosque: 1.98
+            }
+        let middle = place(of: building)
+        return [[-0.65, height, -0.65], [0.65, height, -0.65], [-0.65, height, 0.65], [0.65, height, 0.65]]
+            .map { middle + $0 }
     }
 
     /// Sunday on the right, as the mockup reads in Arabic.

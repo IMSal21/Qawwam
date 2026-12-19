@@ -44,6 +44,13 @@ public struct FajrAlarm: Equatable, Hashable, Sendable {
     public let fireDate: Date
     public let minutesBefore: Int
 
+    public init(day: DayKey, fajr: Date, fireDate: Date, minutesBefore: Int) {
+        self.day = day
+        self.fajr = fajr
+        self.fireDate = fireDate
+        self.minutesBefore = minutesBefore
+    }
+
     /// Stable for a fire time and different for any other, so a moved time is a new alarm.
     public var id: UUID { FajrAlarmPlan.id(for: fireDate) }
 }

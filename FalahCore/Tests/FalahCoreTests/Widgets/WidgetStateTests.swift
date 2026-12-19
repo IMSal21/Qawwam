@@ -66,13 +66,14 @@ private func mockupScene() -> (PrayerLog, [PrayerDay], Date) {
         #expect(state.prayerName == "العصر")
         #expect(state.timeText == "حتى \(words.time(asrEnd))")
         #expect(state.countdown == "باقي \(words.duration(minutes: minutes(now, asrEnd)))")
-        #expect(state.inline == "30 جمادى الأولى · المغرب \(state.untilAdhan)")
+        #expect(state.inline == "30 جمادى الأولى · المغرب بعد \(state.untilClock)")
         #expect(state.ring == [.onTime, .late, .due, .upcoming, .upcoming])
         #expect(state.prayedCount == 2)
         #expect(state.ofFiveText == "2 من 5")
         #expect(state.ringLabel == "صُلّيت 2 من 5 صلوات اليوم")
         #expect(state.streakLabel == "السلسلة")
         #expect(state.streakText == "12 يومًا")
+        #expect(state.streakDays == 12)
         #expect(state.slots.map(\.name) == ["الفجر", "الظهر", "العصر", "المغرب", "العشاء"])
         #expect(state.slots.map(\.time) == Prayer.allCases.map { words.time(day.time(of: $0)) })
         #expect(state.slots.map(\.segment) == state.ring)
@@ -105,7 +106,7 @@ private func mockupScene() -> (PrayerLog, [PrayerDay], Date) {
         #expect(state.headline == "التالي: المغرب")
         #expect(state.timeText == words.time(maghrib))
         #expect(state.countdown == "بعد \(words.duration(minutes: minutes(now, maghrib)))")
-        #expect(state.inline == "30 جمادى الأولى · المغرب \(state.untilAdhan)")
+        #expect(state.inline == "30 جمادى الأولى · المغرب بعد \(state.untilClock)")
         #expect(state.prayedCount == 3)
     }
 
@@ -182,6 +183,16 @@ private func mockupScene() -> (PrayerLog, [PrayerDay], Date) {
         #expect(state.previousAdhanTime == words.time(asr))
         #expect(state.sinceAdhan == "قبل \(words.short(minutes: minutes(asr, now)))")
         #expect(state.untilAdhan == "بعد \(words.short(minutes: minutes(now, maghrib)))")
+        #expect(state.previousAdhanAt == asr)
+        #expect(state.nextAdhanAt == maghrib)
+        #expect(state.sinceCaption == "مضى على العصر")
+        #expect(state.untilCaption == "باقي على المغرب")
+        #expect(state.sinceDuration == words.short(minutes: minutes(asr, now)))
+        #expect(state.untilDuration == words.short(minutes: minutes(now, maghrib)))
+        #expect(state.untilClock == words.clock(minutes: minutes(now, maghrib)))
+        #expect(
+            state.sinceUntilClock
+                == "مضى \(words.clock(minutes: minutes(asr, now))) · باقي \(state.untilClock)")
         #expect(abs(state.adhanProgress - gone) < 0.0001)
         #expect(abs(state.dayProgress - (2 + gone + 0.5) / 5) < 0.0001)
     }
@@ -196,6 +207,10 @@ private func mockupScene() -> (PrayerLog, [PrayerDay], Date) {
         #expect(arabic.after(minutes: 109) == "بعد 1 س 49 د")
         #expect(english.ago(minutes: 34) == "34m ago")
         #expect(english.after(minutes: 109) == "in 1h 49m")
+        #expect(arabic.clock(minutes: 109) == "1:49")
+        #expect(arabic.clock(minutes: 7) == "0:07")
+        #expect(english.sinceUntil(since: "0:34", until: "1:49") == "0:34 ago · 1:49 left")
+        #expect(english.untilCaption("Fajr") == "Until Fajr")
     }
 
     @Test func afterIshaTheNextAdhanIsTomorrowsFajr() {
@@ -241,12 +256,14 @@ private func mockupScene() -> (PrayerLog, [PrayerDay], Date) {
         let state = WidgetState(log: log, days: days, words: Words(.arabic), now: now)
         #expect(state.palmStage == 2)
         #expect(state.palmStageName == "نبتة تنمو")
+        #expect(state.palmStageText == "المرحلة 2 من 5")
         #expect(state.palmNudge == "صلِّ العصر لتكبر نخلتك")
 
         try? log.markPrayed(.asr, in: days.last!, at: now)
         let after = WidgetState(log: log, days: days, words: Words(.english), now: now)
         #expect(after.palmStage == 3)
         #expect(after.palmStageName == "A young palm")
+        #expect(after.palmStageText == "Stage 3 of 5")
         #expect(after.palmNudge == "Grows again at Maghrib")
     }
 

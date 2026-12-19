@@ -7,6 +7,8 @@ struct FajrAlarmView: View {
     let store: TodayStore
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
+    /// Set once «جرّب المنبّه» has set a test alarm.
+    @State private var testSet = false
 
     private var words: Words { store.words }
     private var alarm: FajrAlarmController { store.fajrAlarm }
@@ -33,6 +35,7 @@ struct FajrAlarmView: View {
                 .padding(.horizontal, 4)
                 .padding(.top, 6)
                 toggle
+                testButton
                 if alarm.isDenied { denied }
                 if alarm.settings.isOn {
                     next
@@ -91,6 +94,30 @@ struct FajrAlarmView: View {
         }
         .padding(14)
         .background(.white, in: .rect(cornerRadius: 14))
+    }
+
+    /// Rings a real alarm in a minute, so the sound and silent mode can be checked right away.
+    private var testButton: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Button {
+                Task { testSet = await store.testFajrAlarm() }
+            } label: {
+                Label(words.fajrAlarmTest, systemImage: "speaker.wave.2")
+                    .font(Theme.text(15, .semibold))
+                    .foregroundStyle(Theme.palm)
+                    .frame(maxWidth: .infinity, minHeight: 48)
+                    .background(.white, in: .rect(cornerRadius: 14))
+                    .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(Theme.palm.opacity(0.3), lineWidth: 1))
+            }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("fajr-alarm-test")
+            if testSet {
+                Text(words.fajrAlarmTestSet).font(Theme.text(13)).foregroundStyle(Theme.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, 4)
+                    .accessibilityIdentifier("fajr-alarm-test-set")
+            }
+        }
     }
 
     @ViewBuilder

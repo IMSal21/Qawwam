@@ -72,6 +72,15 @@ extension Words {
             "\(fajr) in \(minutes(alarm.minutesBefore)) · \(clock)")
     }
 
+    /// The test button, and what it says once the test alarm is set.
+    public var fajrAlarmTest: String { pick("جرّب المنبّه", "Test the alarm") }
+    public var fajrAlarmTestSet: String {
+        pick(
+            "يرن بعد دقيقة. اقفل الشاشة وخلّ الجوال على الصامت لتتأكد.",
+            "It rings in a minute. Lock the screen and switch to silent to be sure.")
+    }
+    public var fajrAlarmTestTitle: String { pick("تجربة منبّه الفجر", "Fajr alarm test") }
+
     public var snooze: String { pick("غفوة", "Snooze") }
 
     /// The fallback notification's body.

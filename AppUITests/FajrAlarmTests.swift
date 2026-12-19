@@ -50,6 +50,8 @@ final class FajrAlarmTests: XCTestCase {
         let adhan = app.switches["adhan-toggle"]
         adhan.switches.firstMatch.exists ? adhan.switches.firstMatch.tap() : adhan.tap()
         XCTAssertEqual(adhan.value as? String, "1")
+        app.buttons["fajr-alarm-test"].tap()
+        XCTAssertTrue(app.staticTexts["fajr-alarm-test-set"].waitForExistence(timeout: 5))
         turnOn(app)
         XCTAssertTrue(app.descendants(matching: .any)["fajr-alarm-next"].label.contains("المنبّه القادم: الأربعاء"))
         app.buttons["fajr-choice-0"].tap()

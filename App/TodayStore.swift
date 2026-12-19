@@ -288,6 +288,11 @@ final class TodayStore {
         await rescheduleFajrAlarm()
     }
 
+    /// A test alarm in a minute, from «جرّب المنبّه».
+    func testFajrAlarm() async -> Bool {
+        await fajrAlarm.test(words: words)
+    }
+
     func setFajrAlarmMinutesBefore(_ minutes: Int) async {
         fajrAlarm.setMinutesBefore(minutes)
         await rescheduleFajrAlarm()

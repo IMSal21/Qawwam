@@ -16,6 +16,8 @@ private final class FakeScheduler: FajrAlarmScheduling, @unchecked Sendable {
     func requestAuthorization() async -> Bool { allows }
     var adhans: [[AdhanNotice]] = []
     func requestNotificationAuthorization() async -> Bool { allows }
+    var tests = 0
+    func scheduleTest(words: Words) async { tests += 1 }
     func apply(_ plan: FajrAlarmPlan, adhans: [AdhanNotice], words: Words) async {
         applied.append(plan)
         self.adhans.append(adhans)
@@ -95,6 +97,26 @@ private final class FakeScheduler: FajrAlarmScheduling, @unchecked Sendable {
         store.changeCity(SaudiCities.city(id: "jeddah")!)
         #expect(store.fajrAlarmSignature != before)
         #expect(!before.isEmpty)
+    }
+
+    @Test func testingSetsOneTestAlarmAndLeavesTheSettingAlone() async throws {
+        let scheduler = FakeScheduler(allows: true)
+        let store = try makeStore(scheduler)
+
+        #expect(await store.testFajrAlarm())
+
+        #expect(scheduler.tests == 1)
+        #expect(!FajrAlarmSettings(defaults: defaults).isOn)
+    }
+
+    @Test func testingWithoutPermissionSetsNothing() async throws {
+        let scheduler = FakeScheduler(allows: false)
+        let store = try makeStore(scheduler)
+
+        #expect(!(await store.testFajrAlarm()))
+
+        #expect(scheduler.tests == 0)
+        #expect(store.fajrAlarm.isDenied)
     }
 
     @Test func adhanNotificationsAreSavedAndScheduled() async throws {

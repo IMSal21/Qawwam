@@ -58,6 +58,19 @@ final class FajrAlarmController {
         return true
     }
 
+    /// Sets a test alarm a minute from now. Asks for permission first if needed. Returns whether it was set.
+    func test(words: Words) async -> Bool {
+        if await scheduler.authorization() != .authorized {
+            guard await scheduler.requestAuthorization() else {
+                isDenied = true
+                return false
+            }
+        }
+        isDenied = false
+        await scheduler.scheduleTest(words: words)
+        return true
+    }
+
     func setMinutesBefore(_ minutes: Int) {
         settings.setMinutesBefore(minutes)
         settings.save(to: defaults)

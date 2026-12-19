@@ -360,18 +360,14 @@ struct FarmLargeView: View {
 // MARK: - Lock screen
 
 /// Lock screen rectangle: two columns, the last adhan and the next, each with its name, its time and a live timer
-/// (how long since one, how long until the other), under the Hijri date.
+/// (how long since one, how long until the other). No date: the timers get the room.
 struct NextPrayerRectangularView: View {
     let state: WidgetState?
     let words: Words
 
     var body: some View {
         if let state {
-            VStack(alignment: .leading, spacing: -1) {
-                Text(state.dateLine)
-                    .font(Theme.text(10.5, .semibold))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+            VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .top, spacing: 8) {
                     AdhanColumn(name: state.previousAdhanName, time: state.previousAdhanTime, label: words.elapsed) {
                         LiveTimer(since: state.previousAdhanAt)
@@ -404,14 +400,14 @@ private struct AdhanColumn<Timer: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: -4) {
             HStack(alignment: .firstTextBaseline, spacing: 3) {
-                Text(label).font(Theme.text(11, .semibold))
-                Text(name).font(Theme.text(12, .bold))
-                Text(time).font(Theme.text(10.5, .medium)).foregroundStyle(.secondary)
+                Text(label).font(Theme.text(12, .semibold))
+                Text(name).font(Theme.text(13, .bold))
+                Text(time).font(Theme.text(11.5, .medium)).foregroundStyle(.secondary)
             }
             .lineLimit(1)
             .minimumScaleFactor(0.6)
             timer
-                .font(Theme.text(21, .bold).monospacedDigit())
+                .font(Theme.text(26, .bold).monospacedDigit())
                 .multilineTextAlignment(.leading)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -453,25 +449,22 @@ private struct LiveTimer: View {
     }
 }
 
-/// Lock screen rectangle: the date and the five adhan times, the one in now underlined.
+/// Lock screen rectangle: the five adhan times, the one in now underlined.
 struct PrayerTimesRectangularView: View {
     let state: WidgetState?
     let words: Words
 
     var body: some View {
         if let state {
-            VStack(alignment: .leading, spacing: 3) {
-                Text(state.dateLine)
-                    .font(Theme.text(12, .semibold))
-                    .foregroundStyle(.secondary)
+            VStack(alignment: .leading, spacing: 0) {
                 let marked = state.slots.first { $0.segment == .due }?.prayer
                     ?? state.slots.first { $0.segment == .upcoming }?.prayer
                 HStack(spacing: 0) {
                     ForEach(state.slots) { slot in
                         let now = slot.prayer == marked
                         VStack(spacing: 0) {
-                            Text(slot.name).font(Theme.text(11, .bold))
-                            Text(slot.shortTime).font(Theme.text(11))
+                            Text(slot.name).font(Theme.text(13, .bold))
+                            Text(slot.shortTime).font(Theme.text(14, .semibold).monospacedDigit())
                             Capsule().frame(height: 2).opacity(now ? 1 : 0).padding(.horizontal, 4)
                         }
                         .opacity(now ? 1 : 0.7)
@@ -489,7 +482,7 @@ struct PrayerTimesRectangularView: View {
     }
 }
 
-/// Lock screen circle: today's ring, how many are prayed, and the Hijri day.
+/// Lock screen circle: today's ring and how many are prayed.
 struct TodayCircularView: View {
     let state: WidgetState?
     let words: Words
@@ -500,12 +493,9 @@ struct TodayCircularView: View {
             if let state {
                 RingView(segments: state.ring, lineWidth: 4, shades: true)
                     .padding(2)
-                VStack(spacing: -2) {
-                    Text(words.number(state.prayedCount)).font(Theme.text(19, .bold))
-                    Text(state.hijriDay).font(Theme.text(10, .semibold)).foregroundStyle(.secondary)
-                }
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(state.ringLabel), \(state.hijriDate)")
+                Text(words.number(state.prayedCount))
+                    .font(Theme.text(26, .bold))
+                    .accessibilityLabel(state.ringLabel)
             } else {
                 Image(systemName: "moon.stars")
                     .font(.system(size: 20))

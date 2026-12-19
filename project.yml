@@ -7,10 +7,6 @@ options:
 packages:
   FalahCore:
     path: FalahCore
-  # 13.x needs Xcode 26.2 or newer; CI builds with Xcode 26.
-  Firebase:
-    url: https://github.com/firebase/firebase-ios-sdk
-    exactVersion: 13.3.0
 settings:
   base:
     SWIFT_VERSION: "6.0"
@@ -23,17 +19,12 @@ targets:
     sources: [App, Shared]
     dependencies:
       - package: FalahCore
-      - package: Firebase
-        product: FirebaseAuth
-      - package: Firebase
-        product: FirebaseFirestore
       - target: FalahWidgets
         embed: true
     entitlements:
       path: App/Falah.entitlements
       properties:
         com.apple.security.application-groups: [group.com.imsal21.falah]
-        com.apple.developer.applesignin: [Default]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.imsal21.falah

@@ -1,8 +1,7 @@
 import FalahCore
 import SwiftUI
 
-/// The onboarding steps from the mockups: why you came, your city, why a farm, and (when sign-in is offered)
-/// saving the farm.
+/// The onboarding steps from the mockups: why you came, your city, and why a farm.
 struct OnboardingView: View {
     let store: TodayStore
     @State private var step = 1
@@ -10,7 +9,7 @@ struct OnboardingView: View {
     @State private var city: City?
 
     private var words: Words { store.words }
-    private var total: Int { store.canSignIn ? 4 : 3 }
+    private let total = 3
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
@@ -18,10 +17,9 @@ struct OnboardingView: View {
             switch step {
             case 1: whyStep
             case 2: cityStep
-            case 3: farmStep
-            default: saveStep
+            default: farmStep
             }
-            if step < 4 { primaryButton }
+            primaryButton
         }
         .padding(.horizontal, 20)
         .padding(.top, 12)
@@ -198,37 +196,6 @@ struct OnboardingView: View {
                 .accessibilityHidden(true)
             (Text(point.bold).font(Theme.text(15, .bold)) + Text(point.rest).font(Theme.text(15)))
                 .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    // MARK: Step 4
-
-    /// Sign in or skip. Both open the app; signing in then brings back any saved log and city.
-    private var saveStep: some View {
-        VStack(alignment: .leading, spacing: 14) {
-            Spacer(minLength: 0)
-            Image(systemName: "checkmark.icloud")
-                .font(.system(size: 44, weight: .semibold))
-                .foregroundStyle(Theme.palm)
-                .frame(width: 88, height: 88)
-                .background(Theme.onTimeSoft, in: .circle)
-                .frame(maxWidth: .infinity)
-                .accessibilityHidden(true)
-            titles(words.saveFarmTitle, words.saveFarmSubtitle)
-            Spacer(minLength: 0)
-            SignInButtons(words: words) { method in
-                finish()
-                Task { await store.signInFromButton(with: method) }
-            }
-            Button(words.later) { finish() }
-                .font(Theme.text(16, .semibold))
-                .foregroundStyle(Theme.palm)
-                .frame(maxWidth: .infinity, minHeight: 44)
-                .accessibilityIdentifier("sign-in-later")
-            Link(destination: AppLinks.privacy) { Text(words.termsNote).underline() }
-                .font(Theme.text(12)).foregroundStyle(Theme.muted)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
         }
     }
 }

@@ -194,37 +194,43 @@ struct FarmSceneView: View {
         // The part of the view between the insets, in the lens's -1...1 units, less a small margin.
         let regionTop = 1 - 2 * Float(topInset / size.height)
         let regionBottom = -1 + 2 * Float(bottomInset / size.height)
-        let regionSpan = (regionTop - regionBottom) * 0.95
         let forward = -SIMD3<Float>(0, sin(pitch), cos(pitch))
         let up = SIMD3<Float>(0, cos(pitch), -sin(pitch))
         let right = SIMD3<Float>(1, 0, 0)
-        func spread(_ distance: Float) -> (low: Float, high: Float, wide: Float) {
-            let eye = centre - forward * distance
-            var low = Float.infinity
-            var high = -Float.infinity
-            var wide: Float = 0
-            for point in points {
-                let offset = point - eye
-                let depth = max(simd_dot(offset, forward), 0.01)
-                let y = simd_dot(offset, up) / depth / tanV
-                low = min(low, y)
-                high = max(high, y)
-                wide = max(wide, abs(simd_dot(offset, right) / depth / tanH))
+        // Seen from `distance` behind a target slid `shift` up from the centre, a point `along` up, `deep` ahead
+        // and `across` from the centre lands at (along - shift) / (deep + distance) / tanV on the lens's height,
+        // and its width doesn't depend on the slide. So for each distance, the slides that keep every point
+        // inside the region form a range, and the farm fits when that range isn't empty. This is exact, so the
+        // farm fills the region with no band left over.
+        let margin = (regionTop - regionBottom) * 0.0075
+        let top = regionTop - margin
+        let bottom = regionBottom + margin
+        let parts = points.map { point -> (along: Float, deep: Float, across: Float) in
+            let offset = point - centre
+            return (simd_dot(offset, up), simd_dot(offset, forward), abs(simd_dot(offset, right)))
+        }
+        func slides(_ distance: Float) -> ClosedRange<Float>? {
+            var lowest = -Float.infinity
+            var highest = Float.infinity
+            for part in parts {
+                let depth = max(part.deep + distance, 0.01)
+                if part.across / depth / tanH > 0.96 { return nil }
+                lowest = max(lowest, part.along - top * tanV * depth)
+                highest = min(highest, part.along - bottom * tanV * depth)
             }
-            return (low, high, wide)
+            return lowest <= highest ? lowest...highest : nil
         }
         // The nearest distance at which the farm fits the region's height and the view's width.
         var near: Float = 2
         var far: Float = 80
-        for _ in 0..<24 {
+        for _ in 0..<28 {
             let middle = (near + far) / 2
-            let (low, high, wide) = spread(middle)
-            if high - low <= regionSpan && wide <= 0.96 { far = middle } else { near = middle }
+            if slides(middle) != nil { far = middle } else { near = middle }
         }
         let distance = far / (camera.zoom / Self.homeZoom)
-        // Slide the aim so the farm's middle sits in the region's middle.
-        let (low, high, _) = spread(distance)
-        let shift = ((low + high) / 2 - (regionTop + regionBottom) / 2) * distance * tanV
+        // Centre the farm in the region: the middle of the slides that fit, or, zoomed in, of where it would.
+        let range = slides(far) ?? 0...0
+        let shift = (range.lowerBound + range.upperBound) / 2
         return Self.transform(target: centre + up * shift, distance: distance, pitch: pitch)
     }
 

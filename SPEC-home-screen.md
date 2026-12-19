@@ -15,7 +15,7 @@ Meshari found the farm, which sat on its own tab, wasn't engaging enough next to
 2. The farm on the main screen is the real 3D farm and stays interactive without a separate screen. A sideways swipe turns it, a pinch zooms it, a tap on a plot opens that day's card over the farm, and a double tap puts the camera back. It doesn't tilt, so swiping up and down still scrolls the screen.
 3. The sky and the sun follow the real prayer times of the user's city (Umm al-Qura), not the clock: dawn from Fajr to sunrise, day until Asr, afternoon until Maghrib, sunset until Isha, and night after Isha.
 4. Points shown before you pray use the scoring rules: +10 within the prayer's time, +5 after it, and Jumu'ah counted five times, as scoring already does.
-5. The rows' actions (undo, late or on time, congregation) move into a sheet that opens when you tap a prayer. The words are the ones the rows use today.
+5. The rows' actions (undo, late or on time) move into a sheet that opens when you tap a prayer. The words are the ones the rows use today.
 6. Browsing earlier months is left for later. Nothing else in the app changes: widgets, onboarding, profile and account stay as they are.
 
 ## What the screen shows, top to bottom
@@ -42,7 +42,7 @@ Meshari found the farm, which sat on its own tab, wasn't engaging enough next to
 
 **Prayers strip**
 - Five chips, each with a status icon, the name (الجمعة on Fridays) and the time. The due prayer is highlighted.
-- Tapping a logged prayer opens a sheet with: in congregation (a switch), "صلّيتها في وقتها" or "أعدها متأخرة", and تراجع. Tapping the due prayer opens a sheet with صلّيت and the congregation checkbox. Upcoming prayers do nothing.
+- Tapping a logged prayer opens a sheet with "صلّيتها في وقتها" or "أعدها متأخرة", and تراجع. Tapping the due prayer opens a sheet with صلّيت. Upcoming prayers do nothing. There is no "في جماعة" switch: Meshari found it too much (2026-12-19). Scoring never used it; the log keeps the flag, always off for new prayers, for a later congregation feature if one comes back.
 
 **This week card**
 - The last seven days ending today, oldest first: a small palm for each, coloured by its plot state (fruiting, full, wilted or before you started). Today is dashed until it's complete.
@@ -105,7 +105,7 @@ Same as before. Core: `swift test --package-path FalahCore` and `swift format li
 ## Success Criteria
 
 - [ ] The Arabic screenshot matches the prototype's main screen.
-- [ ] Logging, undo, late or on time, and congregation all work from the new screen and are saved.
+- [ ] Logging, undo, and late or on time all work from the new screen and are saved.
 - [ ] Turning, zooming and tapping a day work on the main screen (gestures wait for a phone).
 - [ ] Unit and UI tests pass in CI.
 

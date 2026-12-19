@@ -99,11 +99,11 @@ struct HomeView: View {
         .foregroundStyle(Theme.ink)
         .sheet(item: $sheet) { item in
             if let row = today.rows.first(where: { $0.prayer == item.prayer }) {
-                PrayerSheet(row: row, words: words, store: store) { inCongregation in
+                PrayerSheet(row: row, words: words, store: store) {
                     sheet = nil
-                    log(item.prayer, inCongregation: inCongregation)
+                    log(item.prayer, inCongregation: false)
                 }
-                .presentationDetents([.height(row.actions.contains(.pray) ? 250 : 330)])
+                .presentationDetents([.height(row.actions.contains(.pray) ? 190 : 270)])
             }
         }
     }

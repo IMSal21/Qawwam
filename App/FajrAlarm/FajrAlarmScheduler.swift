@@ -24,7 +24,7 @@ protocol FajrAlarmScheduling: Sendable {
     func requestNotificationAuthorization() async -> Bool
     /// Sets one alarm a minute from now, with the same look and sound as the real ones, so the user can hear it.
     /// Its id is not a Fajr alarm id, so a reschedule leaves it alone.
-    func scheduleTest(words: Words) async
+    func scheduleTest(snoozeMinutes: Int, words: Words) async
     /// Makes what is scheduled match `plan` and `adhans`: cancels what isn't in them and adds what is missing.
     func apply(_ plan: FajrAlarmPlan, adhans: [AdhanNotice], words: Words) async
 }
@@ -62,16 +62,14 @@ struct PreviewFajrAlarmScheduler: FajrAlarmScheduling {
     func authorization() async -> FajrAlarmAuthorization { .authorized }
     func requestAuthorization() async -> Bool { true }
     func requestNotificationAuthorization() async -> Bool { true }
-    func scheduleTest(words: Words) async {}
+    func scheduleTest(snoozeMinutes: Int, words: Words) async {}
     func apply(_ plan: FajrAlarmPlan, adhans: [AdhanNotice], words: Words) async {}
 }
 
 #if canImport(AlarmKit)
-    /// Real alarms: full screen, through silent mode and Focus, with Stop and a nine-minute Snooze.
+    /// Real alarms: full screen, through silent mode and Focus, with Stop and the snooze length the user chose.
     @available(iOS 26.1, *)
     struct AlarmKitFajrScheduler: FajrAlarmScheduling {
-        static let snoozeSeconds: TimeInterval = 9 * 60
-
         var usesAlarmKit: Bool { true }
 
         func authorization() async -> FajrAlarmAuthorization {
@@ -107,22 +105,23 @@ struct PreviewFajrAlarmScheduler: FajrAlarmScheduling {
             await FajrNotifications.schedule(alarms: [], checkIns: plan.checkIns, adhans: adhans, words: words)
         }
 
-        func scheduleTest(words: Words) async {
+        func scheduleTest(snoozeMinutes: Int, words: Words) async {
             let test = FajrAlarm(
                 day: DayKey(year: 2026, month: 1, day: 1), fajr: Date(), fireDate: Date().addingTimeInterval(60),
-                minutesBefore: 0)
+                minutesBefore: 0, snoozeMinutes: snoozeMinutes)
             _ = try? await AlarmManager.shared.schedule(
-                id: UUID(), configuration: configuration(test, words: words, title: words.fajrAlarmTestTitle))
+                id: UUID(), configuration: configuration(test, words: words))
         }
 
-        private func configuration(_ alarm: FajrAlarm, words: Words, title: String? = nil)
+        private func configuration(_ alarm: FajrAlarm, words: Words)
             -> AlarmManager.AlarmConfiguration<FajrAlarmMetadata>
         {
+            // The button is filled with the tint, so its text is white; palm on palm showed a blank pill.
             let snooze = AlarmButton(
-                text: LocalizedStringResource(stringLiteral: words.snooze), textColor: Theme.palm,
-                systemImageName: "zzz")
+                text: LocalizedStringResource(stringLiteral: words.snoozeButton(alarm.snoozeMinutes)),
+                textColor: .white, systemImageName: "zzz")
             let alert = AlarmPresentation.Alert(
-                title: LocalizedStringResource(stringLiteral: title ?? words.fajrAlarmAlert(alarm)),
+                title: LocalizedStringResource(stringLiteral: words.fajrAlarmRingTitle),
                 secondaryButton: snooze, secondaryButtonBehavior: .countdown)
             let countdown = AlarmPresentation.Countdown(
                 title: LocalizedStringResource(stringLiteral: words.fajrAlarmTitle))
@@ -132,8 +131,9 @@ struct PreviewFajrAlarmScheduler: FajrAlarmScheduling {
             // The name needs its extension, or AlarmKit plays the default sound.
             let sound: AlertConfiguration.AlertSound =
                 FajrAlarmSound.isBundled ? .named(FajrAlarmSound.fileName) : .default
+            let snoozeFor = TimeInterval(alarm.snoozeMinutes * 60)
             return AlarmManager.AlarmConfiguration(
-                countdownDuration: Alarm.CountdownDuration(preAlert: nil, postAlert: Self.snoozeSeconds),
+                countdownDuration: Alarm.CountdownDuration(preAlert: nil, postAlert: snoozeFor),
                 schedule: .fixed(alarm.fireDate), attributes: attributes, sound: sound)
         }
     }
@@ -151,7 +151,7 @@ struct NotificationFajrScheduler: FajrAlarmScheduling {
         await FajrNotifications.requestAuthorization()
     }
 
-    func scheduleTest(words: Words) async {
+    func scheduleTest(snoozeMinutes: Int, words: Words) async {
         let content = UNMutableNotificationContent()
         content.title = words.fajrAlarmTestTitle
         content.body = words.fajrAlarmBody

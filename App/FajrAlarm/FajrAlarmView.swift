@@ -41,6 +41,8 @@ struct FajrAlarmView: View {
                     next
                     choices
                 }
+                // The fallback notification has no snooze; the test alarm uses this too.
+                if alarm.usesAlarmKit { snooze }
                 if FajrAlarmSound.isBundled {
                     Text(words.fajrAlarmSoundCredit).font(Theme.text(12)).foregroundStyle(Theme.muted)
                         .fixedSize(horizontal: false, vertical: true)
@@ -152,6 +154,26 @@ struct FajrAlarmView: View {
                 }
             }
             .background(.white, in: .rect(cornerRadius: 14))
+        }
+    }
+
+    /// How long Snooze waits, as segments: 5, 10, 15, 20 minutes.
+    private var snooze: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(words.fajrAlarmSnoozeTitle).font(Theme.text(16, .bold)).padding(.horizontal, 4)
+                .accessibilityAddTraits(.isHeader)
+            Picker(
+                words.fajrAlarmSnoozeTitle,
+                selection: Binding(
+                    get: { alarm.settings.snoozeMinutes },
+                    set: { minutes in Task { await store.setFajrAlarmSnoozeMinutes(minutes) } })
+            ) {
+                ForEach(FajrAlarmSettings.snoozeChoices, id: \.self) { minutes in
+                    Text(words.snoozeChoice(minutes)).tag(minutes)
+                }
+            }
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier("fajr-snooze")
         }
     }
 

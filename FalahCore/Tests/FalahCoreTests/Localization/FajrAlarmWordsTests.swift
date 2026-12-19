@@ -62,6 +62,15 @@ import Testing
         #expect(Self.arabic.fajrAlarmBody == "حيّ على الصلاة، حيّ على الفلاح")
     }
 
+    @Test func theRingingAlarmSaysHayyaAlaAlFalahAndNamesTheSnooze() {
+        #expect(Self.arabic.fajrAlarmRingTitle == "حيّ على الفلاح")
+        #expect(Self.arabic.snoozeButton(10) == "غفوة 10 دقائق")
+        #expect(Self.arabic.snoozeButton(15) == "غفوة 15 دقيقة")
+        #expect(Self.english.snoozeButton(5) == "Snooze 5 minutes")
+        #expect(Self.arabic.fajrAlarmSnoozeTitle == "مدة الغفوة")
+        #expect(Self.arabic.snoozeChoice(20) == "20 دقيقة")
+    }
+
     @Test func soundCreditNamesTheRecordingAndLicence() {
         #expect(Self.arabic.fajrAlarmSoundCredit.contains("Seyfula Islam"))
         #expect(Self.arabic.fajrAlarmSoundCredit.contains("CC BY 3.0"))

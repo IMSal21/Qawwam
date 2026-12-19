@@ -67,12 +67,17 @@ final class FajrAlarmController {
             }
         }
         isDenied = false
-        await scheduler.scheduleTest(words: words)
+        await scheduler.scheduleTest(snoozeMinutes: settings.snoozeMinutes, words: words)
         return true
     }
 
     func setMinutesBefore(_ minutes: Int) {
         settings.setMinutesBefore(minutes)
+        settings.save(to: defaults)
+    }
+
+    func setSnoozeMinutes(_ minutes: Int) {
+        settings.setSnoozeMinutes(minutes)
         settings.save(to: defaults)
     }
 

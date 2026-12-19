@@ -90,6 +90,18 @@ extension Words {
 
     public var snooze: String { pick("غفوة", "Snooze") }
 
+    /// The ringing alarm's title (Meshari, 2026-12-19).
+    public var fajrAlarmRingTitle: String { pick("حيّ على الفلاح", "Come to success") }
+
+    /// The snooze button on the ringing alarm: "غفوة 10 دقائق".
+    public func snoozeButton(_ minutes: Int) -> String {
+        pick("غفوة \(self.minutes(minutes))", "Snooze \(self.minutes(minutes))")
+    }
+
+    /// The snooze length setting, and each choice: "10 دقائق".
+    public var fajrAlarmSnoozeTitle: String { pick("مدة الغفوة", "Snooze length") }
+    public func snoozeChoice(_ minutes: Int) -> String { self.minutes(minutes) }
+
     /// The fallback notification's body.
     public var fajrAlarmBody: String { pick("حيّ على الصلاة، حيّ على الفلاح", "Come to prayer, come to success") }
 

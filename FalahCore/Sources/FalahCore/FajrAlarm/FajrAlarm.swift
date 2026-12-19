@@ -6,34 +6,55 @@ public struct FajrAlarmSettings: Equatable, Sendable {
     /// number is after it, for mosques whose iqamah is late (Meshari, 2026-12-18).
     public static let choices = [60, 45, 30, 20, 15, 10, 0, -5, -10]
     public static let defaultMinutesBefore = 15
+    /// How long Snooze waits before the alarm rings again, in minutes (Meshari, 2026-12-19).
+    public static let snoozeChoices = [5, 10, 15, 20]
+    public static let defaultSnoozeMinutes = 10
 
     static let onKey = "fajrAlarmOn"
     static let minutesKey = "fajrAlarmMinutesBefore"
+    static let snoozeKey = "fajrAlarmSnoozeMinutes"
 
     public var isOn: Bool
     /// One of `choices`; negative is after the adhan.
     public private(set) var minutesBefore: Int
+    /// One of `snoozeChoices`.
+    public private(set) var snoozeMinutes: Int
 
-    public init(isOn: Bool = false, minutesBefore: Int = Self.defaultMinutesBefore) {
+    public init(
+        isOn: Bool = false, minutesBefore: Int = Self.defaultMinutesBefore,
+        snoozeMinutes: Int = Self.defaultSnoozeMinutes
+    ) {
         self.isOn = isOn
         self.minutesBefore = Self.choices.contains(minutesBefore) ? minutesBefore : Self.defaultMinutesBefore
+        self.snoozeMinutes =
+            Self.snoozeChoices.contains(snoozeMinutes) ? snoozeMinutes : Self.defaultSnoozeMinutes
     }
 
     /// Loads the saved setting. A saved number that isn't one of the choices reads as the default.
     public init(defaults: UserDefaults) {
         let saved = defaults.object(forKey: Self.minutesKey) as? Int
-        self.init(isOn: defaults.bool(forKey: Self.onKey), minutesBefore: saved ?? Self.defaultMinutesBefore)
+        let snooze = defaults.object(forKey: Self.snoozeKey) as? Int
+        self.init(
+            isOn: defaults.bool(forKey: Self.onKey), minutesBefore: saved ?? Self.defaultMinutesBefore,
+            snoozeMinutes: snooze ?? Self.defaultSnoozeMinutes)
     }
 
     public func save(to defaults: UserDefaults) {
         defaults.set(isOn, forKey: Self.onKey)
         defaults.set(minutesBefore, forKey: Self.minutesKey)
+        defaults.set(snoozeMinutes, forKey: Self.snoozeKey)
     }
 
     /// Sets the minutes before the adhan. A number that isn't one of the choices is ignored.
     public mutating func setMinutesBefore(_ minutes: Int) {
         guard Self.choices.contains(minutes) else { return }
         minutesBefore = minutes
+    }
+
+    /// Sets the snooze length. A number that isn't one of the snooze choices is ignored.
+    public mutating func setSnoozeMinutes(_ minutes: Int) {
+        guard Self.snoozeChoices.contains(minutes) else { return }
+        snoozeMinutes = minutes
     }
 }
 
@@ -43,16 +64,21 @@ public struct FajrAlarm: Equatable, Hashable, Sendable {
     public let fajr: Date
     public let fireDate: Date
     public let minutesBefore: Int
+    public let snoozeMinutes: Int
 
-    public init(day: DayKey, fajr: Date, fireDate: Date, minutesBefore: Int) {
+    public init(
+        day: DayKey, fajr: Date, fireDate: Date, minutesBefore: Int,
+        snoozeMinutes: Int = FajrAlarmSettings.defaultSnoozeMinutes
+    ) {
         self.day = day
         self.fajr = fajr
         self.fireDate = fireDate
         self.minutesBefore = minutesBefore
+        self.snoozeMinutes = snoozeMinutes
     }
 
-    /// Stable for a fire time and different for any other, so a moved time is a new alarm.
-    public var id: UUID { FajrAlarmPlan.id(for: fireDate) }
+    /// Stable for a fire time and snooze length and different for any other, so a changed alarm is a new one.
+    public var id: UUID { FajrAlarmPlan.id(for: fireDate, snoozeMinutes: snoozeMinutes) }
 }
 
 /// "Did you pray Fajr?" with a «صلّيت» action, a while after the adhan on alarm days.
@@ -112,7 +138,9 @@ public struct FajrAlarmPlan: Equatable, Sendable {
             let key = DayKey(day)
             if fire > now, alarms.count < Self.daysAhead {
                 alarms.append(
-                    FajrAlarm(day: key, fajr: fajr, fireDate: fire, minutesBefore: settings.minutesBefore))
+                    FajrAlarm(
+                        day: key, fajr: fajr, fireDate: fire, minutesBefore: settings.minutesBefore,
+                        snoozeMinutes: settings.snoozeMinutes))
             }
             // The follow-up stays even after the alarm has rung, until its own time passes.
             let checkIn = fajr.addingTimeInterval(Self.checkInAfter)
@@ -132,10 +160,12 @@ public struct FajrAlarmPlan: Equatable, Sendable {
         return (scheduled.subtracting(wanted), alarms.filter { !scheduled.contains($0.id) })
     }
 
-    /// The ids Falah gives its alarms: a fixed first half, so they are easy to tell apart, and the fire minute.
-    public static func id(for fireDate: Date) -> UUID {
+    /// The ids Falah gives its alarms: a fixed first half, so they are easy to tell apart, then the snooze
+    /// length in the first byte and the fire minute in the other seven.
+    public static func id(for fireDate: Date, snoozeMinutes: Int = FajrAlarmSettings.defaultSnoozeMinutes) -> UUID {
         let minute = UInt64(max(0, (fireDate.timeIntervalSince1970 / 60).rounded(.down)))
-        let b = (0..<8).map { UInt8(truncatingIfNeeded: minute >> (8 * (7 - $0))) }
+        var b = (0..<8).map { UInt8(truncatingIfNeeded: minute >> (8 * (7 - $0))) }
+        b[0] = UInt8(clamping: snoozeMinutes)
         return UUID(
             uuid: (0xFA, 0x17, 0xA1, 0xA2, 0x0F, 0x41, 0x40, 0x80, b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]))
     }

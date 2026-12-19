@@ -47,6 +47,18 @@ private let saudi = TimeZone(identifier: "Asia/Riyadh")!
         settings.setMinutesBefore(-15)
         #expect(settings.minutesBefore == -5)
     }
+
+    @Test func snoozeIsTenMinutesUntilChosenAndOnlyTakesAChoice() {
+        let defaults = Self.freshDefaults()
+        var settings = FajrAlarmSettings(defaults: defaults)
+        #expect(settings.snoozeMinutes == 10)
+        settings.setSnoozeMinutes(15)
+        settings.setSnoozeMinutes(7)
+        #expect(settings.snoozeMinutes == 15)
+        settings.save(to: defaults)
+        #expect(FajrAlarmSettings(defaults: defaults).snoozeMinutes == 15)
+        #expect(FajrAlarmSettings(snoozeMinutes: 3).snoozeMinutes == 10)
+    }
 }
 
 @Suite struct FajrAlarmPlanTests {
@@ -163,6 +175,15 @@ private let saudi = TimeZone(identifier: "Asia/Riyadh")!
         #expect(Set(first.alarms.map(\.id)).count == 14)
         #expect(first.alarms.allSatisfy { FajrAlarmPlan.isFajrAlarm($0.id) })
         #expect(!FajrAlarmPlan.isFajrAlarm(UUID()))
+    }
+
+    @Test func aNewSnoozeLengthMakesNewAlarms() {
+        let ten = plan(FajrAlarmSettings(isOn: true, minutesBefore: 15, snoozeMinutes: 10), now: at(1))
+        let five = plan(FajrAlarmSettings(isOn: true, minutesBefore: 15, snoozeMinutes: 5), now: at(1))
+        #expect(five.alarms.allSatisfy { $0.snoozeMinutes == 5 })
+        #expect(five.alarms.map(\.fireDate) == ten.alarms.map(\.fireDate))
+        #expect(Set(ten.alarms.map(\.id)).isDisjoint(with: five.alarms.map(\.id)))
+        #expect(five.alarms.allSatisfy { FajrAlarmPlan.isFajrAlarm($0.id) })
     }
 
     @Test func changesCancelWhatIsNoLongerWantedAndAddWhatIsMissing() throws {

@@ -17,7 +17,11 @@ private final class FakeScheduler: FajrAlarmScheduling, @unchecked Sendable {
     var adhans: [[AdhanNotice]] = []
     func requestNotificationAuthorization() async -> Bool { allows }
     var tests = 0
-    func scheduleTest(words: Words) async { tests += 1 }
+    var testSnooze: Int?
+    func scheduleTest(snoozeMinutes: Int, words: Words) async {
+        tests += 1
+        testSnooze = snoozeMinutes
+    }
     func apply(_ plan: FajrAlarmPlan, adhans: [AdhanNotice], words: Words) async {
         applied.append(plan)
         self.adhans.append(adhans)
@@ -106,7 +110,21 @@ private final class FakeScheduler: FajrAlarmScheduling, @unchecked Sendable {
         #expect(await store.testFajrAlarm())
 
         #expect(scheduler.tests == 1)
+        #expect(scheduler.testSnooze == 10)
         #expect(!FajrAlarmSettings(defaults: defaults).isOn)
+    }
+
+    @Test func aChosenSnoozeLengthIsSavedAndUsed() async throws {
+        let scheduler = FakeScheduler(allows: true)
+        let store = try makeStore(scheduler)
+        await store.setFajrAlarm(on: true)
+
+        await store.setFajrAlarmSnoozeMinutes(15)
+
+        #expect(FajrAlarmSettings(defaults: defaults).snoozeMinutes == 15)
+        #expect(scheduler.applied.last?.alarms.allSatisfy { $0.snoozeMinutes == 15 } == true)
+        _ = await store.testFajrAlarm()
+        #expect(scheduler.testSnooze == 15)
     }
 
     @Test func testingWithoutPermissionSetsNothing() async throws {

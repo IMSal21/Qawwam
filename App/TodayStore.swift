@@ -298,6 +298,11 @@ final class TodayStore {
         await rescheduleFajrAlarm()
     }
 
+    func setFajrAlarmSnoozeMinutes(_ minutes: Int) async {
+        fajrAlarm.setSnoozeMinutes(minutes)
+        await rescheduleFajrAlarm()
+    }
+
     /// Changes whenever the alarms and reminders should be worked out again: a new city, a new day, or a prayer logged.
     var fajrAlarmSignature: String {
         guard isOnboarded, let today = try? calculator.prayerDay(containing: now, at: city.location, in: Self.saudi)

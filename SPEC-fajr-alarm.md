@@ -24,7 +24,7 @@ mode and Focus, with no further action, and the time follows the city and the se
    one fixed-date alarm per day for the next 14 prayer days, and tops the list up every time the app opens, the city
    changes or the setting changes. Someone who doesn't open the app for two weeks loses the alarm, and the settings
    screen shows until when it is set.
-4. **The alarm's buttons are Stop and Snooze (9 minutes).** AlarmKit gives one button besides Stop. Snooze matters
+4. **The alarm's buttons are Stop and Snooze (10 minutes by default; the user picks 5, 10, 15 or 20).** AlarmKit gives one button besides Stop. Snooze matters
    more for waking than logging, so «صلّيت» lives in a follow-up notification instead (5).
 5. **«صلّيت الفجر؟» notification.** On each alarm day, 20 minutes after the adhan (and only while that is before
    sunrise), a notification asks whether Fajr was prayed, with a «صلّيت» action that logs Fajr through the same code
@@ -112,3 +112,11 @@ The alarm plays the opening takbirs of the adhan at Masjid al-Haram (27.5 s,
 - Caveat: the muezzin's performer rights are not separately cleared.
 - AlarmKit plays it via `AlertSound.named("adhan-haram.caf")`; the fallback
   notification uses the same file. If the file is missing, both use the default sound.
+
+## Ringing screen (Meshari, 2026-12-19)
+
+- The ringing alarm's title is «حيّ على الفلاح» (`Words.fajrAlarmRingTitle`), for real and test alarms.
+- The snooze button says how long it waits: «غفوة 10 دقائق». Its text is white, because AlarmKit fills
+  the button with the tint colour (palm on palm showed a blank green pill).
+- The user picks the snooze length (5, 10, 15 or 20 minutes, default 10) under «مدة الغفوة». The length
+  is part of each alarm's id, so changing it replaces the scheduled alarms.

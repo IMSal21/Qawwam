@@ -9,8 +9,8 @@ final class FajrNotificationDelegate: NSObject, UIApplicationDelegate, UNUserNot
     func application(
         _ application: UIApplication, didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]?
     ) -> Bool {
-        let language: AppLanguage = Locale.preferredLanguages.first?.hasPrefix("en") == true ? .english : .arabic
-        FajrNotifications.registerCategory(words: Words(language))
+        let defaults = UserDefaults(suiteName: SharedStorage.appGroup) ?? .standard
+        FajrNotifications.registerCategory(words: Words(LanguageSetting.current(in: defaults)))
         UNUserNotificationCenter.current().delegate = self
         return true
     }

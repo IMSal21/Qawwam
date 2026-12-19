@@ -16,7 +16,8 @@ final class TodayStore {
     private let defaults: UserDefaults
     private let clock: @MainActor () -> Date
     private let calculator = PrayerTimesCalculator(settings: .ummAlQura)
-    let words: Words
+    /// The app's words, in the language chosen on the first onboarding step or in the settings.
+    private(set) var words: Words
     private(set) var firstDay: DayKey
     /// The city the times are worked out for: the one chosen in onboarding, or Riyadh until then.
     private(set) var city: City
@@ -33,14 +34,19 @@ final class TodayStore {
     private var pendingBackUp: Task<Void, Never>?
     /// The Fajr alarm setting and what is scheduled from it.
     let fajrAlarm: FajrAlarmController
+    /// Where iOS reads the app's languages (`AppleLanguages`), for its own text: permission prompts and the app's
+    /// name. Only the real app sets it, so tests and demo scenes leave the simulator's languages alone.
+    private let systemLanguages: UserDefaults?
 
     init(
         store: PrayerLogStore, defaults: UserDefaults, words: Words,
         clock: @escaping @MainActor () -> Date = { Date() },
         accountService: AccountService? = nil,
-        fajrAlarmScheduler: FajrAlarmScheduling = PreviewFajrAlarmScheduler()
+        fajrAlarmScheduler: FajrAlarmScheduling = PreviewFajrAlarmScheduler(),
+        systemLanguages: UserDefaults? = nil
     ) {
         self.store = store
+        self.systemLanguages = systemLanguages
         self.fajrAlarm = FajrAlarmController(defaults: defaults, scheduler: fajrAlarmScheduler)
         self.accountService = accountService
         self.account =
@@ -77,7 +83,7 @@ final class TodayStore {
     }
 
     var state: TodayState {
-        let key = StateKey(days: DaysKey(firstDay: firstDay, cityID: city.id, now: now), log: log)
+        let key = stateKey
         if let cached = cache.today, cached.key == key { return cached.value }
         let state = TodayState(log: log, days: days, words: words, city: words.cityName(city), now: now)
         cache.today = (key, state)
@@ -86,7 +92,7 @@ final class TodayStore {
 
     /// What the main screen adds to `state`: the sky, the arc, the action card and this week.
     var homeState: HomeState {
-        let key = StateKey(days: DaysKey(firstDay: firstDay, cityID: city.id, now: now), log: log)
+        let key = stateKey
         if let cached = cache.home, cached.key == key { return cached.value }
         let state = HomeState(log: log, days: days, words: words, now: now)
         cache.home = (key, state)
@@ -102,8 +108,7 @@ final class TodayStore {
 
     /// The farm screen for the current month, with `selected` (or today) on the day card.
     func farmState(selected: DayKey?) -> FarmScreenState {
-        let key = FarmKey(
-            state: StateKey(days: DaysKey(firstDay: firstDay, cityID: city.id, now: now), log: log), selected: selected)
+        let key = FarmKey(state: stateKey, selected: selected)
         if let cached = cache.farm[selected], cached.key == key { return cached.value }
         let state = FarmScreenState(log: log, days: days, words: words, now: now, selected: selected)
         // One entry per selected day; drop them all when the log or clock moves on.
@@ -122,7 +127,12 @@ final class TodayStore {
     }
 
     /// What the screen states depend on.
+    private var stateKey: StateKey {
+        StateKey(language: words.language, days: DaysKey(firstDay: firstDay, cityID: city.id, now: now), log: log)
+    }
+
     private struct StateKey: Equatable {
+        let language: AppLanguage
         let days: DaysKey
         let log: PrayerLog
     }
@@ -154,6 +164,16 @@ final class TodayStore {
             defaults.set(firstDay.description, forKey: Self.firstDayKey)
         }
         isOnboarded = true
+    }
+
+    /// Switches the app's language, from the first onboarding step or the settings. Saved in the App Group so
+    /// the widgets and notifications follow it. Every screen redraws in the new language and direction at once.
+    func setLanguage(_ language: AppLanguage) {
+        LanguageSetting.save(language, to: defaults)
+        guard language != words.language else { return }
+        words = Words(language)
+        // iOS's own text follows the app's languages from the next launch.
+        systemLanguages?.set([language.rawValue], forKey: "AppleLanguages")
     }
 
     /// Switches the city from the profile. The answers, first day and log stay as they are.
@@ -350,6 +370,6 @@ final class TodayStore {
         guard isOnboarded, let today = try? calculator.prayerDay(containing: now, at: city.location, in: Self.saudi)
         else { return "" }
         let logged = Prayer.allCases.filter { log.entry(for: $0, in: today) != nil }.map(\.rawValue)
-        return "\(city.id) \(DayKey(today)) \(logged)"
+        return "\(city.id) \(DayKey(today)) \(logged) \(words.language.rawValue)"
     }
 }

@@ -36,6 +36,11 @@ struct RootView: View {
         .onChange(of: store.log) { WidgetCenter.shared.reloadAllTimelines() }
         .onChange(of: store.city) { WidgetCenter.shared.reloadAllTimelines() }
         .onChange(of: store.isOnboarded) { WidgetCenter.shared.reloadAllTimelines() }
+        // A new language: the widgets and the notifications' «صلّيت» button switch with the app.
+        .onChange(of: store.words.language) {
+            WidgetCenter.shared.reloadAllTimelines()
+            FajrNotifications.registerCategory(words: store.words)
+        }
         // The farm widgets show a picture of the 3D farm; save a new one whenever the farm changes.
         // Rendering it runs a second 3D view, so wait until the screen is quiet (after the launch, or after the
         // palm grows when a prayer is logged), and skip it when the saved picture already shows this farm.

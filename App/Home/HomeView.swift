@@ -33,6 +33,8 @@ struct HomeView: View {
     static let tabBarRoom: CGFloat = 100
     /// The gap the camera leaves between the farm and the action card, so its front corner is never hidden.
     static let farmGap: CGFloat = 10
+    /// The farm view's bottom that the camera leaves empty: the part behind the action card, and the gap.
+    static let farmBottomInset: CGFloat = cardsOverlap + farmGap
 
     /// As tall as it can be while the whole week card, "الفناء بعد" line included, clears the tab bar.
     private var heroHeight: CGFloat {
@@ -50,15 +52,16 @@ struct HomeView: View {
     /// How far the farm reaches up behind the arc, and so how much of its top the camera leaves clear.
     static let arcOverlap: CGFloat = 44
 
-    /// With a palm open: from under the header down to where the action card starts, in the taller hero.
+    /// With a palm open: from under the header down to the hero's bottom, in the taller hero.
     private var openFarmHeight: CGFloat {
-        max(openHeroHeight - Self.cardsOverlap - Self.farmGap - (headerBottom + 2), 160)
+        max(openHeroHeight - (headerBottom + 2), 160 + Self.farmBottomInset)
     }
 
-    /// From under the arc's names down to where the action card starts.
+    /// From under the arc's names down to the hero's bottom, behind the action card's top. The camera keeps
+    /// the farm above the card, with a small gap.
     private var restingFarmHeight: CGFloat {
         let top = headerBottom + 2 + Self.arcHeight - Self.arcOverlap
-        return max(heroHeight - Self.cardsOverlap - Self.farmGap - top, 120)
+        return max(heroHeight - top, 120 + Self.farmBottomInset)
     }
 
     var body: some View {
@@ -126,7 +129,8 @@ struct HomeView: View {
                     .opacity(selectedDay == nil ? 1 : 0)
                 FarmSceneView(
                     plots: farm.plots, buildings: farm.buildings, selected: farm.selected.day, camera: $camera,
-                    turnOnly: true, focus: selectedDay, fitsFarm: true, topInset: Self.arcOverlap
+                    turnOnly: true, focus: selectedDay, fitsFarm: true, topInset: Self.arcOverlap,
+                    bottomInset: Self.farmBottomInset
                 ) { day in
                     selectedDay = day
                 }

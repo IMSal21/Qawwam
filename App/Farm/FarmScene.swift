@@ -49,7 +49,7 @@ final class FarmScene {
 
         if marksToday, let today = plots.first(where: \.isToday), let plot = plotEntities[today.day] {
             let pin = Self.pin()
-            pin.position = plot.position + [0, Self.pinHeight, 0]
+            pin.position = plot.position + [0, Self.palmTop(today.artName) + 0.3, 0]
             root.addChild(pin)
             todayPin = pin
             outline.append(pin.position + [0, 0.6, 0])
@@ -99,8 +99,15 @@ final class FarmScene {
         }
     }
 
-    /// How high the pin floats over today's plot: above a full-grown palm, so it never hides in the fronds.
-    static let pinHeight: Float = 2.45
+    /// How tall the palm in `artName` stands, from the tile, so the pin points at its top, whatever its stage.
+    /// The heights are the tops of the models `tools/farm-art` draws.
+    static func palmTop(_ artName: String) -> Float {
+        let heights: [Character: Float] = ["1": 0.18, "2": 0.28, "3": 0.34, "4": 0.65, "5": 1.19]
+        guard artName.hasPrefix("palm.stage"), let stage = artName.dropFirst("palm.stage".count).first,
+            let height = heights[stage]
+        else { return FarmModels.soilTop }
+        return FarmModels.soilTop + height
+    }
 
     /// A gold map pin, pointing down at today's palm, drawn unlit so it reads in any light.
     private static func pin() -> Entity {
@@ -172,21 +179,27 @@ final class FarmScene {
 
     // MARK: Layout
 
-    /// The farm's outline for `rows` rows of plots, matching the island `tools/farm-art` draws for them.
+    /// The farm's outline for `rows` rows of plots, matching the island `tools/farm-art` draws for them: each
+    /// band of its stepped side, as far out as it reaches, then the palms' and the buildings' tops.
     static func outline(rows: Int) -> [SIMD3<Float>] {
-        let front = z(row: rows - 1) + 1.15
-        let back: Float = -4.6
-        func corners(_ x: Float, _ near: Float, _ far: Float, _ y: Float) -> [SIMD3<Float>] {
-            [[-x, y, far], [x, y, far], [-x, y, near], [x, y, near]]
+        let front = z(row: rows - 1) + 1.1
+        let back: Float = -4.55
+        func corners(inset: Float, y: Float, x: Float = 4.3, near: Float? = nil, far: Float? = nil)
+            -> [SIMD3<Float>]
+        {
+            let x = x - inset
+            let near = (near ?? front) - inset
+            let far = (far ?? back) + inset
+            return [[-x, y, far], [x, y, far], [-x, y, near], [x, y, near]]
         }
-        return corners(4.35, front, back, 0)  // the island's top edge
-            + corners(3.1, front - 1.25, back + 1.25, -1.15)  // its narrower underside
-            + corners(3.9, z(row: rows - 1) + 0.5, -3.9, 2.1)  // the tops of the palms and buildings
+        let bands: [(y: Float, inset: Float)] = [
+            (0, -0.05), (-0.32, 0), (-0.36, 0.05), (-0.6, 0.12), (-0.66, 0.2), (-0.95, 0.55), (-1.15, 1.25),
+        ]
+        return bands.flatMap { corners(inset: $0.inset, y: $0.y) }
+            // Full-grown palms over the plots and the gate on the left edge, and the mosque's minaret, the tallest building, along the back.
+            + corners(inset: 0, y: 1.3, x: 4.1, near: z(row: rows - 1) + 0.5, far: -2.2)
+            + corners(inset: 0, y: 2.05, x: 3.9, near: -2.8, far: -4.1)
     }
-
-    /// Sunday on the right, as the mockup reads in Arabic.
-    static func x(column: Int) -> Float { Float(3 - column) * spacing }
-    static func z(row: Int) -> Float { Float(row - 2) * spacing + 0.5 }
 
     /// Where each building stands: along the back of the island, and the gate on the left edge.
     /// `tools/farm-art` keeps the island's shrubs and stones clear of these spots.

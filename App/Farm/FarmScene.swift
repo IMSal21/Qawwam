@@ -14,16 +14,25 @@ final class FarmScene {
     private(set) var artNames: [DayKey: String] = [:]
     private var selection: Entity?
     private var selectedDay: DayKey?
+    /// The day shown on its own, with the rest of the farm faded away. Nil shows the whole farm.
+    private var isolatedDay: DayKey?
     /// What the scene was built from, so it is rebuilt only when that changes.
     let signature: String
+    /// The points that outline the whole farm before it is turned: the island's top and underside, and a box
+    /// over the plots and buildings as tall as a full-grown palm. They come from the island's known size, not
+    /// from measuring the models, so the framing is the same on every device and before anything has grown.
+    let outline: [SIMD3<Float>]
+    /// The gold pin over today's palm, so it stands out at a glance on the main screen.
+    private(set) var todayPin: Entity?
 
     static let spacing: Float = 1.08
     static let tileSize: Float = 0.96
 
-    init(plots: [Plot], buildings: [Building]) {
+    init(plots: [Plot], buildings: [Building], marksToday: Bool = false) {
         signature = Self.signature(plots, buildings)
         let rows = (plots.map(\.position.row).max() ?? 4) + 1
         if let ground = FarmModels.ground(rows: rows) { root.addChild(ground) }
+        var outline = Self.outline(rows: rows)
 
         for plot in plots {
             let entity = Self.plotEntity(plot)
@@ -37,6 +46,15 @@ final class FarmScene {
             entity.position = Self.place(of: building)
             root.addChild(entity)
         }
+
+        if marksToday, let today = plots.first(where: \.isToday), let plot = plotEntities[today.day] {
+            let pin = Self.pin()
+            pin.position = plot.position + [0, Self.palmTop(today.artName) + 0.12, 0]
+            root.addChild(pin)
+            todayPin = pin
+            outline.append(pin.position + [0, Self.pinTop, 0])
+        }
+        self.outline = outline
     }
 
     /// Moves the bright gold outline to `day`.
@@ -49,6 +67,89 @@ final class FarmScene {
         frame.position.y = 0.005
         plot.addChild(frame)
         selection = frame
+    }
+
+    /// Fades out everything but `day`'s palm and its plot, so the camera's close-up shows them alone; nil
+    /// brings the whole farm back.
+    func isolate(_ day: DayKey?, duration: TimeInterval) {
+        guard day != isolatedDay else { return }
+        isolatedDay = day
+        let kept = day.flatMap { plotEntities[$0] }
+        for entity in root.children {
+            fade(entity, to: kept == nil || entity === kept ? 1 : 0, duration: duration)
+        }
+    }
+
+    private func fade(_ entity: Entity, to opacity: Float, duration: TimeInterval) {
+        let from = entity.components[OpacityComponent.self]?.opacity ?? 1
+        // The end value goes on the component, so it holds once the animation ends.
+        entity.components.set(OpacityComponent(opacity: opacity))
+        if opacity > 0 { entity.isEnabled = true }
+        let fade = FromToByAnimation<Float>(
+            from: from, to: opacity, duration: duration, timing: .easeInOut, bindTarget: .opacity)
+        if duration > 0, from != opacity, let animation = try? AnimationResource.generate(with: fade) {
+            entity.playAnimation(animation)
+        }
+        guard opacity == 0 else { return }
+        // Once gone, switch it off too, so it casts no shadow and can't be tapped.
+        let day = isolatedDay
+        Task { @MainActor [weak self, weak entity] in
+            try? await Task.sleep(for: .seconds(duration))
+            if let self, self.isolatedDay == day { entity?.isEnabled = false }
+        }
+    }
+
+    /// How tall the palm in `artName` stands, from the tile, so the pin points at its top, whatever its stage.
+    /// The heights are the tops of the models `tools/farm-art` draws.
+    static func palmTop(_ artName: String) -> Float {
+        let heights: [Character: Float] = ["1": 0.18, "2": 0.28, "3": 0.34, "4": 0.65, "5": 1.19]
+        guard artName.hasPrefix("palm.stage"), let stage = artName.dropFirst("palm.stage".count).first,
+            let height = heights[stage]
+        else { return FarmModels.soilTop }
+        return FarmModels.soilTop + height
+    }
+
+    /// A gold map pin, pointing down at today's palm, drawn unlit so it reads in any light. Its tip is at its
+    /// origin. It is about a plot tall, so it shows at a glance however far the camera is.
+    private static func pin() -> Entity {
+        let pin = Entity()
+        pin.name = "today-pin"
+        let gold = UnlitMaterial(color: UIColor(hex: 0xF2B632))
+        let point = ModelEntity(mesh: .generateCone(height: pinPoint, radius: 0.3), materials: [gold])
+        point.orientation = simd_quatf(angle: .pi, axis: [1, 0, 0])
+        point.position.y = pinPoint / 2
+        let head = ModelEntity(mesh: .generateSphere(radius: pinHead), materials: [gold])
+        head.position.y = pinPoint + pinHead * 0.55
+        let dot = ModelEntity(mesh: .generateSphere(radius: 0.17), materials: [UnlitMaterial(color: .white)])
+        dot.position = [0, head.position.y, pinHead * 0.72]
+        let face = Entity()
+        face.name = "face"
+        face.addChild(point)
+        face.addChild(head)
+        face.addChild(dot)
+        pin.addChild(face)
+        return pin
+    }
+
+    static let pinPoint: Float = 0.6
+    static let pinHead: Float = 0.4
+    /// From the pin's tip to the top of its head, at the top of its bob.
+    static let pinTop: Float = pinPoint + pinHead * 1.55 + 0.16
+
+    /// Bobs the pin gently up and down, forever. Not called with Reduce Motion.
+    func bobPin() {
+        guard let pin = todayPin else { return }
+        var up = pin.transform
+        up.translation.y += 0.16
+        let bob = FromToByAnimation<Transform>(
+            from: pin.transform, to: up, duration: 0.9, timing: .easeInOut, bindTarget: .transform,
+            repeatMode: .autoReverse)
+        if let animation = try? AnimationResource.generate(with: bob) { pin.playAnimation(animation) }
+    }
+
+    /// Keeps the pin's dot facing the camera as the farm turns, so it always reads as a pin.
+    func facePin(yaw: Float) {
+        todayPin?.findEntity(named: "face")?.orientation = simd_quatf(angle: -yaw, axis: [0, 1, 0])
     }
 
     /// Grows the palms in: all of them one after another on opening, or only those in `days`.
@@ -83,6 +184,28 @@ final class FarmScene {
     }
 
     // MARK: Layout
+
+    /// The farm's outline for `rows` rows of plots, matching the island `tools/farm-art` draws for them: each
+    /// band of its stepped side, as far out as it reaches, then the palms' and the buildings' tops.
+    static func outline(rows: Int) -> [SIMD3<Float>] {
+        let front = z(row: rows - 1) + 1.1
+        let back: Float = -4.55
+        func corners(inset: Float, y: Float, x: Float = 4.3, near: Float? = nil, far: Float? = nil)
+            -> [SIMD3<Float>]
+        {
+            let x = x - inset
+            let near = (near ?? front) - inset
+            let far = (far ?? back) + inset
+            return [[-x, y, far], [x, y, far], [-x, y, near], [x, y, near]]
+        }
+        let bands: [(y: Float, inset: Float)] = [
+            (0, -0.05), (-0.32, 0), (-0.36, 0.05), (-0.6, 0.12), (-0.66, 0.2), (-0.95, 0.55), (-1.15, 1.25),
+        ]
+        return bands.flatMap { corners(inset: $0.inset, y: $0.y) }
+            // Full-grown palms over the plots and the gate on the left edge, and the mosque's minaret, the tallest building, along the back.
+            + corners(inset: 0, y: 1.3, x: 4.1, near: z(row: rows - 1) + 0.5, far: -2.2)
+            + corners(inset: 0, y: 2.05, x: 3.9, near: -2.8, far: -4.1)
+    }
 
     /// Sunday on the right, as the mockup reads in Arabic.
     static func x(column: Int) -> Float { Float(3 - column) * spacing }

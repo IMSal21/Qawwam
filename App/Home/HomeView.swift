@@ -7,12 +7,62 @@ struct HomeView: View {
     let store: TodayStore
     @State private var camera = HomeView.startCamera
     @State private var selectedDay: DayKey?
+    /// Where the header ends, so an open palm's card sits just under it.
+    @State private var headerBottom: CGFloat = 150
+    /// The screen's height, and the cards' heights, so the hero shrinks on a shorter phone and the cards still
+    /// clear the tab bar.
+    @State private var screenHeight: CGFloat = 874
+    @State private var cardsHeight: CGFloat = 0
+    @State private var actionAndPrayersHeight: CGFloat = 0
     @State private var sheet: SheetItem?
     @State private var celebration: Celebration?
     @State private var celebrationTask: Task<Void, Never>?
 
     /// A little closer than the farm screen's camera, since the farm sits in a shorter space here.
-    static let startCamera = FarmCamera(yaw: -0.62, pitch: 0.62, zoom: 1.12)
+    static let startCamera = FarmCamera(yaw: -0.62, pitch: 0.55, zoom: 1.12)
+    /// The most the hero grows while a palm is open. The header stays and the day card sits under it, so the
+    /// hero grows to keep room for the palm below the card. The arc's 74 pt goes to the farm as well.
+    static let openGrowth: CGFloat = 150
+    static let arcHeight: CGFloat = 74
+    /// The hero's height on a tall phone; 450 pt pushed the cards under the tab bar. A shorter phone gets less.
+    static let tallestHero: CGFloat = 400
+    static let shortestHero: CGFloat = 300
+    /// How far the cards overlap the hero.
+    static let cardsOverlap: CGFloat = 30
+    /// From the screen's bottom edge to a little above the floating tab bar.
+    static let tabBarRoom: CGFloat = 100
+    /// The gap the camera leaves between the farm and the action card, so its front corner is never hidden.
+    static let farmGap: CGFloat = 10
+    /// The farm view's bottom that the camera leaves empty: the part behind the action card, and the gap.
+    static let farmBottomInset: CGFloat = cardsOverlap + farmGap
+
+    /// As tall as it can be while the whole week card, "الفناء بعد" line included, clears the tab bar.
+    private var heroHeight: CGFloat {
+        guard cardsHeight > 0 else { return Self.tallestHero }
+        let room = screenHeight - Self.tabBarRoom - (cardsHeight - Self.cardsOverlap)
+        return min(max(room, Self.shortestHero), Self.tallestHero)
+    }
+
+    /// With a palm open, as tall as it can be while the prayer row's times clear the tab bar.
+    private var openHeroHeight: CGFloat {
+        guard actionAndPrayersHeight > 0 else { return heroHeight + Self.openGrowth }
+        let room = screenHeight - Self.tabBarRoom - (actionAndPrayersHeight - Self.cardsOverlap)
+        return min(max(room, heroHeight), heroHeight + Self.openGrowth)
+    }
+    /// How far the farm reaches up behind the arc, and so how much of its top the camera leaves clear.
+    static let arcOverlap: CGFloat = 44
+
+    /// With a palm open: from under the header down to the hero's bottom, in the taller hero.
+    private var openFarmHeight: CGFloat {
+        max(openHeroHeight - (headerBottom + 2), 160 + Self.farmBottomInset)
+    }
+
+    /// From under the arc's names down to the hero's bottom, behind the action card's top. The camera keeps
+    /// the farm above the card, with a small gap.
+    private var restingFarmHeight: CGFloat {
+        let top = headerBottom + 2 + Self.arcHeight - Self.arcOverlap
+        return max(heroHeight - top, 120 + Self.farmBottomInset)
+    }
 
     var body: some View {
         let today = store.state
@@ -22,20 +72,28 @@ struct HomeView: View {
             VStack(spacing: 0) {
                 hero(today: today, home: home, words: words)
                 VStack(spacing: 10) {
-                    ActionCardView(action: home.action, ring: today.ring, stage: home.todayStage, words: words) {
-                        prayer in log(prayer, inCongregation: false)
+                    VStack(spacing: 10) {
+                        ActionCardView(action: home.action, ring: today.ring, stage: home.todayStage, words: words) {
+                            prayer in log(prayer, inCongregation: false)
+                        }
+                        // The prayers come first, so they are never under the tab bar when the screen opens.
+                        PrayerStripView(rows: today.rows) { prayer in sheet = SheetItem(prayer: prayer) }
                     }
-                    // The prayers come first, so they are never under the tab bar when the screen opens.
-                    PrayerStripView(rows: today.rows) { prayer in sheet = SheetItem(prayer: prayer) }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { actionAndPrayersHeight = $0 }
                     WeekCardView(home: home, words: words)
                 }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cardsHeight = $0 }
                 .padding(.horizontal, 16)
-                .padding(.top, -30)
+                .padding(.top, -Self.cardsOverlap)
                 // Room for the floating tab bar, which sits over the content.
                 .padding(.bottom, 110)
             }
         }
         .ignoresSafeArea(edges: .top)
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY + $0.safeAreaInsets.bottom } action: {
+            screenHeight = $0
+        }
+        .task { await focusForScreenshot() }
         .background(Theme.ground)
         .foregroundStyle(Theme.ink)
         .sheet(item: $sheet) { item in
@@ -58,37 +116,37 @@ struct HomeView: View {
             SkyView(sky: home.sky)
 
             VStack(spacing: 0) {
-                header(today, ink: ink)
+                header(today, farm: farm, ink: ink)
                     .padding(.top, 58)
                     .padding(.horizontal, 20)
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named("hero")).maxY } action: {
+                        headerBottom = $0
+                    }
                 SkyArcView(stops: home.stops, sunPosition: home.sunPosition, sky: home.sky)
-                    .frame(height: 74)
+                    .frame(height: selectedDay == nil ? Self.arcHeight : 0)
                     .padding(.top, 2)
+                    // Under the day card, the arc's labels would peek out; the close-up shows the palm alone.
+                    .opacity(selectedDay == nil ? 1 : 0)
                 FarmSceneView(
                     plots: farm.plots, buildings: farm.buildings, selected: farm.selected.day, camera: $camera,
-                    turnOnly: true
+                    turnOnly: true, focus: selectedDay, fitsFarm: true, topInset: Self.arcOverlap,
+                    bottomInset: Self.farmBottomInset
                 ) { day in
                     selectedDay = day
                 }
-                .frame(height: 220)
+                // At rest the farm reaches up behind the arc's lower half and down to the action card, and the
+                // camera frames all of it in the part under the arc's names. With a palm open the hero grows, and
+                // the farm with it, so the palm has room under the day card.
+                .frame(height: selectedDay == nil ? restingFarmHeight : openFarmHeight)
+                .padding(.top, selectedDay == nil ? -Self.arcOverlap : 0)
                 .brightness(home.sky == .night ? -0.22 : 0)
                 .onTapGesture(count: 2) { withAnimation(.easeOut(duration: 0.3)) { camera = Self.startCamera } }
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(farm.sceneLabel)
+                .accessibilityHint(words.swipeHint)
                 .accessibilityIdentifier("home-farm")
             }
 
-            HStack {
-                farmChip {
-                    Text("\(farm.palmsText) · ").foregroundStyle(Theme.ink)
-                    Text(farm.fruitText).foregroundStyle(Theme.fruitText)
-                }
-                Spacer()
-                farmChip { Text(words.swipeHint).foregroundStyle(Theme.muted) }
-            }
-            .padding(.horizontal, 14)
-            .frame(maxHeight: .infinity, alignment: .bottom)
-            .padding(.bottom, 42)
 
             if let celebration {
                 CelebrationView(celebration: celebration)
@@ -100,25 +158,38 @@ struct HomeView: View {
                 Color.black.opacity(0.001)
                     .onTapGesture { selectedDay = nil }
                     .accessibilityHidden(true)
-                DayCardView(card: farm.selected, store: store)
+                DayCardView(card: farm.selected)
                     .shadow(color: Theme.ink.opacity(0.2), radius: 14, y: 6)
                     .padding(.horizontal, 20)
-                    .padding(.top, 150)
-                    .transition(.opacity.combined(with: .move(edge: .bottom)))
+                    // Under the header, which stays in view (Meshari, 2026-12-18), and over where the arc was.
+                    .padding(.top, headerBottom + 20)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
                     .accessibilityAddTraits(.isModal)
             }
         }
-        .frame(height: 428)
+        // Top-aligned, so the header never moves: a centred frame would shift everything if the content ran
+        // taller than the hero.
+        .frame(height: selectedDay == nil ? heroHeight : openHeroHeight, alignment: .top)
+        .coordinateSpace(.named("hero"))
         .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 34, bottomTrailingRadius: 34))
-        .animation(.easeOut(duration: 0.25), value: selectedDay)
+        .animation(.easeOut(duration: 0.3).delay(selectedDay == nil ? 0 : 0.25), value: selectedDay)
     }
 
-    private func header(_ state: TodayState, ink: Color) -> some View {
+    private func header(_ state: TodayState, farm: FarmScreenState, ink: Color) -> some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(state.title).font(Theme.heading(30)).accessibilityAddTraits(.isHeader)
                 Text(state.dateLine).font(Theme.text(15, .semibold))
                 Text(state.gregorianLine).font(Theme.text(12)).opacity(0.8)
+                // The farm's count lives here, so nothing sits over the farm itself.
+                // Three pieces, so the dot sits between them in either direction.
+                HStack(spacing: 4) {
+                    Text(farm.palmsText)
+                    Text(verbatim: "·")
+                    Text(farm.fruitText)
+                }
+                .font(Theme.text(12, .semibold))
+                .padding(.top, 2)
             }
             .foregroundStyle(ink)
             Spacer()
@@ -133,13 +204,14 @@ struct HomeView: View {
         }
     }
 
-    private func farmChip(@ViewBuilder _ content: () -> some View) -> some View {
-        HStack(spacing: 0) { content() }
-            .font(Theme.text(12, .semibold))
-            .lineLimit(1)
-            .padding(.horizontal, 10)
-            .padding(.vertical, 4)
-            .background(.white.opacity(0.88), in: .rect(cornerRadius: 12))
+    /// `-FalahFocus today` flies to today's palm after the farm has drawn, for the UI tests' screenshots.
+    /// Debug builds only.
+    private func focusForScreenshot() async {
+        #if DEBUG
+            guard UserDefaults.standard.string(forKey: "FalahFocus") == "today" else { return }
+            try? await Task.sleep(for: .seconds(2))
+            selectedDay = store.farmState(selected: nil).selected.day
+        #endif
     }
 
     // MARK: Logging

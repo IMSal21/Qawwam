@@ -25,22 +25,35 @@ struct FarmSceneView: View {
     let selected: DayKey
     @Binding var camera: FarmCamera
     var turnOnly = false
+    /// A day to fly the camera to, close up on its palm. Nil flies back to the whole farm.
+    var focus: DayKey? = nil
+    /// Frames the whole farm, however many rows it has, in the view below `topInset` points, instead of
+    /// looking from a fixed distance. The zoom then scales that framing, 1 being the whole farm.
+    var fitsFarm = false
+    var topInset: CGFloat = 0
+    /// How much of the view's bottom the farm stays out of, where cards overlap it. Anything that strays there
+    /// is tucked under the cards instead of cut off flat at the view's edge.
+    var bottomInset: CGFloat = 0
     let onSelect: (DayKey) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var box = SceneBox()
     @State private var dragStart: CGSize = .zero
     @State private var zoomStart: Float?
+    @State private var size: CGSize = .zero
 
     var body: some View {
         RealityView { content in
             content.camera = .virtual
-            let scene = FarmScene(plots: plots, buildings: buildings)
+            let scene = FarmScene(plots: plots, buildings: buildings, marksToday: fitsFarm)
             scene.select(selected)
             scene.root.orientation = simd_quatf(angle: camera.yaw, axis: [0, 1, 0])
             content.add(scene.root)
             box.scene = scene
-            if !reduceMotion { scene.grow() }
+            if !reduceMotion {
+                scene.grow()
+                scene.bobPin()
+            }
 
             for light in Self.lights() { content.add(light) }
 
@@ -54,15 +67,18 @@ struct FarmSceneView: View {
             if scene.signature != FarmScene.signature(plots, buildings) {
                 let before = scene.artNames
                 content.remove(scene.root)
-                scene = FarmScene(plots: plots, buildings: buildings)
+                scene = FarmScene(plots: plots, buildings: buildings, marksToday: fitsFarm)
                 content.add(scene.root)
                 box.scene = scene
+                if !reduceMotion { scene.bobPin() }
                 let grew = Set(scene.artNames.filter { before[$0.key] != $0.value }.keys)
                 if !reduceMotion && !grew.isEmpty { scene.grow(only: grew, from: 0.55) }
             }
             scene.select(selected)
+            scene.isolate(focus, duration: reduceMotion ? 0 : Self.flight)
             scene.root.orientation = simd_quatf(angle: camera.yaw, axis: [0, 1, 0])
-            if let lens = box.lens { Self.place(lens, camera: camera) }
+            scene.facePin(yaw: camera.yaw)
+            if let lens = box.lens { placeLens(lens, in: scene) }
         }
         .gesture(
             SpatialTapGesture()
@@ -93,6 +109,7 @@ struct FarmSceneView: View {
                 }
                 .onEnded { _ in zoomStart = nil }
         )
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
     }
 
     /// A warm key light with soft shadows, which give the farm its depth, and a cool fill.
@@ -108,12 +125,103 @@ struct FarmSceneView: View {
         return [key, fill]
     }
 
+    /// How close the camera comes to a focused palm, as a zoom. The main screen makes the farm taller while a
+    /// palm is open, so at this zoom a full-grown palm and its plot fill the space under the day card.
+    static let focusZoom: Float = 3.1
+    static let flight: TimeInterval = 0.7
+
+    /// Places the camera, flying it smoothly when the focus changes. While a flight runs, other updates leave
+    /// the camera alone so it doesn't jump.
+    private func placeLens(_ lens: PerspectiveCamera, in scene: FarmScene) {
+        let transform: Transform
+        if let focus, let plot = scene.plotEntities[focus] {
+            // Aim well above the plot, so the plot sits low in the frame and a full-grown palm fits under the
+            // header and the day card.
+            transform = Self.transform(
+                target: plot.position(relativeTo: nil) + [0, 1.28, 0], zoom: Self.focusZoom, pitch: camera.pitch)
+        } else if fitsFarm, size.height > topInset + bottomInset + 20 {
+            transform = fitting(scene)
+        } else {
+            transform = Self.transform(target: [0, 0, -0.4], zoom: camera.zoom, pitch: camera.pitch)
+        }
+        if focus != box.focused {
+            box.focused = focus
+            if reduceMotion {
+                lens.transform = transform
+            } else {
+                lens.move(to: transform, relativeTo: nil, duration: Self.flight, timingFunction: .easeInOut)
+                box.flyingUntil = Date().addingTimeInterval(Self.flight)
+            }
+            return
+        }
+        if Date() < box.flyingUntil { return }
+        lens.transform = transform
+    }
+
+    /// The whole farm in the view below `topInset`, centred there, at any turn. The farm's outline is turned
+    /// as the farm is and projected through the lens, so the near edge, which perspective makes larger, is
+    /// allowed for, and the farm fills the space whichever way it faces. The zoom scales the result.
+    private func fitting(_ scene: FarmScene) -> Transform {
+        let points = scene.outline.map { scene.root.orientation.act($0) }
+        let centre = points.reduce(.zero, +) / Float(points.count)
+        let pitch = camera.pitch
+        let tanV = tan(Float(20 * Double.pi / 180))
+        let tanH = tanV * Float(size.width / size.height)
+        // The part of the view between the insets, in the lens's -1...1 units, less a small margin.
+        let regionTop = 1 - 2 * Float(topInset / size.height)
+        let regionBottom = -1 + 2 * Float(bottomInset / size.height)
+        let regionSpan = (regionTop - regionBottom) * 0.95
+        let forward = -SIMD3<Float>(0, sin(pitch), cos(pitch))
+        let up = SIMD3<Float>(0, cos(pitch), -sin(pitch))
+        let right = SIMD3<Float>(1, 0, 0)
+        func spread(_ distance: Float) -> (low: Float, high: Float, wide: Float) {
+            let eye = centre - forward * distance
+            var low = Float.infinity
+            var high = -Float.infinity
+            var wide: Float = 0
+            for point in points {
+                let offset = point - eye
+                let depth = max(simd_dot(offset, forward), 0.01)
+                let y = simd_dot(offset, up) / depth / tanV
+                low = min(low, y)
+                high = max(high, y)
+                wide = max(wide, abs(simd_dot(offset, right) / depth / tanH))
+            }
+            return (low, high, wide)
+        }
+        // The nearest distance at which the farm fits the region's height and the view's width.
+        var near: Float = 2
+        var far: Float = 80
+        for _ in 0..<24 {
+            let middle = (near + far) / 2
+            let (low, high, wide) = spread(middle)
+            if high - low <= regionSpan && wide <= 0.96 { far = middle } else { near = middle }
+        }
+        let distance = far / (camera.zoom / Self.homeZoom)
+        // Slide the aim so the farm's middle sits in the region's middle.
+        let (low, high, _) = spread(distance)
+        let shift = ((low + high) / 2 - (regionTop + regionBottom) / 2) * distance * tanV
+        return Self.transform(target: centre + up * shift, distance: distance, pitch: pitch)
+    }
+
+    /// The main screen's starting zoom, which `fitsFarm` treats as "the whole farm".
+    static let homeZoom: Float = 1.12
+
+    /// The camera looks at `target` from a distance set by the zoom and a height set by the tilt.
+    static func transform(target: SIMD3<Float>, zoom: Float, pitch: Float) -> Transform {
+        transform(target: target, distance: 16.5 / zoom, pitch: pitch)
+    }
+
+    static func transform(target: SIMD3<Float>, distance: Float, pitch: Float) -> Transform {
+        let eye = target + [0, sin(pitch) * distance, cos(pitch) * distance]
+        let lens = Entity()
+        lens.look(at: target, from: eye, relativeTo: nil)
+        return lens.transform
+    }
+
     /// The camera looks at the middle of the farm from a distance set by the zoom and a height set by the tilt.
     static func place(_ lens: PerspectiveCamera, camera: FarmCamera) {
-        let distance = 16.5 / camera.zoom
-        let target: SIMD3<Float> = [0, 0, -0.4]
-        let eye = target + [0, sin(camera.pitch) * distance, cos(camera.pitch) * distance]
-        lens.look(at: target, from: eye, relativeTo: nil)
+        lens.transform = transform(target: [0, 0, -0.4], zoom: camera.zoom, pitch: camera.pitch)
     }
 }
 
@@ -122,4 +230,7 @@ struct FarmSceneView: View {
 final class SceneBox {
     var scene: FarmScene?
     var lens: PerspectiveCamera?
+    /// The day the camera is on, and when its flight there ends.
+    var focused: DayKey?
+    var flyingUntil = Date.distantPast
 }

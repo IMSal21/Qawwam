@@ -6,7 +6,7 @@ extension Words {
     public func growsTo(stage: Int, points: Int) -> String {
         pick(
             "تكبر نخلتك للمرحلة \(number(stage)) · +\(number(points))",
-            "Your palm grows to stage \(number(stage)) · +\(number(points))")
+            "Grows to stage \(number(stage)) · +\(number(points))")
     }
 
     /// The message after logging a prayer: "نمت نخلتك! المرحلة 3 من 5".

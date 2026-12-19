@@ -14,15 +14,15 @@ from mesh import Mesh, mix, rot_x, rot_y, rot_z, shade
 
 # -- Palette ----------------------------------------------------------------------------------
 
-LEAF = [0x468A58, 0x52955F, 0x5FA166, 0x3E7E50]
-LEAF_YOUNG = 0x7FAE66
+LEAF = [0x3F9A4C, 0x4FAA57, 0x63B85A, 0x34833F]
+LEAF_YOUNG = 0x86C46A
 LEAF_DRY = [0xB49A5E, 0xA68A52, 0x9C8A55, 0xC2A970]
-RACHIS = 0x8FA25A
+RACHIS = 0x9DBA5E
 RACHIS_DRY = 0x9E8452
 TRUNK = [0x8A6542, 0x9C7650, 0x7B5838]
 TRUNK_DRY = [0x8C7A66, 0x9A8873, 0x7E6E5B]
 FIBRE = 0x5E4630
-DATE_COLORS = [0xE39A2C, 0xD77A24, 0xC4561E, 0xEBB03C]
+DATE_COLORS = [0xF39A35, 0xE8842A, 0xD8742A, 0xF5B347]
 DATE_STALK = 0xE0A93A
 
 SOIL_WET = 0x6F4A2F
@@ -35,6 +35,8 @@ DRY = 0xC9B48D
 DRY_BERM = 0xBBA27C
 CRACK = 0x8C7558
 WATER = 0x5FA4B0
+GOLD = 0xE9B949
+GOLD_SIDE = 0xC9962E
 
 MUD = 0xD4AC7C
 MUD_LIGHT = 0xE0BE92
@@ -159,7 +161,7 @@ def dates(m: Mesh, at, radius, count, seed, drop=0.16):
             ang = j * 2.4
             pos = hang + [math.cos(ang) * spread, yy, math.sin(ang) * spread]
             color = DATE_COLORS[int(r.integers(0, len(DATE_COLORS)))]
-            m.gem(color, 0.03, center=pos, stretch=1.4, rough=0.45, detail=0)
+            m.gem(color, 0.034, center=pos, stretch=1.35, rough=0.45, detail=0)
 
 
 def mound(m: Mesh, color, radius=0.17, height=0.06, seed=0):
@@ -208,21 +210,21 @@ def palm(stage: int, wilted=False, fruit=False) -> Mesh:
                   seed=seed, dry=wilted, ragged=0.25 if wilted else 0.0, young_spears=0 if wilted else 2)
         return _lean(m, wilted)
     if stage == 4:
-        top = trunk(m, 0.4, 0.075, 6, seed, dry=wilted)
+        top = trunk(m, 0.46, 0.078, 6, seed, dry=wilted)
         with m.at(top):
-            crown(m, 11, 0.46, 0.1,
+            crown(m, 11, 0.44, 0.12,
                   [(0.55, 0.45, 1.35, 1.0), (0.45, 0.95, 1.05, 0.88)] if not wilted else
                   [(0.55, -0.2, 1.3, 0.95), (0.45, 0.2, 1.6, 0.85)],
                   seed=seed, dry=wilted, ragged=0.3 if wilted else 0.0, young_spears=0 if wilted else 2)
         return _lean(m, wilted)
     # Stage 5: a full palm.
-    top = trunk(m, 0.82, 0.08, 10, seed, dry=wilted, lean=0.04)
+    top = trunk(m, 0.95, 0.085, 10, seed, dry=wilted, lean=0.04)
     with m.at(top):
-        crown(m, 19, 0.6, 0.13,
+        crown(m, 16, 0.5, 0.15,
               [(0.4, 0.3, 1.75, 1.0), (0.35, 0.8, 1.45, 0.92), (0.25, 1.2, 1.0, 0.78)],
               seed=seed, dry=wilted)
         if fruit:
-            dates(m, np.zeros(3) + [0, -0.05, 0], 0.2, 6, seed, drop=0.2)
+            dates(m, np.zeros(3) + [0, -0.05, 0], 0.16, 4, seed, drop=0.2)
     return m
 
 
@@ -259,8 +261,9 @@ def tile(kind: str) -> Mesh:
                   detail=0)
         return m
     dry = kind == "dry"
-    berm_top = DRY_BERM if dry else BERM
-    berm_side = shade(DRY_BERM, 0.88) if dry else BERM_SIDE
+    fruit = kind == "fruit"
+    berm_top = DRY_BERM if dry else GOLD if fruit else BERM
+    berm_side = shade(DRY_BERM, 0.88) if dry else GOLD_SIDE if fruit else BERM_SIDE
     floor = DRY if dry else SOIL_WET
     inner = h - 0.075
     base = h - 0.13
@@ -635,7 +638,7 @@ def all_assets() -> dict[str, Mesh]:
     assets["building.courtyard"] = courtyard()
     assets["building.gate"] = gate()
     assets["building.mosque"] = mosque()
-    for kind in ("soil", "dry", "unused"):
+    for kind in ("soil", "fruit", "dry", "unused"):
         assets[f"tile.{kind}"] = tile(kind)
     for rows in (5, 6):
         assets[f"ground.rows{rows}"] = island(rows)

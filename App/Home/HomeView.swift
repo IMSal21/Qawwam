@@ -9,30 +9,56 @@ struct HomeView: View {
     @State private var selectedDay: DayKey?
     /// Where the header ends, so an open palm's card sits just under it.
     @State private var headerBottom: CGFloat = 150
+    /// The screen's height, and the cards' heights, so the hero shrinks on a shorter phone and the cards still
+    /// clear the tab bar.
+    @State private var screenHeight: CGFloat = 874
+    @State private var cardsHeight: CGFloat = 0
+    @State private var actionAndPrayersHeight: CGFloat = 0
     @State private var sheet: SheetItem?
     @State private var celebration: Celebration?
     @State private var celebrationTask: Task<Void, Never>?
 
     /// A little closer than the farm screen's camera, since the farm sits in a shorter space here.
     static let startCamera = FarmCamera(yaw: -0.62, pitch: 0.55, zoom: 1.12)
-    /// How much taller the hero gets while a palm is open. The header stays and the day card sits under it, so
-    /// the hero grows to keep room for the palm below the card. The arc's 74 pt goes to the farm as well.
+    /// The most the hero grows while a palm is open. The header stays and the day card sits under it, so the
+    /// hero grows to keep room for the palm below the card. The arc's 74 pt goes to the farm as well.
     static let openGrowth: CGFloat = 150
     static let arcHeight: CGFloat = 74
-    /// As tall as it can be while the week card, and the prayer row with a palm open, clear the tab bar on an
-    /// iPhone 18 Pro with the adhan clock above the action card. 450 pt was too tall.
-    static let heroHeight: CGFloat = 400
+    /// The hero's height on a tall phone; 450 pt pushed the cards under the tab bar. A shorter phone gets less.
+    static let tallestHero: CGFloat = 400
+    static let shortestHero: CGFloat = 300
+    /// How far the cards overlap the hero.
+    static let cardsOverlap: CGFloat = 30
+    /// From the screen's bottom edge to a little above the floating tab bar.
+    static let tabBarRoom: CGFloat = 100
+    /// The gap the camera leaves between the farm and the action card, so its front corner is never hidden.
+    static let farmGap: CGFloat = 10
+
+    /// As tall as it can be while the whole week card, "الفناء بعد" line included, clears the tab bar.
+    private var heroHeight: CGFloat {
+        guard cardsHeight > 0 else { return Self.tallestHero }
+        let room = screenHeight - Self.tabBarRoom - (cardsHeight - Self.cardsOverlap)
+        return min(max(room, Self.shortestHero), Self.tallestHero)
+    }
+
+    /// With a palm open, as tall as it can be while the prayer row's times clear the tab bar.
+    private var openHeroHeight: CGFloat {
+        guard actionAndPrayersHeight > 0 else { return heroHeight + Self.openGrowth }
+        let room = screenHeight - Self.tabBarRoom - (actionAndPrayersHeight - Self.cardsOverlap)
+        return min(max(room, heroHeight), heroHeight + Self.openGrowth)
+    }
     /// How far the farm reaches up behind the arc, and so how much of its top the camera leaves clear.
     static let arcOverlap: CGFloat = 44
 
     /// With a palm open: from under the header down to where the action card starts, in the taller hero.
     private var openFarmHeight: CGFloat {
-        max(Self.heroHeight + Self.openGrowth - 30 - (headerBottom + 2), 200)
+        max(openHeroHeight - Self.cardsOverlap - Self.farmGap - (headerBottom + 2), 160)
     }
 
     /// From under the arc's names down to where the action card starts.
     private var restingFarmHeight: CGFloat {
-        max(Self.heroHeight - 30 - (headerBottom + 2 + Self.arcHeight - Self.arcOverlap), 140)
+        let top = headerBottom + 2 + Self.arcHeight - Self.arcOverlap
+        return max(heroHeight - Self.cardsOverlap - Self.farmGap - top, 120)
     }
 
     var body: some View {
@@ -43,20 +69,27 @@ struct HomeView: View {
             VStack(spacing: 0) {
                 hero(today: today, home: home, words: words)
                 VStack(spacing: 10) {
-                    ActionCardView(action: home.action, ring: today.ring, stage: home.todayStage, words: words) {
-                        prayer in log(prayer, inCongregation: false)
+                    VStack(spacing: 10) {
+                        ActionCardView(action: home.action, ring: today.ring, stage: home.todayStage, words: words) {
+                            prayer in log(prayer, inCongregation: false)
+                        }
+                        // The prayers come first, so they are never under the tab bar when the screen opens.
+                        PrayerStripView(rows: today.rows) { prayer in sheet = SheetItem(prayer: prayer) }
                     }
-                    // The prayers come first, so they are never under the tab bar when the screen opens.
-                    PrayerStripView(rows: today.rows) { prayer in sheet = SheetItem(prayer: prayer) }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { actionAndPrayersHeight = $0 }
                     WeekCardView(home: home, words: words)
                 }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cardsHeight = $0 }
                 .padding(.horizontal, 16)
-                .padding(.top, -30)
+                .padding(.top, -Self.cardsOverlap)
                 // Room for the floating tab bar, which sits over the content.
                 .padding(.bottom, 110)
             }
         }
         .ignoresSafeArea(edges: .top)
+        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY + $0.safeAreaInsets.bottom } action: {
+            screenHeight = $0
+        }
         .task { await focusForScreenshot() }
         .background(Theme.ground)
         .foregroundStyle(Theme.ink)
@@ -132,7 +165,7 @@ struct HomeView: View {
         }
         // Top-aligned, so the header never moves: a centred frame would shift everything if the content ran
         // taller than the hero.
-        .frame(height: selectedDay == nil ? Self.heroHeight : Self.heroHeight + Self.openGrowth, alignment: .top)
+        .frame(height: selectedDay == nil ? heroHeight : openHeroHeight, alignment: .top)
         .coordinateSpace(.named("hero"))
         .clipShape(UnevenRoundedRectangle(bottomLeadingRadius: 34, bottomTrailingRadius: 34))
         .animation(.easeOut(duration: 0.3).delay(selectedDay == nil ? 0 : 0.25), value: selectedDay)

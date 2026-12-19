@@ -198,10 +198,26 @@ final class FarmScene {
             let far = (far ?? back) + inset
             return [[-x, y, far], [x, y, far], [-x, y, near], [x, y, near]]
         }
+        // Each band is a rectangle with rounded corners, as `rounded_rect` draws it; following the corners' curve
+        // rather than their square tips lets the camera come a little closer.
+        func band(inset: Float, y: Float) -> [SIMD3<Float>] {
+            let x0 = -4.3 + inset, x1 = 4.3 - inset, z0 = back + inset, z1 = front - inset
+            let radius = max(0.02, 0.6 - inset)
+            let centres: [(Float, Float, Float)] = [
+                (x1 - radius, z1 - radius, 0), (x0 + radius, z1 - radius, 90), (x0 + radius, z0 + radius, 180),
+                (x1 - radius, z0 + radius, 270),
+            ]
+            return centres.flatMap { cx, cz, start in
+                (0...4).map { step -> SIMD3<Float> in
+                    let angle = (start + Float(step) * 22.5) * .pi / 180
+                    return [cx + cos(angle) * radius, y, cz + sin(angle) * radius]
+                }
+            }
+        }
         let bands: [(y: Float, inset: Float)] = [
             (0, -0.05), (-0.32, 0), (-0.36, 0.05), (-0.6, 0.12), (-0.66, 0.2), (-0.95, 0.55), (-1.15, 1.25),
         ]
-        return bands.flatMap { corners(inset: $0.inset, y: $0.y) }
+        return bands.flatMap { band(inset: $0.inset, y: $0.y) }
             // Full-grown palms over the plots.
             + corners(inset: 0, y: 1.35, x: 3.8, near: z(row: rows - 1) + 0.5, far: -2.2)
     }

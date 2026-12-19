@@ -32,7 +32,7 @@ struct HomeView: View {
     /// From the screen's bottom edge to a little above the floating tab bar.
     static let tabBarRoom: CGFloat = 100
     /// The gap the camera leaves between the farm and the action card, so its front corner is never hidden.
-    static let farmGap: CGFloat = 10
+    static let farmGap: CGFloat = 4
     /// The farm view's bottom that the camera leaves empty: the part behind the action card, and the gap.
     static let farmBottomInset: CGFloat = cardsOverlap + farmGap
 
@@ -50,7 +50,7 @@ struct HomeView: View {
         return min(max(room, heroHeight), heroHeight + Self.openGrowth)
     }
     /// The little the camera leaves clear at the farm's top, under the header.
-    static let farmTopInset: CGFloat = 6
+    static let farmTopInset: CGFloat = 2
 
     /// With a palm open: from under the header down to the hero's bottom, in the taller hero.
     private var openFarmHeight: CGFloat {
@@ -115,10 +115,14 @@ struct HomeView: View {
             SkyView(sky: home.sky)
 
             // Behind the farm, so at midday the sun sits over the island's back, and hidden while a palm is open.
-            SunView(sunPosition: home.sunPosition, sky: home.sky)
-                .frame(height: SunView.height)
-                .padding(.top, headerBottom + 4)
-                .opacity(selectedDay == nil ? 1 : 0)
+            // In the header's empty corner beside the dates, so it never sits behind the palms.
+            HStack {
+                Spacer()
+                SunView(sunPosition: home.sunPosition, sky: home.sky)
+                    .frame(width: SunView.width, height: SunView.height)
+            }
+            .padding(.horizontal, 14)
+            .padding(.top, max(headerBottom - SunView.height, 0))
 
             VStack(spacing: 0) {
                 header(today, farm: farm, ink: ink)

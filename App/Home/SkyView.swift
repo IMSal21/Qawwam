@@ -27,8 +27,8 @@ struct SkyView: View {
     }
 }
 
-/// The sun crossing the sky behind the farm, from Fajr's side to Isha's in the reading direction, where the
-/// time of day is; the moon at night. The prayers' names and times are in the cards below, so the sky shows
+/// The sun crossing a little sky in the header's empty corner, beside the dates and clear of the farm, from
+/// Fajr's side to Isha's in the reading direction, where the time of day is; the moon at night. The prayers' names and times are in the cards below, so the sky shows
 /// only the sun (Meshari, 2026-12-19).
 struct SunView: View {
     let sunPosition: Double
@@ -43,7 +43,7 @@ struct SunView: View {
                     Image(systemName: "moon.fill")
                         .font(.system(size: 22))
                         .foregroundStyle(Color(hex: 0xF6E9C4))
-                        .position(x: x(4.15, width: width), y: 16)
+                        .position(x: x(4, width: width), y: 30)
                 } else {
                     let sun = point(sunPosition, width: width)
                     Circle().fill(Color(hex: 0xF7C65A).opacity(0.3)).frame(width: 34, height: 34)
@@ -59,17 +59,19 @@ struct SunView: View {
         .accessibilityHidden(true)
     }
 
-    /// How tall the sun's path is: low at either end, highest at its middle.
-    static let height: CGFloat = 60
+    /// The sun's little sky: narrow enough to stay clear of the longest Hijri date, as tall as the header's
+    /// lines under the streak. Its path is low at either end and highest at its middle.
+    static let width: CGFloat = 130
+    static let height: CGFloat = 58
 
     private func x(_ position: Double, width: CGFloat) -> CGFloat {
-        let inset: CGFloat = 30
+        let inset: CGFloat = 17
         let along = inset + CGFloat(position) * (width - inset * 2) / 4
         return direction == .rightToLeft ? width - along : along
     }
 
     private func point(_ position: Double, width: CGFloat) -> CGPoint {
-        let rise = sin(min(max(position, 0), 4) / 4 * .pi) * 34
-        return CGPoint(x: x(position, width: width), y: 50 - rise)
+        let rise = sin(min(max(position, 0), 4) / 4 * .pi) * 28
+        return CGPoint(x: x(position, width: width), y: 44 - rise)
     }
 }

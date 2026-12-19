@@ -170,7 +170,7 @@ struct FarmSceneView: View {
         // The part of the view between the insets, in the lens's -1...1 units, less a small margin.
         let regionTop = 1 - 2 * Float(topInset / size.height)
         let regionBottom = -1 + 2 * Float(bottomInset / size.height)
-        let regionSpan = (regionTop - regionBottom) * 0.95
+        let regionSpan = (regionTop - regionBottom) * 0.985
         let forward = -SIMD3<Float>(0, sin(pitch), cos(pitch))
         let up = SIMD3<Float>(0, cos(pitch), -sin(pitch))
         let right = SIMD3<Float>(1, 0, 0)

@@ -220,7 +220,7 @@ private func mockupScene() -> (PrayerLog, [PrayerDay], Date) {
         #expect(state.week.last?.isToday == true)
         #expect(state.week.last?.segments == state.ring)
         #expect(state.week.dropLast().allSatisfy { $0.segments == Array(repeating: .onTime, count: 5) })
-        #expect(state.streakHint == "بلا صلاة فائتة")
+        #expect(state.streakHint == "كل صلاة مسجّلة")
     }
 
     @Test func daysBeforeTheFirstDayHaveNoDots() {

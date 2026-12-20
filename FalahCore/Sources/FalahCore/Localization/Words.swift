@@ -49,7 +49,8 @@ public struct Words: Sendable {
         case .due: pick("حان وقتها", "Time to pray")
         case .prayed(.onTime): pick("في وقتها", "On time")
         case .prayed(.late): pick("متأخرة", "Late")
-        case .missed: pick("فائتة", "Missed")
+        // Not "فائتة": a past prayer with no log reads as not logged (Meshari, 2026-12-19).
+        case .missed: pick("لم تُسجَّل", "Not logged")
         }
     }
 

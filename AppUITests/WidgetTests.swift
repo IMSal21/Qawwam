@@ -42,7 +42,7 @@ final class WidgetTests: XCTestCase {
         XCTAssertTrue(element(app, containing: "بعد").exists)
         XCTAssertTrue(element(app, containing: "نخلة اليوم").exists)
         XCTAssertTrue(element(app, containing: "صلِّ العصر لتكبر نخلتك").exists)
-        XCTAssertTrue(element(app, containing: "بلا صلاة فائتة").exists)
+        XCTAssertTrue(element(app, containing: "كل صلاة مسجّلة").exists)
         XCTAssertTrue(element(app, containing: "1448 هـ").exists)
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "صلّيت العصر")).count >= 2)
         keepScreenshot(app, name: "widgets-ar")

@@ -31,7 +31,7 @@ Status: **approved by Meshari, 2026-11-28** (settings section with the city row 
 - "هذا الأسبوع" and the Hijri range "28 جمادى الأولى – 4 جمادى الآخرة".
 - Seven columns, Sunday to Saturday, each with five small bars coloured by prayer status: on time, late, missed, due (light green), not yet (grey). Today's name is "اليوم" in bold.
 - Each day reads out as one line, e.g. "اليوم: الفجر في وقتها، الظهر متأخرة، العصر حان وقتها" or "الأربعاء: لم يأت بعد".
-- A legend: في وقتها، متأخرة، فائتة، لم يحن.
+- A legend: في وقتها، متأخرة، لم تُسجَّل، لم يحن. A past prayer with no log reads "لم تُسجَّل", never "فائتة" (Meshari, 2026-12-19).
 
 **Badges** ("الأوسمة"): five circles, 3, 7, 30, 40, 100, each with its building's name. Earned ones are gold. Each reads out, e.g. "وسام 30 يوماً: بعد 18 يوماً، يفتح الفناء" or "وسام 3 أيام: حصلت عليه، فتح البئر".
 

@@ -29,7 +29,7 @@ Status: **approved by Meshari, 2026-11-15**
 
 **Five prayer rows**
 - The name (الجمعة on Fridays) and its time.
-- A status pill: في وقتها, متأخرة, حان وقتها · حتى 5:09 م, قادمة, فائتة.
+- A status pill: في وقتها, متأخرة, حان وقتها · حتى 5:09 م, قادمة, لم تُسجَّل (never "فائتة", Meshari, 2026-12-19).
 - **Due:** a big صلّيت button and an "في جماعة" checkbox.
 - **Prayed:** a تراجع (undo) button and a congregation toggle. A late prayer offers "صلّيتها في وقتها". A prayer logged late and switched to on time offers "أعدها متأخرة".
 - **Upcoming:** "يبدأ 5:09 م".

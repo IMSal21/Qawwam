@@ -48,8 +48,10 @@ public struct TodayState: Equatable, Sendable {
         let todayScore = score.days.last { $0.day == key }
 
         title = words.today
-        dateLine = "\(words.weekday(key)) \(words.hijri(HijriDate(key)))"
-        gregorianLine = "\(words.gregorian(key)) · \(city)"
+        // The header shows the calendar day, which turns at midnight, even while the prayer day runs to Fajr.
+        let calendarDay = DayKey(calendarDayOf: now)
+        dateLine = "\(words.weekday(calendarDay)) \(words.hijri(HijriDate(calendarDay)))"
+        gregorianLine = "\(words.gregorian(calendarDay)) · \(city)"
         streakText = words.days(score.currentStreak)
         ring = FarmBuilder.ring(log, for: day, at: now)
         let prayed = todayScore?.prayedCount ?? 0
@@ -83,7 +85,7 @@ public struct TodayState: Equatable, Sendable {
         }
     }
 
-    private static func row(
+    static func row(
         _ prayer: Prayer, log: PrayerLog, day: PrayerDay, key: DayKey, words: Words, now: Date
     ) -> Row {
         let name = words.name(of: prayer, in: day, log: log, at: now)

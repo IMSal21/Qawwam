@@ -27,10 +27,10 @@ struct SkyView: View {
     }
 }
 
-/// The five prayers as stops on an arc across the sky, Fajr first in the reading direction, with the sun (or
-/// the moon at night) where the time of day is.
-struct SkyArcView: View {
-    let stops: [HomeState.Stop]
+/// The sun crossing a little sky in the header's empty corner, beside the dates and clear of the farm, from
+/// Fajr's side to Isha's in the reading direction, where the time of day is; the moon at night. The prayers' names and times are in the cards below, so the sky shows
+/// only the sun (Meshari, 2026-12-19).
+struct SunView: View {
     let sunPosition: Double
     let sky: HomeState.Sky
     @Environment(\.layoutDirection) private var direction
@@ -38,68 +38,40 @@ struct SkyArcView: View {
     var body: some View {
         GeometryReader { proxy in
             let width = proxy.size.width
-            let ink = SkyView.ink(sky)
             ZStack {
-                Path { path in
-                    path.move(to: point(0, width: width))
-                    for index in 1...4 { path.addLine(to: point(Double(index), width: width)) }
-                }
-                .stroke(ink.opacity(0.3), style: StrokeStyle(lineWidth: 1.5, dash: [3, 5]))
-
                 if sky == .night {
                     Image(systemName: "moon.fill")
                         .font(.system(size: 22))
                         .foregroundStyle(Color(hex: 0xF6E9C4))
-                        .position(x: x(4.15, width: width), y: 8)
+                        .position(x: x(4, width: width), y: 30)
                 } else {
                     let sun = point(sunPosition, width: width)
-                    Circle().fill(Color(hex: 0xF7C65A).opacity(0.3)).frame(width: 44, height: 44)
-                        .position(x: sun.x, y: sun.y - 22)
+                    Circle().fill(Color(hex: 0xF7C65A).opacity(0.3)).frame(width: 34, height: 34)
+                        .position(sun)
                     Circle().fill(sky == .sunset ? Color(hex: 0xF06B3C) : Color(hex: 0xF2B23C))
-                        .frame(width: 26, height: 26)
-                        .position(x: sun.x, y: sun.y - 22)
-                }
-
-                ForEach(Array(stops.enumerated()), id: \.element.id) { index, stop in
-                    let spot = point(Double(index), width: width)
-                    let due = stop.segment == .due
-                    Circle()
-                        .fill(Self.fill(stop.segment))
-                        .overlay(Circle().strokeBorder(due ? Theme.palm : .white.opacity(0.9), lineWidth: due ? 3 : 2))
-                        .frame(width: due ? 18 : 14, height: due ? 18 : 14)
-                        .position(spot)
-                    Text(stop.name)
-                        .font(Theme.text(11.5, .semibold))
-                        .foregroundStyle(ink)
-                        .fixedSize()
-                        .position(x: spot.x, y: spot.y + 18)
+                        .frame(width: 22, height: 22)
+                        .position(sun)
                 }
             }
             // Positions are worked out for each direction below, so draw without mirroring.
             .environment(\.layoutDirection, .leftToRight)
         }
-        // The prayers strip below says the same with each prayer's status.
         .accessibilityHidden(true)
     }
 
+    /// The sun's little sky: narrow enough to stay clear of the longest Hijri date, as tall as the header's
+    /// lines under the streak. Its path is low at either end and highest at its middle.
+    static let width: CGFloat = 130
+    static let height: CGFloat = 58
+
     private func x(_ position: Double, width: CGFloat) -> CGFloat {
-        let inset: CGFloat = 40
+        let inset: CGFloat = 17
         let along = inset + CGFloat(position) * (width - inset * 2) / 4
         return direction == .rightToLeft ? width - along : along
     }
 
     private func point(_ position: Double, width: CGFloat) -> CGPoint {
-        let rise = sin(min(max(position, 0), 4) / 4 * .pi) * 34
+        let rise = sin(min(max(position, 0), 4) / 4 * .pi) * 28
         return CGPoint(x: x(position, width: width), y: 44 - rise)
-    }
-
-    static func fill(_ segment: RingSegment) -> Color {
-        switch segment {
-        case .onTime: Theme.palm
-        case .late: Theme.lateRing
-        case .due: .white
-        case .upcoming: .white.opacity(0.55)
-        case .missed: Theme.missed
-        }
     }
 }

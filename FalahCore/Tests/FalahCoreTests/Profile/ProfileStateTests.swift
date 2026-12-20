@@ -103,7 +103,7 @@ private typealias F = ScoringFixtures
     @Test func legendAndSettings() {
         let state = Self.scene()
         let legend: [String] = state.legend.map(\.text)
-        #expect(legend == ["في وقتها", "متأخرة", "فائتة", "لم يحن"])
+        #expect(legend == ["في وقتها", "متأخرة", "لم تُسجَّل", "لم يحن"])
         #expect(state.settingsTitle == "الإعدادات")
         #expect(state.cityTitle == "المدينة")
         #expect(state.cityText == "الرياض")
@@ -119,6 +119,6 @@ private typealias F = ScoringFixtures
         #expect(state.week[0].bars == [.onTime, .missed, .missed, .missed, .missed])
         #expect(
             state.week[0].spokenText
-                == "الأحد: الفجر في وقتها، الظهر فائتة، العصر فائتة، المغرب فائتة، العشاء فائتة")
+                == "الأحد: الفجر في وقتها، الظهر لم تُسجَّل، العصر لم تُسجَّل، المغرب لم تُسجَّل، العشاء لم تُسجَّل")
     }
 }

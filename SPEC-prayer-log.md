@@ -39,7 +39,7 @@ Remember, for every prayer of every day, whether the user prayed it, and if so w
 
 - **Mark prayed:** allowed once the prayer's time has started and until the day closes. On time or late is decided automatically from the moment it's logged (the windows in `SPEC-prayer-times.md`).
 - **"I prayed it on time":** while the day is open, the user can change a late entry to on time, for when they prayed in time but logged it later. They can also change it back.
-- **Congregation:** each entry can be marked "in congregation" (for the Fajr-in-congregation badge later).
+- **Congregation:** each entry can be marked "in congregation" (for the Fajr-in-congregation badge later). The app no longer shows the switch (Meshari, 2026-12-19), so new entries are not in congregation; the flag stays so saved logs still read.
 - **Undo:** while the day is open, a logged prayer can be un-logged.
 - **Too early:** logging a prayer before its time starts is refused.
 - **Day closed:** any change after the next Fajr is refused.

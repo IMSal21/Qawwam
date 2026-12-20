@@ -24,7 +24,7 @@ final class ProfileTests: XCTestCase {
         add(shot)
     }
 
-    /// Swipes up until `element` can be tapped. The save card makes the page longer than one swipe.
+    /// Swipes up until `element` can be tapped. The page is longer than one swipe.
     private func scroll(_ app: XCUIApplication, to element: XCUIElement) {
         for _ in 0..<4 where !element.isHittable { app.swipeUp() }
         XCTAssertTrue(element.isHittable)
@@ -76,5 +76,31 @@ final class ProfileTests: XCTestCase {
         app.buttons["city-row"].tap()
         XCTAssertTrue(app.staticTexts["Where do you live?"].waitForExistence(timeout: 5))
         keepScreenshot(app, name: "city-sheet-en")
+    }
+
+    func testSwitchingTheLanguageInTheSettings() {
+        let app = launch(language: "ar", locale: "ar_SA")
+        XCTAssertTrue(app.tabBars.buttons["ملفي"].waitForExistence(timeout: 10))
+        app.tabBars.buttons["ملفي"].tap()
+        let english = app.buttons["language-en"]
+        XCTAssertTrue(english.waitForExistence(timeout: 5))
+        scroll(app, to: english)
+        XCTAssertTrue(app.buttons["language-ar"].isSelected)
+        keepScreenshot(app, name: "lang-settings-ar")
+
+        english.tap()
+        XCTAssertTrue(app.tabBars.buttons["Profile"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["language-en"].isSelected)
+        XCTAssertTrue(app.buttons["city-row"].label.contains("Riyadh"))
+        keepScreenshot(app, name: "lang-settings-en")
+        app.tabBars.buttons["Today"].tap()
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "Riyadh")).firstMatch
+            .waitForExistence(timeout: 5))
+
+        app.tabBars.buttons["Profile"].tap()
+        scroll(app, to: app.buttons["language-ar"])
+        app.buttons["language-ar"].tap()
+        XCTAssertTrue(app.tabBars.buttons["ملفي"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["language-ar"].isSelected)
     }
 }

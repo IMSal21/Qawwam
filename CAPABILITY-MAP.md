@@ -36,9 +36,9 @@ Build order: prayer-times, localization → prayer-log → scoring → world →
 |---|---|---|
 | reminders | v1.1 | prayer-times |
 | live-activity | v1.1 | prayer-log, prayer-times |
-| fajr-alarm | v1.2 | prayer-times, prayer-log, scoring |
+| fajr-alarm | specified 2026-12-18, see [SPEC-fajr-alarm.md](SPEC-fajr-alarm.md) | prayer-times, prayer-log |
 | shop | v1.2 | scoring, world |
-| account | MVP, last step with the Apple Developer account | prayer-log (Google and Apple sign-in, log backup in Firebase; Meshari, 2026-11-28) |
+| account | Removed before launch (Meshari, 2026-12-19); later, if wanted | prayer-log (Google and Apple sign-in, log backup in Firebase; Meshari, 2026-11-28) |
 
 ## Verification constraint
 

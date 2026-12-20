@@ -40,4 +40,12 @@ struct ArabicCountedNoun {
         singular: "يوم", one: "يوم واحد", two: "يومان", plural: "أيام", accusative: "يومًا")
     static let point = ArabicCountedNoun(
         singular: "نقطة", one: "نقطة واحدة", two: "نقطتان", plural: "نقاط", accusative: "نقطة")
+
+    /// Counted after "قبل" or "بعد": "دقيقة", "دقيقتين", "5 دقائق", "25 دقيقة". Used by the Fajr alarm.
+    static let minuteAfter = ArabicCountedNoun(
+        singular: "دقيقة", one: "دقيقة", two: "دقيقتين", plural: "دقائق", accusative: "دقيقة")
+    static let hourAfter = ArabicCountedNoun(
+        singular: "ساعة", one: "ساعة", two: "ساعتين", plural: "ساعات", accusative: "ساعة")
+    static let dayAgo = ArabicCountedNoun(
+        singular: "يوم", one: "يوم", two: "يومين", plural: "أيام", accusative: "يومًا")
 }

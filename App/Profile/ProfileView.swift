@@ -5,7 +5,7 @@ import SwiftUI
 struct ProfileView: View {
     let store: TodayStore
     @State private var pickingCity = false
-    @State private var showingAccount = false
+    @State private var showingFajrAlarm = false
 
     private static let gold = Color(hex: 0xF2C766)
     private static let paleOnDark = Color(hex: 0xCFDCD6)
@@ -14,7 +14,7 @@ struct ProfileView: View {
         NavigationStack {
             content
                 .toolbar(.hidden, for: .navigationBar)
-                .navigationDestination(isPresented: $showingAccount) { AccountView(store: store) }
+                .navigationDestination(isPresented: $showingFajrAlarm) { FajrAlarmView(store: store) }
         }
     }
 
@@ -24,7 +24,6 @@ struct ProfileView: View {
             VStack(alignment: .leading, spacing: 12) {
                 Text(state.title).font(Theme.heading(30)).accessibilityAddTraits(.isHeader)
                     .padding(.top, 8).padding(.horizontal, 4)
-                if store.canSignIn { account(store.accountState) }
                 levelCard(state.level)
                 streaks(state)
                 if let bonus = state.nextBonus {
@@ -49,52 +48,6 @@ struct ProfileView: View {
         .foregroundStyle(Theme.ink)
         .sheet(isPresented: $pickingCity) {
             CitySheet(store: store)
-        }
-    }
-
-    @ViewBuilder
-    private func account(_ account: AccountState) -> some View {
-        if let card = account.saveCard {
-            VStack(alignment: .leading, spacing: 12) {
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(card.title).font(Theme.text(17, .bold))
-                    Text(card.body).font(Theme.text(14)).foregroundStyle(Theme.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                SignInButtons(words: store.words) { method in
-                    Task { await store.signInFromButton(with: method) }
-                }
-            }
-            .padding(16)
-            .background(Theme.goldSoft, in: .rect(cornerRadius: 20))
-            .overlay(RoundedRectangle(cornerRadius: 20).strokeBorder(Color(hex: 0xE8D3A6), lineWidth: 1))
-            .accessibilityElement(children: .contain)
-            .accessibilityIdentifier("save-card")
-        } else if let signedIn = account.signedIn {
-            Button {
-                showingAccount = true
-            } label: {
-                HStack(spacing: 12) {
-                    AccountAvatar(initial: signedIn.initial)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(signedIn.name).font(Theme.text(16, .bold))
-                        HStack(spacing: 4) {
-                            Image(systemName: "checkmark.icloud").foregroundStyle(Theme.palm)
-                            Text(signedIn.status)
-                        }
-                        .font(Theme.text(13))
-                        .foregroundStyle(Theme.muted)
-                    }
-                    Spacer()
-                    Image(systemName: "chevron.forward").font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(Theme.muted)
-                }
-                .padding(12)
-                .background(.white, in: .rect(cornerRadius: 16))
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .accessibilityIdentifier("account-row")
         }
     }
 
@@ -128,9 +81,24 @@ struct ProfileView: View {
             streakCard(
                 icon: "flame", tint: Theme.gold, title: state.streakTitle, value: state.streakText,
                 best: state.bestStreakText)
-            streakCard(
-                icon: "sunrise", tint: Theme.palm, title: state.fajrStreakTitle, value: state.fajrStreakText,
-                best: state.bestFajrStreakText)
+            // The Fajr streak opens the Fajr alarm; the alarm icon shows it does.
+            Button {
+                showingFajrAlarm = true
+            } label: {
+                streakCard(
+                    icon: "sunrise", tint: Theme.palm, title: state.fajrStreakTitle, value: state.fajrStreakText,
+                    best: state.bestFajrStreakText
+                )
+                .overlay(alignment: .topTrailing) {
+                    Image(systemName: store.fajrAlarm.settings.isOn ? "alarm.fill" : "alarm")
+                        .font(.system(size: 15, weight: .semibold))
+                        .foregroundStyle(Theme.palm)
+                        .padding(12)
+                }
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(store.words.fajrAlarmTitle)
+            .accessibilityIdentifier("fajr-streak-card")
         }
     }
 
@@ -225,6 +193,7 @@ struct ProfileView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text(state.settingsTitle).font(Theme.text(16, .bold)).padding(.horizontal, 4)
                 .accessibilityAddTraits(.isHeader)
+            fajrAlarmRow
             Button {
                 pickingCity = true
             } label: {
@@ -242,10 +211,69 @@ struct ProfileView: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("city-row")
+            languageRow
             linkRow(store.words.privacyPolicy, to: AppLinks.privacy, id: "privacy-row")
             linkRow(store.words.support, to: AppLinks.support, id: "support-row")
         }
         .padding(.top, 4)
+    }
+
+    /// المنبّه والأذان, first in the settings, with the Fajr alarm's time or "مطفأ" beside it.
+    private var fajrAlarmRow: some View {
+        let settings = store.fajrAlarm.settings
+        return Button {
+            showingFajrAlarm = true
+        } label: {
+            HStack {
+                Image(systemName: "alarm").foregroundStyle(Theme.palm).font(.system(size: 15, weight: .semibold))
+                Text(store.words.alarmAndAdhanTitle).font(Theme.text(15, .semibold))
+                Spacer()
+                Text(settings.isOn ? store.words.fajrAlarmChoice(settings.minutesBefore) : store.words.fajrAlarmOff)
+                    .font(Theme.text(15)).foregroundStyle(Theme.muted)
+                Image(systemName: "chevron.forward").font(.system(size: 13, weight: .semibold))
+                    .foregroundStyle(Theme.muted)
+            }
+            .padding(.horizontal, 14)
+            .frame(minHeight: 48)
+            .background(.white, in: .rect(cornerRadius: 14))
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier("fajr-alarm-row")
+    }
+
+    /// اللغة, with العربية and English side by side. Tapping one switches the whole app at once.
+    private var languageRow: some View {
+        HStack(spacing: 12) {
+            Text(store.words.languageRow).font(Theme.text(15, .semibold))
+                .accessibilityHidden(true)
+            Spacer(minLength: 0)
+            HStack(spacing: 2) {
+                ForEach(AppLanguage.allCases, id: \.self) { language in
+                    let on = store.words.language == language
+                    Button {
+                        store.setLanguage(language)
+                    } label: {
+                        Text(language.nativeName)
+                            .font(Theme.text(14, on ? .bold : .medium))
+                            .foregroundStyle(on ? .white : Theme.ink)
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 34)
+                            .background(on ? Theme.palm : .clear, in: .rect(cornerRadius: 10))
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("\(store.words.languageRow): \(language.nativeName)")
+                    .accessibilityIdentifier("language-\(language.rawValue)")
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                }
+            }
+            .padding(3)
+            .background(Theme.ground, in: .rect(cornerRadius: 12))
+        }
+        .padding(.horizontal, 14)
+        .frame(minHeight: 48)
+        .background(.white, in: .rect(cornerRadius: 14))
     }
 
     /// A settings row that opens a web page in Safari.

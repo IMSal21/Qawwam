@@ -4,12 +4,25 @@ import SwiftUI
 /// The card under the farm: today's ring, what's due or next, what praying earns, and the button.
 struct ActionCardView: View {
     let action: HomeState.ActionCard
+    let clock: HomeState.AdhanClock
     let ring: [RingSegment]
     let stage: Int
     let words: Words
     let onPray: (Prayer) -> Void
 
     var body: some View {
+        VStack(spacing: 12) {
+            AdhanClockView(clock: clock)
+            actionRow
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 14)
+        // The shadow is on the card's shape, not on its text and icons, so it is cheap to draw while scrolling.
+        .background(
+            Theme.surface.shadow(.drop(color: Theme.ink.opacity(0.08), radius: 11, y: 6)), in: .rect(cornerRadius: 24))
+    }
+
+    private var actionRow: some View {
         HStack(spacing: 14) {
             ZStack {
                 RingView(segments: ring, lineWidth: 6)
@@ -45,16 +58,48 @@ struct ActionCardView: View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, 18)
                         .frame(minHeight: 54)
-                        .background(Theme.palm, in: .rect(cornerRadius: 18))
-                        .shadow(color: Theme.palm.opacity(0.35), radius: 6, y: 4)
+                        .background(
+                            Theme.palm.shadow(.drop(color: Theme.palm.opacity(0.35), radius: 6, y: 4)),
+                            in: .rect(cornerRadius: 18))
                 }
                 .buttonStyle(.plain)
             }
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 14)
-        .background(Theme.surface, in: .rect(cornerRadius: 24))
-        .shadow(color: Theme.ink.opacity(0.08), radius: 11, y: 6)
+    }
+}
+
+/// How long since the last adhan and how long until the next, in large figures, with a bar between them.
+/// The store reads the clock every minute, so both sides stay current.
+struct AdhanClockView: View {
+    let clock: HomeState.AdhanClock
+
+    var body: some View {
+        // One line and a bar, so the card stays short enough for the week card to clear the tab bar.
+        VStack(spacing: 6) {
+            HStack(alignment: .firstTextBaseline) {
+                side(clock.sinceCaption, clock.since, colour: Theme.ink)
+                Spacer(minLength: 8)
+                side(clock.untilCaption, clock.until, colour: Theme.palm)
+            }
+            ProgressView(value: clock.progress)
+                .tint(Theme.palm)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(clock.spoken)
+        .accessibilityIdentifier("adhan-clock")
+    }
+
+    private func side(_ caption: String, _ figure: String, colour: Color) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 5) {
+            Text(caption).font(Theme.text(12.5, .semibold)).foregroundStyle(Theme.muted)
+            Text(figure)
+                .font(Theme.heading(18))
+                .monospacedDigit()
+                .foregroundStyle(colour)
+                .contentTransition(.numericText())
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
     }
 }
 
@@ -108,8 +153,9 @@ struct WeekCardView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(Theme.surface, in: .rect(cornerRadius: 24))
-        .shadow(color: Theme.ink.opacity(0.06), radius: 11, y: 6)
+        // The shadow is on the card's shape, not on its text and icons, so it is cheap to draw while scrolling.
+        .background(
+            Theme.surface.shadow(.drop(color: Theme.ink.opacity(0.06), radius: 11, y: 6)), in: .rect(cornerRadius: 24))
     }
 
     private func background(_ day: HomeState.WeekDay) -> Color {
@@ -125,12 +171,52 @@ struct WeekCardView: View {
 
 /// Five prayers in a row. Tapping one opens its sheet; upcoming prayers can't be tapped.
 struct PrayerStripView: View {
-    let rows: [TodayState.Row]
+    let strip: DayStrip
     let onOpen: (Prayer) -> Void
+    /// -1 for the day before, +1 for the day after.
+    let onMove: (Int) -> Void
+
+    @Environment(\.layoutDirection) private var direction
 
     var body: some View {
+        VStack(spacing: 2) {
+            // Today needs no title, since the header names it; other days say which day they are.
+            if !strip.isCurrent {
+                Text(strip.title)
+                    .font(Theme.text(12.5, .semibold))
+                    .foregroundStyle(Theme.muted)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .padding(.top, 2)
+                    .accessibilityIdentifier("day-title")
+            }
+            HStack(spacing: 0) {
+                arrow("chevron.backward", label: strip.backLabel, enabled: strip.canGoBack, step: -1, id: "day-back")
+                days
+                arrow("chevron.forward", label: strip.forwardLabel, enabled: strip.canGoForward, step: 1, id: "day-next")
+            }
+        }
+        .padding(8)
+        // The shadow is on the card's shape, not on its text and icons, so it is cheap to draw while scrolling.
+        .background(
+            Theme.surface.shadow(.drop(color: Theme.ink.opacity(0.06), radius: 11, y: 6)), in: .rect(cornerRadius: 24))
+        .contentShape(.rect)
+        // Alongside the page's scrolling, which keeps vertical drags.
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 24).onEnded { value in
+                let dx = value.translation.width
+                guard abs(dx) > abs(value.translation.height), abs(dx) > 40 else { return }
+                // A swipe toward the reading direction's end brings the next day, as on a page.
+                let towardEnd = direction == .leftToRight ? dx < 0 : dx > 0
+                let step = towardEnd ? 1 : -1
+                if step < 0 ? strip.canGoBack : strip.canGoForward { onMove(step) }
+            }
+        )
+    }
+
+    private var days: some View {
         HStack(spacing: 0) {
-            ForEach(rows) { row in
+            ForEach(strip.rows) { row in
                 Button {
                     onOpen(row.prayer)
                 } label: {
@@ -145,15 +231,31 @@ struct PrayerStripView: View {
                     .contentShape(.rect)
                 }
                 .buttonStyle(.plain)
-                .disabled(row.pill == .upcoming)
+                // Only the open prayer day can be logged; other days show what happened or what's to come.
+                .disabled(row.pill == .upcoming || !strip.isCurrent)
                 .accessibilityLabel(row.name)
                 .accessibilityValue(row.pillText)
                 .accessibilityIdentifier("prayer-\(row.prayer)")
             }
         }
-        .padding(8)
-        .background(Theme.surface, in: .rect(cornerRadius: 24))
-        .shadow(color: Theme.ink.opacity(0.06), radius: 11, y: 6)
+        .id(strip.day)
+        .transition(.opacity)
+    }
+
+    private func arrow(_ symbol: String, label: String, enabled: Bool, step: Int, id: String) -> some View {
+        Button {
+            onMove(step)
+        } label: {
+            Image(systemName: symbol)
+                .font(.system(size: 14, weight: .bold))
+                .foregroundStyle(enabled ? Theme.palm : Theme.line)
+                .frame(width: 22, height: 76)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .disabled(!enabled)
+        .accessibilityLabel(label)
+        .accessibilityIdentifier(id)
     }
 
     private func isDue(_ row: TodayState.Row) -> Bool {
@@ -181,13 +283,13 @@ struct PrayerStripView: View {
     }
 }
 
-/// What can be done with one prayer: log it, or for a logged prayer change congregation, timing or undo.
+/// What can be done with one prayer: log it, or for a logged prayer change its timing or undo it. There is no
+/// congregation switch: Meshari found it too much (2026-12-19). The log still keeps the flag, always off now.
 struct PrayerSheet: View {
     let row: TodayState.Row
     let words: Words
     let store: TodayStore
-    let onPray: (Bool) -> Void
-    @State private var inCongregation = false
+    let onPray: () -> Void
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
@@ -195,20 +297,13 @@ struct PrayerSheet: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(row.name).font(Theme.heading(24))
-                    Text("\(row.time) · \(row.pillText)").font(Theme.text(13)).foregroundStyle(Theme.muted)
+                    Text(verbatim: "\(row.time) · \(row.pillText)").font(Theme.text(13)).foregroundStyle(Theme.muted)
                 }
                 Spacer()
             }
             if row.actions.contains(.pray) {
-                Toggle(isOn: $inCongregation) {
-                    Text(words.inCongregation).font(Theme.text(15, .semibold))
-                }
-                .tint(Theme.palm)
-                .padding(.horizontal, 16)
-                .frame(minHeight: 50)
-                .background(Theme.ground, in: .rect(cornerRadius: 16))
                 Button {
-                    onPray(inCongregation)
+                    onPray()
                 } label: {
                     Text(words.prayed).font(Theme.text(18, .bold)).foregroundStyle(.white)
                         .frame(maxWidth: .infinity, minHeight: 54)
@@ -217,15 +312,6 @@ struct PrayerSheet: View {
                 .buttonStyle(.plain)
             }
             if row.actions.contains(.undo) {
-                Toggle(
-                    isOn: Binding(get: { row.inCongregation }, set: { _ in store.toggleCongregation(for: row.prayer) })
-                ) {
-                    Text(words.inCongregation).font(Theme.text(15, .semibold))
-                }
-                .tint(Theme.palm)
-                .padding(.horizontal, 16)
-                .frame(minHeight: 50)
-                .background(Theme.ground, in: .rect(cornerRadius: 16))
                 if row.actions.contains(.setOnTime) {
                     sheetButton(words.prayedItOnTime, color: Theme.palm) { store.setTiming(.onTime, for: row.prayer) }
                 }

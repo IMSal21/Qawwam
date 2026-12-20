@@ -19,7 +19,10 @@ struct PrayerEntry: TimelineEntry {
 struct PrayerProvider: TimelineProvider {
     /// The farm widget also needs the month's plots.
     var includesFarm = false
-    static let words = Words(Locale.preferredLanguages.first?.hasPrefix("en") == true ? .english : .arabic)
+    /// The language chosen in the app, read on every update so a switch in the settings reaches the widgets.
+    static var words: Words {
+        Words(LanguageSetting.current(in: UserDefaults(suiteName: SharedStorage.appGroup) ?? .standard))
+    }
     private static let calculator = PrayerTimesCalculator(settings: .ummAlQura)
 
     func placeholder(in context: Context) -> PrayerEntry {
@@ -146,7 +149,7 @@ private struct FamilyFace<Face: View>: View {
     }
 }
 
-private let words = PrayerProvider.words
+private var words: Words { PrayerProvider.words }
 
 struct NextPrayerWidget: Widget {
     var body: some WidgetConfiguration {
@@ -167,10 +170,11 @@ struct HijriDateWidget: Widget {
     var body: some WidgetConfiguration {
         falahWidget(
             kind: "hijri-date", name: words.hijriDateWidget, hint: words.hijriDateWidgetHint,
-            families: [.systemSmall, .accessoryCircular], ground: .deep
+            families: [.systemSmall, .accessoryCircular, .accessoryRectangular], ground: .deep
         ) { entry, family in
             switch family {
             case .accessoryCircular: HijriDateCircularView(state: entry.state, words: words)
+            case .accessoryRectangular: HijriDateRectangularView(state: entry.state, words: words)
             default: HijriDateSmallView(state: entry.state, words: words)
             }
         }
@@ -180,10 +184,14 @@ struct HijriDateWidget: Widget {
 struct PalmWidget: Widget {
     var body: some WidgetConfiguration {
         falahWidget(
-            kind: "today-palm", name: words.palmWidget, hint: words.palmWidgetHint, families: [.systemSmall],
-            ground: .sky
-        ) { entry, _ in
-            PalmSmallView(state: entry.state, words: words)
+            kind: "today-palm", name: words.palmWidget, hint: words.palmWidgetHint,
+            families: [.systemSmall, .accessoryRectangular, .accessoryCircular], ground: .sky
+        ) { entry, family in
+            switch family {
+            case .accessoryRectangular: PalmRectangularView(state: entry.state, words: words)
+            case .accessoryCircular: PalmCircularView(state: entry.state, words: words)
+            default: PalmSmallView(state: entry.state, words: words)
+            }
         }
     }
 }
@@ -191,9 +199,14 @@ struct PalmWidget: Widget {
 struct StreakWidget: Widget {
     var body: some WidgetConfiguration {
         falahWidget(
-            kind: "streak", name: words.streakWidget, hint: words.streakWidgetHint, families: [.systemSmall]
-        ) { entry, _ in
-            StreakSmallView(state: entry.state, words: words)
+            kind: "streak", name: words.streakWidget, hint: words.streakWidgetHint,
+            families: [.systemSmall, .accessoryRectangular, .accessoryCircular]
+        ) { entry, family in
+            switch family {
+            case .accessoryRectangular: StreakRectangularView(state: entry.state, words: words)
+            case .accessoryCircular: StreakCircularView(state: entry.state, words: words)
+            default: StreakSmallView(state: entry.state, words: words)
+            }
         }
     }
 }
@@ -202,10 +215,11 @@ struct TodayWidget: Widget {
     var body: some WidgetConfiguration {
         falahWidget(
             kind: "today", name: words.todayWidget, hint: words.todayWidgetHint,
-            families: [.systemMedium, .accessoryCircular]
+            families: [.systemMedium, .accessoryCircular, .accessoryRectangular]
         ) { entry, family in
             switch family {
             case .accessoryCircular: TodayCircularView(state: entry.state, words: words)
+            case .accessoryRectangular: TodayRectangularView(state: entry.state, words: words)
             default: TodayMediumView(state: entry.state, words: words)
             }
         }
@@ -230,9 +244,34 @@ struct NextAdhanWidget: Widget {
     var body: some WidgetConfiguration {
         falahWidget(
             kind: "next-adhan", name: words.nextAdhanWidget, hint: words.nextAdhanWidgetHint,
+            families: [.accessoryCircular, .accessoryInline]
+        ) { entry, family in
+            switch family {
+            case .accessoryInline: NextAdhanInlineView(state: entry.state, words: words)
+            default: NextAdhanCircularView(state: entry.state, words: words)
+            }
+        }
+    }
+}
+
+struct SinceAdhanWidget: Widget {
+    var body: some WidgetConfiguration {
+        falahWidget(
+            kind: "since-adhan", name: words.sinceAdhanWidget, hint: words.sinceAdhanWidgetHint,
             families: [.accessoryCircular]
         ) { entry, _ in
-            NextAdhanCircularView(state: entry.state, words: words)
+            SinceAdhanCircularView(state: entry.state, words: words)
+        }
+    }
+}
+
+struct AdhanTimeWidget: Widget {
+    var body: some WidgetConfiguration {
+        falahWidget(
+            kind: "adhan-time", name: words.adhanTimeWidget, hint: words.adhanTimeWidgetHint,
+            families: [.accessoryCircular]
+        ) { entry, _ in
+            AdhanTimeCircularView(state: entry.state, words: words)
         }
     }
 }
@@ -266,6 +305,11 @@ struct FalahWidgets: WidgetBundle {
         TodayWidget()
         PrayerTimesWidget()
         NextAdhanWidget()
+        SinceAdhanWidget()
+        AdhanTimeWidget()
         FarmWidget()
+        #if canImport(AlarmKit)
+            if #available(iOS 26.0, *) { FajrAlarmLiveActivity() }
+        #endif
     }
 }

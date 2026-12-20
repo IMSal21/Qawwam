@@ -1,6 +1,7 @@
 import XCTest
 
-/// Walks through the four onboarding steps on a fresh install and keeps screenshots for the pull request.
+/// Answers the language question, walks through the three onboarding steps on a fresh install and keeps
+/// screenshots for the pull request.
 @MainActor
 final class OnboardingTests: XCTestCase {
     override func setUp() async throws {
@@ -30,10 +31,22 @@ final class OnboardingTests: XCTestCase {
         NSPredicate(format: "label CONTAINS %@", text)
     }
 
+    /// The first question, Arabic or English, with the phone's language picked.
+    private func answerLanguage(_ app: XCUIApplication, expecting language: String, screenshot: String? = nil) {
+        XCTAssertTrue(app.buttons["language-continue"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["language-\(language)"].isSelected)
+        if let screenshot { keepScreenshot(app, name: screenshot) }
+        app.buttons["language-continue"].tap()
+    }
+
     func testOnboardingInArabic() {
         let app = launch(language: "ar", locale: "ar_SA")
+        XCTAssertTrue(app.staticTexts["اختر لغة التطبيق"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.staticTexts["Choose the app language"].exists)
+        XCTAssertFalse(app.buttons["language-en"].isSelected)
+        answerLanguage(app, expecting: "ar", screenshot: "onb-lang-ar")
         XCTAssertTrue(app.staticTexts["ما الذي جاء بك إلى فلاح؟"].waitForExistence(timeout: 10))
-        XCTAssertTrue(app.staticTexts["1 من 4"].exists)
+        XCTAssertTrue(app.staticTexts["1 من 3"].exists)
         app.buttons["reason-onTime"].tap()
         app.buttons["reason-fajr"].tap()
         keepScreenshot(app, name: "onb-why-ar")
@@ -55,16 +68,10 @@ final class OnboardingTests: XCTestCase {
         app.buttons["التالي"].tap()
 
         XCTAssertTrue(app.staticTexts["مزرعتك تكبر مع صلاتك"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["3 من 4"].exists)
+        XCTAssertTrue(app.staticTexts["3 من 3"].exists)
         keepScreenshot(app, name: "onb-farm-ar")
-        app.buttons["التالي"].tap()
-
-        XCTAssertTrue(app.staticTexts["احفظ مزرعتك"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["4 من 4"].exists)
-        XCTAssertTrue(app.buttons["لاحقًا، ابدأ مزرعتي"].exists)
-        XCTAssertFalse(app.buttons["sign-in-google"].exists)
-        keepScreenshot(app, name: "onb-save-ar")
-        app.buttons["sign-in-apple"].tap()
+        // The last step starts the farm; there is no sign-in step.
+        app.buttons["ابدأ مزرعتي"].tap()
 
         XCTAssertTrue(app.staticTexts.matching(label(containing: "جدة")).firstMatch.waitForExistence(timeout: 5))
         XCTAssertTrue(app.tabBars.buttons["اليوم"].exists)
@@ -75,12 +82,12 @@ final class OnboardingTests: XCTestCase {
         XCTAssertTrue(again.tabBars.buttons["اليوم"].waitForExistence(timeout: 10))
         XCTAssertFalse(again.staticTexts["ما الذي جاء بك إلى فلاح؟"].exists)
         XCTAssertTrue(again.staticTexts.matching(label(containing: "جدة")).firstMatch.exists)
-        again.tabBars.buttons["ملفي"].tap()
-        XCTAssertTrue(again.buttons["account-row"].waitForExistence(timeout: 5))
     }
 
     func testOnboardingInEnglish() {
         let app = launch(language: "en", locale: "en_SA")
+        XCTAssertTrue(app.staticTexts["Choose the app language"].waitForExistence(timeout: 10))
+        answerLanguage(app, expecting: "en", screenshot: "onb-lang-en")
         XCTAssertTrue(app.staticTexts["What brings you to Falah?"].waitForExistence(timeout: 10))
         app.buttons["reason-onTime"].tap()
         app.buttons["reason-fajr"].tap()
@@ -95,18 +102,39 @@ final class OnboardingTests: XCTestCase {
 
         XCTAssertTrue(app.staticTexts["Your farm grows with your prayers"].waitForExistence(timeout: 5))
         keepScreenshot(app, name: "onb-farm-en")
-        app.buttons["Next"].tap()
-
-        XCTAssertTrue(app.staticTexts["Save your farm"].waitForExistence(timeout: 5))
-        keepScreenshot(app, name: "onb-save-en")
-        app.buttons["sign-in-later"].tap()
+        app.buttons["Start my farm"].tap()
         XCTAssertTrue(app.tabBars.buttons["Today"].waitForExistence(timeout: 5))
         app.tabBars.buttons["Profile"].tap()
-        XCTAssertTrue(app.otherElements["save-card"].waitForExistence(timeout: 5))
+        // No account card: the app keeps everything on the phone.
+        XCTAssertTrue(app.staticTexts["Settings"].waitForExistence(timeout: 5))
+        XCTAssertFalse(app.otherElements["save-card"].exists)
+    }
+
+    func testPickingEnglishOnAnArabicPhoneSwitchesTheAppAndIsKept() {
+        let app = launch(language: "ar", locale: "ar_SA")
+        XCTAssertTrue(app.buttons["language-en"].waitForExistence(timeout: 10))
+        app.buttons["language-en"].tap()
+        XCTAssertTrue(app.buttons["language-en"].isSelected)
+        XCTAssertTrue(app.buttons["Continue"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["اختر لغة التطبيق"].exists)
+        app.buttons["language-continue"].tap()
+        XCTAssertTrue(app.staticTexts["What brings you to Falah?"].waitForExistence(timeout: 5))
+
+        // Back on step 1 returns to the question, still in English.
+        app.buttons["onboarding-back"].tap()
+        XCTAssertTrue(app.buttons["language-en"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["language-en"].isSelected)
+
+        app.terminate()
+        let again = launch(language: "ar", locale: "ar_SA", reset: false)
+        XCTAssertTrue(again.buttons["language-en"].waitForExistence(timeout: 10))
+        XCTAssertTrue(again.buttons["language-en"].isSelected)
+        XCTAssertTrue(again.buttons["Continue"].exists)
     }
 
     func testBackKeepsTheChoices() {
         let app = launch(language: "ar", locale: "ar_SA")
+        answerLanguage(app, expecting: "ar")
         XCTAssertTrue(app.buttons["reason-fajr"].waitForExistence(timeout: 10))
         app.buttons["reason-fajr"].tap()
         app.buttons["التالي"].tap()

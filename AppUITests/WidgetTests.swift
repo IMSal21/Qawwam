@@ -32,17 +32,16 @@ final class WidgetTests: XCTestCase {
     func testHomeWidgetsInArabic() {
         let app = launch(language: "ar", locale: "ar_SA")
         XCTAssertTrue(element(app, containing: "حان وقت العصر").waitForExistence(timeout: 10))
-        // Every widget shows the date; none counts down in words.
+        // Every widget shows the date, and how long since the last adhan and until the next.
         XCTAssertTrue(element(app, containing: "30 جمادى الأولى").exists)
         XCTAssertTrue(element(app, containing: "10 نوفمبر").exists)
-        XCTAssertFalse(element(app, containing: "باقي").exists)
         XCTAssertTrue(element(app, containing: "صُلّيت 2 من 5 صلوات اليوم").exists)
         XCTAssertTrue(element(app, containing: "12 يومًا").exists)
-        XCTAssertTrue(element(app, containing: "قبل").exists)
-        XCTAssertTrue(element(app, containing: "بعد").exists)
+        XCTAssertTrue(element(app, containing: "مضى على العصر").exists)
+        XCTAssertTrue(element(app, containing: "باقي على المغرب").exists)
         XCTAssertTrue(element(app, containing: "نخلة اليوم").exists)
         XCTAssertTrue(element(app, containing: "صلِّ العصر لتكبر نخلتك").exists)
-        XCTAssertTrue(element(app, containing: "بلا صلاة فائتة").exists)
+        XCTAssertTrue(element(app, containing: "كل صلاة مسجّلة").exists)
         XCTAssertTrue(element(app, containing: "1448 هـ").exists)
         XCTAssertTrue(app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "صلّيت العصر")).count >= 2)
         keepScreenshot(app, name: "widgets-ar")
@@ -53,12 +52,11 @@ final class WidgetTests: XCTestCase {
         XCTAssertTrue(element(app, containing: "Time for Asr").waitForExistence(timeout: 10))
         XCTAssertTrue(element(app, containing: "30 Jumada al-Ula").exists)
         XCTAssertTrue(element(app, containing: "10 Nov").exists)
-        XCTAssertFalse(element(app, containing: " left").exists)
         XCTAssertTrue(element(app, containing: "2 of 5 prayers prayed today").exists)
         XCTAssertTrue(element(app, containing: "12 days").exists)
         XCTAssertTrue(element(app, containing: "Prayed Asr").exists)
-        XCTAssertTrue(element(app, containing: "m ago").exists)
-        XCTAssertTrue(element(app, containing: "Maghrib in 1h").exists)
+        XCTAssertTrue(element(app, containing: "Since Asr").exists)
+        XCTAssertTrue(element(app, containing: "Until Maghrib").exists)
         XCTAssertTrue(element(app, containing: "Pray Asr to grow your palm").exists)
         keepScreenshot(app, name: "widgets-en")
     }
@@ -83,16 +81,30 @@ final class WidgetTests: XCTestCase {
 
     func testLockScreenWidgetsInArabic() {
         let app = launch(language: "ar", locale: "ar_SA", page: "lock")
-        XCTAssertTrue(element(app, containing: "حان وقت العصر").waitForExistence(timeout: 10))
-        XCTAssertTrue(element(app, containing: "30 جمادى الأولى · المغرب بعد").exists)
+        XCTAssertTrue(element(app, containing: "المغرب بعد").waitForExistence(timeout: 10))
         XCTAssertTrue(element(app, containing: "افتح فلاح لتبدأ").exists)
         keepScreenshot(app, name: "widgets-lock-ar")
     }
 
+    func testMoreLockScreenWidgetsInArabic() {
+        let app = launch(language: "ar", locale: "ar_SA", page: "lock-more")
+        XCTAssertTrue(element(app, containing: "باقي على المغرب").waitForExistence(timeout: 10))
+        XCTAssertTrue(element(app, containing: "المرحلة 2 من 5").exists)
+        XCTAssertTrue(element(app, containing: "12 يومًا").exists)
+        keepScreenshot(app, name: "widgets-lock-more-ar")
+    }
+
+    func testMoreLockScreenWidgetsInEnglish() {
+        let app = launch(language: "en", locale: "en_SA", page: "lock-more")
+        XCTAssertTrue(element(app, containing: "Until Maghrib").waitForExistence(timeout: 10))
+        XCTAssertTrue(element(app, containing: "Stage 2 of 5").exists)
+        XCTAssertTrue(element(app, containing: "12 days").exists)
+        keepScreenshot(app, name: "widgets-lock-more-en")
+    }
+
     func testLockScreenWidgetsInEnglish() {
         let app = launch(language: "en", locale: "en_SA", page: "lock")
-        XCTAssertTrue(element(app, containing: "Time for Asr").waitForExistence(timeout: 10))
-        XCTAssertTrue(element(app, containing: "30 Jumada al-Ula · Maghrib in").exists)
+        XCTAssertTrue(element(app, containing: "Maghrib in").waitForExistence(timeout: 10))
         XCTAssertTrue(element(app, containing: "Open Falah to start").exists)
         keepScreenshot(app, name: "widgets-lock-en")
     }

@@ -211,6 +211,7 @@ struct ProfileView: View {
             }
             .buttonStyle(.plain)
             .accessibilityIdentifier("city-row")
+            languageRow
             linkRow(store.words.privacyPolicy, to: AppLinks.privacy, id: "privacy-row")
             linkRow(store.words.support, to: AppLinks.support, id: "support-row")
         }
@@ -239,6 +240,40 @@ struct ProfileView: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("fajr-alarm-row")
+    }
+
+    /// اللغة, with العربية and English side by side. Tapping one switches the whole app at once.
+    private var languageRow: some View {
+        HStack(spacing: 12) {
+            Text(store.words.languageRow).font(Theme.text(15, .semibold))
+                .accessibilityHidden(true)
+            Spacer(minLength: 0)
+            HStack(spacing: 2) {
+                ForEach(AppLanguage.allCases, id: \.self) { language in
+                    let on = store.words.language == language
+                    Button {
+                        store.setLanguage(language)
+                    } label: {
+                        Text(language.nativeName)
+                            .font(Theme.text(14, on ? .bold : .medium))
+                            .foregroundStyle(on ? .white : Theme.ink)
+                            .padding(.horizontal, 14)
+                            .frame(minHeight: 34)
+                            .background(on ? Theme.palm : .clear, in: .rect(cornerRadius: 10))
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityLabel("\(store.words.languageRow): \(language.nativeName)")
+                    .accessibilityIdentifier("language-\(language.rawValue)")
+                    .accessibilityAddTraits(on ? .isSelected : [])
+                }
+            }
+            .padding(3)
+            .background(Theme.ground, in: .rect(cornerRadius: 12))
+        }
+        .padding(.horizontal, 14)
+        .frame(minHeight: 48)
+        .background(.white, in: .rect(cornerRadius: 14))
     }
 
     /// A settings row that opens a web page in Safari.

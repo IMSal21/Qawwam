@@ -1,9 +1,12 @@
 import FalahCore
 import SwiftUI
 
-/// The onboarding steps from the mockups: why you came, your city, and why a farm.
+/// The onboarding steps from the mockups: why you came, your city, and why a farm. Before them, the first
+/// question: Arabic or English.
 struct OnboardingView: View {
     let store: TodayStore
+    /// The language question comes first, before the numbered steps.
+    @State private var choosingLanguage = true
     @State private var step = 1
     @State private var reasons: Set<OnboardingReason> = []
     @State private var city: City?
@@ -12,6 +15,14 @@ struct OnboardingView: View {
     private let total = 3
 
     var body: some View {
+        if choosingLanguage {
+            languageStep
+        } else {
+            steps
+        }
+    }
+
+    private var steps: some View {
         VStack(alignment: .leading, spacing: 14) {
             topBar
             switch step {
@@ -33,18 +44,18 @@ struct OnboardingView: View {
 
     private var topBar: some View {
         HStack(spacing: 10) {
-            if step > 1 {
-                Button {
-                    step -= 1
-                } label: {
-                    Image(systemName: "chevron.backward")
-                        .font(.system(size: 20, weight: .semibold))
-                        .frame(width: 44, height: 44)
-                }
-                .accessibilityLabel(words.back)
-                .padding(.vertical, -10)
-                .padding(.leading, -10)
+            // On step 1 it goes back to the language question.
+            Button {
+                if step > 1 { step -= 1 } else { choosingLanguage = true }
+            } label: {
+                Image(systemName: "chevron.backward")
+                    .font(.system(size: 20, weight: .semibold))
+                    .frame(width: 44, height: 44)
             }
+            .accessibilityLabel(words.back)
+            .accessibilityIdentifier("onboarding-back")
+            .padding(.vertical, -10)
+            .padding(.leading, -10)
             HStack(spacing: 6) {
                 ForEach(1...total, id: \.self) { index in
                     Capsule().fill(index <= step ? Theme.palm : Theme.line).frame(height: 5)
@@ -80,6 +91,88 @@ struct OnboardingView: View {
             Text(title).font(Theme.heading(28)).accessibilityAddTraits(.isHeader)
             Text(subtitle).font(Theme.text(15)).foregroundStyle(Theme.muted).fixedSize(horizontal: false, vertical: true)
         }
+    }
+
+    // MARK: Language
+
+    /// اختر لغة التطبيق: العربية or English, Arabic picked unless the phone is in English. Tapping one switches
+    /// the whole app to it at once, so the rest of onboarding is already in that language.
+    private var languageStep: some View {
+        VStack(alignment: .leading, spacing: 14) {
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text(words.slogan)
+                        .font(Theme.heading(22))
+                        .foregroundStyle(Theme.goldText)
+                        .accessibilityIdentifier("slogan")
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text(words.languageTitle).font(Theme.heading(28)).accessibilityAddTraits(.isHeader)
+                        // The same question in the other language, for someone who reads only that one.
+                        Text(Words(words.language.other).languageTitle)
+                            .font(Theme.text(15, .semibold)).foregroundStyle(Theme.muted)
+                            .environment(
+                                \.layoutDirection, words.language.other == .arabic ? .rightToLeft : .leftToRight)
+                        Text(words.languageSubtitle).font(Theme.text(15)).foregroundStyle(Theme.muted)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.top, 4)
+                    }
+                    ForEach(AppLanguage.allCases, id: \.self) { language in
+                        languageCard(language)
+                    }
+                    .padding(.top, 6)
+                }
+                .padding(.top, 24)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            Button {
+                store.setLanguage(words.language)
+                choosingLanguage = false
+            } label: {
+                Text(words.continueButton)
+                    .font(Theme.text(17, .bold))
+                    .frame(maxWidth: .infinity, minHeight: 54)
+                    .foregroundStyle(.white)
+                    .background(Theme.palm, in: .rect(cornerRadius: 16))
+            }
+            .accessibilityIdentifier("language-continue")
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 12)
+        .padding(.bottom, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(Theme.ground)
+        .foregroundStyle(Theme.ink)
+    }
+
+    private func languageCard(_ language: AppLanguage) -> some View {
+        let on = words.language == language
+        return Button {
+            store.setLanguage(language)
+        } label: {
+            HStack(spacing: 12) {
+                Text(language.nativeName)
+                    .font(Theme.text(20, .bold))
+                    .environment(\.layoutDirection, language == .arabic ? .rightToLeft : .leftToRight)
+                Spacer(minLength: 0)
+                ZStack {
+                    Circle().fill(on ? Theme.palm : .white)
+                    Circle().strokeBorder(on ? Theme.palm : Theme.line, lineWidth: 1.5)
+                    if on {
+                        Image(systemName: "checkmark").font(.system(size: 13, weight: .bold)).foregroundStyle(.white)
+                    }
+                }
+                .frame(width: 26, height: 26)
+                .accessibilityHidden(true)
+            }
+            .padding(.horizontal, 16)
+            .frame(maxWidth: .infinity, minHeight: 64, alignment: .leading)
+            .background(on ? Theme.onTimeSoft : .white, in: .rect(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(on ? Theme.palm : Theme.line, lineWidth: 1.5))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(language.nativeName)
+        .accessibilityIdentifier("language-\(language.rawValue)")
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     // MARK: Step 1

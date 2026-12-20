@@ -71,6 +71,25 @@ jobs:
           xcodebuild test -project Falah.xcodeproj -scheme Falah \
             -destination "id=$SIMULATOR_ID" -resultBundlePath build/Results.xcresult \
             CODE_SIGNING_ALLOWED=NO | tail -n 80
+      - name: Check the main screen on a shorter iPhone
+        # Meshari's iPhone 14 Pro is 852 pt tall, much shorter than the Pro Max above, and the tab bar hid the
+        # cards there. The 16e is a little shorter still, so the main screen tests run on it too.
+        run: |
+          set -o pipefail
+          runtime=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          print(next((r for r in sorted(devices, reverse=True) for d in devices[r] if d["udid"] == sys.argv[1]), ""))' "$SIMULATOR_ID")
+          short=$(xcrun simctl create "Falah short iPhone" "iPhone 16e" "$runtime")
+          xcrun simctl boot "$short" || true
+          xcrun simctl bootstatus "$short" -b
+          xcrun simctl status_bar "$short" override --time 9:41 --batteryState charged --batteryLevel 100 \
+            --cellularMode active --cellularBars 4 --wifiBars 3
+          xcodebuild test -project Falah.xcodeproj -scheme Falah \
+            -destination "id=$short" -resultBundlePath build/Short.xcresult \
+            -only-testing:AppUITests/ScreenshotTests/testTodayInArabic \
+            -only-testing:AppUITests/ScreenshotTests/testTappingAPalmZoomsInOnIt \
+            CODE_SIGNING_ALLOWED=NO | tail -n 40
       - name: Show why tests failed
         if: failure()
         run: |
@@ -89,15 +108,16 @@ jobs:
       - name: Export screenshots
         if: success()
         run: |
-          mkdir -p build/attachments build/screenshots
+          mkdir -p build/attachments build/short build/screenshots
           xcrun xcresulttool export attachments --path build/Results.xcresult --output-path build/attachments
+          xcrun xcresulttool export attachments --path build/Short.xcresult --output-path build/short
           python3 - <<'PY'
           import json, shutil
-          manifest = json.load(open("build/attachments/manifest.json"))
-          for test in manifest:
-              for item in test.get("attachments", []):
-                  name = item["suggestedHumanReadableName"].split("_")[0]
-                  shutil.copy(f"build/attachments/{item['exportedFileName']}", f"build/screenshots/{name}.png")
+          for folder, prefix in (("build/attachments", ""), ("build/short", "short-")):
+              for test in json.load(open(f"{folder}/manifest.json")):
+                  for item in test.get("attachments", []):
+                      name = prefix + item["suggestedHumanReadableName"].split("_")[0]
+                      shutil.copy(f"{folder}/{item['exportedFileName']}", f"build/screenshots/{name}.png")
           PY
           ls -l build/screenshots
       - uses: actions/upload-artifact@v4
@@ -135,7 +155,10 @@ jobs:
             echo "| العربية | English |"
             echo "|---|---|"
             echo "| <img src=\"$base/today-ar.png\" width=\"280\"> | <img src=\"$base/today-en.png\" width=\"280\"> |"
-            for screen in day-yesterday day-tomorrow widgets widgets-farm widgets-lock farm profile profile-signed-in account profile-settings city-sheet onb-why onb-city onb-farm onb-save; do
+            if [ -f "$GITHUB_WORKSPACE/build/screenshots/short-today-ar.png" ]; then
+              echo "| <img src=\"$base/short-today-ar.png\" width=\"280\"> | <img src=\"$base/short-palm-zoom-ar.png\" width=\"280\"> |"
+            fi
+            for screen in day-yesterday day-tomorrow palm-zoom widgets widgets-farm widgets-lock farm profile profile-signed-in account profile-settings city-sheet onb-why onb-city onb-farm onb-save; do
               if [ -f "$GITHUB_WORKSPACE/build/screenshots/$screen-ar.png" ]; then
                 echo "| <img src=\"$base/$screen-ar.png\" width=\"280\"> | <img src=\"$base/$screen-en.png\" width=\"280\"> |"
               fi

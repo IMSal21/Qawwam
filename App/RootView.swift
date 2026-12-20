@@ -30,10 +30,15 @@ struct RootView: View {
         .onChange(of: store.city) { WidgetCenter.shared.reloadAllTimelines() }
         .onChange(of: store.isOnboarded) { WidgetCenter.shared.reloadAllTimelines() }
         // The farm widgets show a picture of the 3D farm; save a new one whenever the farm changes.
+        // Rendering it runs a second 3D view, so wait until the screen is quiet (after the launch, or after the
+        // palm grows when a prayer is logged), and skip it when the saved picture already shows this farm.
         .task(id: farmSignature) {
-            guard store.isOnboarded, Self.widgetGallery == nil else { return }
+            let signature = farmSignature
+            guard store.isOnboarded, Self.widgetGallery == nil, !FarmPictureSaver.isSaved(signature) else { return }
+            try? await Task.sleep(for: .seconds(3))
+            guard !Task.isCancelled else { return }
             let farm = store.farmState(selected: nil)
-            await FarmPictureSaver.save(plots: farm.plots, buildings: farm.buildings)
+            await FarmPictureSaver.save(plots: farm.plots, buildings: farm.buildings, signature: signature)
         }
     }
 

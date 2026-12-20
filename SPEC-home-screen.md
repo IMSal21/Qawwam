@@ -15,7 +15,7 @@ Meshari found the farm, which sat on its own tab, wasn't engaging enough next to
 2. The farm on the main screen is the real 3D farm and stays interactive without a separate screen. A sideways swipe turns it, a pinch zooms it, a tap on a plot opens that day's card over the farm, and a double tap puts the camera back. It doesn't tilt, so swiping up and down still scrolls the screen.
 3. The sky and the sun follow the real prayer times of the user's city (Umm al-Qura), not the clock: dawn from Fajr to sunrise, day until Asr, afternoon until Maghrib, sunset until Isha, and night after Isha.
 4. Points shown before you pray use the scoring rules: +10 within the prayer's time, +5 after it, and Jumu'ah counted five times, as scoring already does.
-5. The rows' actions (undo, late or on time, congregation) move into a sheet that opens when you tap a prayer. The words are the ones the rows use today.
+5. The rows' actions (undo, late or on time) move into a sheet that opens when you tap a prayer. The words are the ones the rows use today.
 6. The header, the week and the widgets show the **calendar day**, which turns at midnight (Meshari, 2026-12-18). The prayer day still runs to the next Fajr, so after midnight the card offers the previous day's unlogged prayers as late: "لم تُسجَّل العشاء · تُحسب متأخرة" with "من صلوات الخميس · حتى الفجر 5:09 ص".
 7. Browsing earlier months is left for later. Nothing else in the app changes: widgets, onboarding, profile and account stay as they are.
 
@@ -24,10 +24,11 @@ Meshari found the farm, which sat on its own tab, wasn't engaging enough next to
 **Hero (the sky and the farm, full width)**
 - The sky's colours follow the time of day (assumption 3), with the moon and a darker farm at night.
 - Title "اليوم", the weekday and Hijri date, the Gregorian date and city, and the streak pill: all as today.
-- An arc across the sky with the five prayers as stops, Fajr first (on the right in Arabic). Each stop is coloured by status like the ring. The sun sits on the arc where the time of day is.
+- Only the sun crosses the sky, in a little sky in the header's empty corner beside the dates (under the streak), clear of the farm's palms, on a gentle path from Fajr's side (the right in Arabic) to Isha's, where the time of day is; the moon at night. The prayer arc, its dots and names were taken out, since the cards below show the prayers, and the farm takes their height (Meshari, 2026-12-19).
 - The 3D farm. Today's plot is outlined, with a "نخلة اليوم" label while a prayer is due.
-- Two chips on the farm: "25 نخلة · 15 مثمرة" and the hint "اسحب للتدوير · اضغط على يوم".
-- **Tap a plot:** a card opens over the farm with that day's Hijri and Gregorian dates, an "اليوم" badge on today, its status line ("نخلة مثمرة · الخمس في وقتها" and so on, as on the farm screen today), and its five prayers as chips. Tapping outside the card closes it.
+- Nothing sits over the farm: the count "25 نخلة · 15 مثمرة" is a line under the header's dates, and the hint "اسحب للتدوير · اضغط على يوم" is VoiceOver's hint for the farm. The camera frames the whole farm, however many rows it has, between the header and the action card, filling that space and staying whole at every turn. It leaves a small gap above the action card, so its front corner is never hidden; the farm's view reaches behind the card, so nothing is cut off flat at its edge. On a shorter phone, such as an iPhone 14 Pro, the hero is shorter. The hero takes all the height the cards leave above the tab bar, from 300 to 560 pt, so the farm is as big as the screen allows (Meshari, 2026-12-19), so the whole week card clears the floating tab bar at rest, and the prayers' times clear it with a palm open. CI checks the week card in a UI test and takes screenshots of both on an iPhone 16e as well as the Pro Max (Meshari, 2026-12-19). The framing comes from the island's known size and the buildings the farm has, not from measuring the models, so it is the same on a phone as in the simulator (Meshari, 2026-12-18).
+- **Today's palm stands out:** a gold pin floats just over today's palm, at its height whatever its stage, bobbing gently (still with Reduce Motion), its white dot always facing the viewer as the farm turns. It fades with the rest of the farm when a palm is opened (Meshari, 2026-12-19).
+- **Tap a plot:** the camera flies in close to that palm (0.7 s, none with Reduce Motion) while the rest of the farm, the island and the buildings fade away, leaving the palm and its plot alone. Then a card opens just under the header, which stays in view (the sun hides, and the hero grows so the palm has room below), with that day's Hijri and Gregorian dates, an "اليوم" badge on today, its status line ("نخلة مثمرة · الخمس في وقتها" and so on, as on the farm screen today), and its five prayers as chips. It has no pray button, since the action card below is the one place to log a prayer. Tapping outside the card closes it and the camera flies back to the whole farm (Meshari, 2026-12-18).
 
 **Action card** (overlapping the hero's bottom edge)
 - At the top, always, on one line over a bar: how long since the last adhan and how long until the next, "مضى على العشاء 8 س 8 د" on one side and "باقي على الفجر 2 س 12 د" on the other. After Isha it counts down to tomorrow's Fajr, so it still says something useful once all five are logged. It updates every minute.
@@ -47,7 +48,7 @@ Meshari found the farm, which sat on its own tab, wasn't engaging enough next to
 
 **Prayers strip**
 - Five chips, each with a status icon, the name (الجمعة on Fridays) and the time. The due prayer is highlighted.
-- Tapping a logged prayer opens a sheet with: in congregation (a switch), "صلّيتها في وقتها" or "أعدها متأخرة", and تراجع. Tapping the due prayer opens a sheet with صلّيت and the congregation checkbox. Upcoming prayers do nothing.
+- Tapping a logged prayer opens a sheet with "صلّيتها في وقتها" or "أعدها متأخرة", and تراجع. Tapping the due prayer opens a sheet with صلّيت. Upcoming prayers do nothing. There is no "في جماعة" switch: Meshari found it too much (2026-12-19). Scoring never used it; the log keeps the flag, always off for new prayers, for a later congregation feature if one comes back.
 
 **This week card**
 - The last seven days ending today, oldest first: a small palm for each, coloured by its plot state (fruiting, full, wilted or before you started). Today is dashed until it's complete.
@@ -83,7 +84,7 @@ public struct HomeState: Equatable, Sendable {
 extension Words { func palmGrew(stage: Int) -> String; func growsTo(stage: Int, points: Int) -> String; … }
 ```
 
-In the app: `HomeView` (replaces `TodayView` and the farm tab, and holds the farm with `FarmSceneView(turnOnly: true)` and the day card), `SkyView` and `SkyArcView`, and `HomeCards` (`ActionCardView`, `WeekCardView`, `PrayerStripView`, `PrayerSheet`). `FarmView`'s day card and chips move to `DayCardView.swift`.
+In the app: `HomeView` (replaces `TodayView` and the farm tab, and holds the farm with `FarmSceneView(turnOnly: true)` and the day card), `SkyView` and `SunView`, and `HomeCards` (`ActionCardView`, `WeekCardView`, `PrayerStripView`, `PrayerSheet`). `FarmView`'s day card and chips move to `DayCardView.swift`.
 
 ## Commands, structure, style
 
@@ -111,7 +112,7 @@ Same as before. Core: `swift test --package-path FalahCore` and `swift format li
 ## Success Criteria
 
 - [ ] The Arabic screenshot matches the prototype's main screen.
-- [ ] Logging, undo, late or on time, and congregation all work from the new screen and are saved.
+- [ ] Logging, undo, and late or on time all work from the new screen and are saved.
 - [ ] Turning, zooming and tapping a day work on the main screen (gestures wait for a phone).
 - [ ] Unit and UI tests pass in CI.
 

@@ -1,1 +1,2 @@
 "NSLocationWhenInUseUsageDescription" = "We use your location to pick the nearest city for prayer times.";
+"NSAlarmKitUsageDescription" = "Falah sets your Fajr alarm every day from the adhan time in your city, and it rings even on silent.";

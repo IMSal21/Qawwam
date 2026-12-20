@@ -2,7 +2,7 @@
 
 The `account` row of [CAPABILITY-MAP.md](CAPABILITY-MAP.md). Built from the approved [account design](https://claude.ai/artifact/WKTfXmkJkPVKN5vP3WuQCH) (Meshari, 2026-11-29, "ممتاز").
 Depends on: `prayer-log`, onboarding, profile, `localization` (all merged).
-Status: **approved by Meshari, 2026-11-29** (Google and Firebase stay in the last stage)
+Status: **removed before launch** (Meshari, 2026-12-19: "قبل الإطلاق، ما اشعر ان تسجيل الدخول ضروري الحين عن طريق آبل شيله"). Approved 2026-11-29 and built, then taken out of the app with Firebase; the code is in git history before that removal if sign-in comes back.
 
 ## Assumptions
 

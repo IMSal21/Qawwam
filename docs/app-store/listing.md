@@ -45,8 +45,7 @@ URLs (GitHub Pages from `docs/`):
 • زر "صليت" لتسجيل الصلاة دون فتح التطبيق
 
 خصوصيتك أولاً
-• يعمل التطبيق كاملاً بلا حساب، وبياناتك على جوالك
-• حساب Apple اختياري لحفظ تقدمك إذا غيّرت جوالك، ويمكنك حذفه من التطبيق متى شئت
+• بلا حساب ولا تسجيل دخول، وبياناتك كلها على جوالك
 • لا إعلانات ولا تتبع
 
 "حيّ على الصلاة، حيّ على الفلاح"
@@ -88,8 +87,7 @@ Home and Lock Screen widgets
 • A Prayed button to log without opening the app
 
 Privacy first
-• Works fully without an account; your data stays on your phone
-• Optional Sign in with Apple to keep your progress on a new phone, and you can delete it in the app any time
+• No account and no sign-in; all your data stays on your phone
 • No ads, no tracking
 
 **What's new in 1.0**: The first release of Falah.
@@ -109,10 +107,9 @@ Suggested order, Arabic set (`-ar`) for the Arabic page and English set (`-en`) 
 
 ## App Review notes (paste into "Notes" under App Review Information)
 
-> Falah works without an account. Sign in with Apple is optional (Profile → Save your progress) and backs up the
-> prayer log to Firebase. Account deletion: Profile → My account → Delete account; it deletes the backup and the
-> Firebase user and revokes the Apple token. Prayer times use the Umm al-Qura method for Saudi cities. Location
-> (when in use) is only used on the device to pick the nearest city. No login is needed to review the app.
+> Falah has no account or sign-in; all data stays on the device. Prayer times use the Umm al-Qura method for
+> Saudi cities. Location (when in use) is only used on the device to pick the nearest city. No login is needed to
+> review the app.
 
 ## Age rating
 

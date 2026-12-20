@@ -9,8 +9,6 @@ final class TodayStore {
     static let saudi = SharedStorage.timeZone
     static let appGroup = SharedStorage.appGroup
     private static let firstDayKey = SharedStorage.firstDayKey
-    static let accountKey = "account"
-    static let lastSavedKey = "lastSaved"
 
     private let store: PrayerLogStore
     private let defaults: UserDefaults
@@ -23,30 +21,16 @@ final class TodayStore {
     private(set) var isOnboarded: Bool
     private(set) var log: PrayerLog
     private(set) var now: Date
-    /// Sign-in and the cloud backup. Nil while sign-in isn't available, so its buttons are hidden.
-    private let accountService: AccountService?
-    private(set) var account: Account?
-    private(set) var lastSaved: Date?
-    /// Set when sign-in failed for a reason other than closing Apple's sheet, so the app shows a message.
-    var signInFailed = false
-    /// The last backup started, so saves run in order and a delete can wait for them.
-    private var pendingBackUp: Task<Void, Never>?
     /// The Fajr alarm setting and what is scheduled from it.
     let fajrAlarm: FajrAlarmController
 
     init(
         store: PrayerLogStore, defaults: UserDefaults, words: Words,
         clock: @escaping @MainActor () -> Date = { Date() },
-        accountService: AccountService? = nil,
         fajrAlarmScheduler: FajrAlarmScheduling = PreviewFajrAlarmScheduler()
     ) {
         self.store = store
         self.fajrAlarm = FajrAlarmController(defaults: defaults, scheduler: fajrAlarmScheduler)
-        self.accountService = accountService
-        self.account =
-            accountService == nil
-            ? nil : defaults.data(forKey: Self.accountKey).flatMap { try? JSONDecoder().decode(Account.self, from: $0) }
-        self.lastSaved = defaults.object(forKey: Self.lastSavedKey) as? Date
         self.defaults = defaults
         self.clock = clock
         self.words = words
@@ -178,109 +162,6 @@ final class TodayStore {
         settings.save(to: defaults)
         self.city = city
         refresh()
-        scheduleBackUp()
-    }
-
-    // MARK: Account
-
-    var canSignIn: Bool { accountService != nil }
-
-    var accountState: AccountState {
-        AccountState(account: account, lastSaved: lastSaved, words: words, now: now)
-    }
-
-    /// Signs in, joins the phone's log with the cloud's, takes the saved city, and backs up the result.
-    func signIn(with method: SignInMethod) async throws {
-        guard let accountService else { return }
-        let signedIn = try await accountService.signIn(with: method)
-        if let backup = try await accountService.load() {
-            let merged = log.merged(with: backup.log)
-            try store.save(merged)
-            log = merged
-            if let first = merged.firstDay, first < firstDay {
-                firstDay = first
-                defaults.set(first.description, forKey: Self.firstDayKey)
-            }
-            if let city = backup.cityID.flatMap(SaudiCities.city(id:)), city != self.city {
-                var settings = OnboardingSettings(defaults: defaults)
-                settings.city = city
-                settings.save(to: defaults)
-                self.city = city
-            }
-        }
-        account = signedIn
-        defaults.set(try JSONEncoder().encode(signedIn), forKey: Self.accountKey)
-        refresh()
-        await backUp()
-    }
-
-    /// Signs in from a button: closing Apple's sheet is quiet, any other failure shows a message.
-    func signInFromButton(with method: SignInMethod) async {
-        do {
-            try await signIn(with: method)
-        } catch AccountError.canceled {
-            // The user closed the sheet.
-        } catch {
-            signInFailed = true
-        }
-    }
-
-    /// Signs out on the phone when the provider says the sign-in was revoked (for example from Settings).
-    /// The log stays.
-    func checkSignIn() async {
-        guard let accountService, let signedIn = account else { return }
-        guard !(await accountService.isStillSignedIn(signedIn)), account == signedIn else { return }
-        try? await accountService.signOut()
-        forgetAccount()
-    }
-
-    /// Stops the backup. Everything on the phone stays.
-    func signOut() async throws {
-        try await accountService?.signOut()
-        forgetAccount()
-    }
-
-    /// Removes the account and its cloud data. The log stays on the phone. Backups stop first and any save
-    /// already on its way finishes, so nothing reaches the cloud after the delete.
-    func deleteAccount() async throws {
-        let signedIn = account
-        account = nil
-        await pendingBackUp?.value
-        do {
-            try await accountService?.deleteAccount()
-            forgetAccount()
-        } catch {
-            account = signedIn
-            throw error
-        }
-    }
-
-    /// Saves the log and city to the cloud while signed in. A failure waits for the next change.
-    func backUp() async {
-        guard let accountService, account != nil else { return }
-        do {
-            try await accountService.save(CloudBackup(log: log, cityID: city.id))
-            lastSaved = clock()
-            defaults.set(lastSaved, forKey: Self.lastSavedKey)
-        } catch {
-            // Kept on the phone; the next change tries again.
-        }
-    }
-
-    private func scheduleBackUp() {
-        guard account != nil else { return }
-        let previous = pendingBackUp
-        pendingBackUp = Task {
-            await previous?.value
-            await backUp()
-        }
-    }
-
-    private func forgetAccount() {
-        account = nil
-        lastSaved = nil
-        defaults.removeObject(forKey: Self.accountKey)
-        defaults.removeObject(forKey: Self.lastSavedKey)
     }
 
     /// The profile screen.
@@ -301,7 +182,6 @@ final class TodayStore {
     func reloadLog() {
         guard let saved = try? store.load(), saved != log else { return }
         log = saved
-        scheduleBackUp()
     }
 
     func markPrayed(_ prayer: Prayer, inCongregation: Bool) {
@@ -331,7 +211,6 @@ final class TodayStore {
             try edit(&updated, day, now)
             try store.save(updated)
             log = updated
-            scheduleBackUp()
         } catch {
             // The log stays as it was; nothing half-saved.
         }

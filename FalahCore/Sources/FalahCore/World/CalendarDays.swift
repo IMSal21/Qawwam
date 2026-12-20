@@ -17,6 +17,15 @@ extension DayKey {
         self.init(year: parts.year!, month: parts.month!, day: parts.day!)
     }
 
+    /// The calendar day in Riyadh that `instant` falls on. It changes at midnight, unlike the prayer day,
+    /// which runs until the next Fajr.
+    public init(calendarDayOf instant: Date) {
+        var riyadh = Calendar(identifier: .gregorian)
+        riyadh.timeZone = TimeZone(identifier: "Asia/Riyadh")!
+        let parts = riyadh.dateComponents([.year, .month, .day], from: instant)
+        self.init(year: parts.year!, month: parts.month!, day: parts.day!)
+    }
+
     public func adding(days: Int) -> DayKey {
         DayKey(noon: Self.gregorian.date(byAdding: .day, value: days, to: noon)!)
     }

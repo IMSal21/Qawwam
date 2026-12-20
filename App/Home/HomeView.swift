@@ -7,6 +7,8 @@ struct HomeView: View {
     let store: TodayStore
     @State private var camera = HomeView.startCamera
     @State private var selectedDay: DayKey?
+    /// The day on the prayer-times card; nil is the open prayer day.
+    @State private var stripDay: DayKey?
     @State private var sheet: SheetItem?
     @State private var celebration: Celebration?
     @State private var celebrationTask: Task<Void, Never>?
@@ -22,11 +24,23 @@ struct HomeView: View {
             VStack(spacing: 0) {
                 hero(today: today, home: home, words: words)
                 VStack(spacing: 10) {
-                    ActionCardView(action: home.action, ring: today.ring, stage: home.todayStage, words: words) {
+                    ActionCardView(
+                        action: home.action, clock: home.adhanClock, ring: today.ring, stage: home.todayStage,
+                        words: words
+                    ) {
                         prayer in log(prayer, inCongregation: false)
                     }
                     // The prayers come first, so they are never under the tab bar when the screen opens.
-                    PrayerStripView(rows: today.rows) { prayer in sheet = SheetItem(prayer: prayer) }
+                    if let strip = store.dayStrip(for: stripDay) {
+                        PrayerStripView(strip: strip) { prayer in
+                            sheet = SheetItem(prayer: prayer)
+                        } onMove: { step in
+                            let next = strip.day.adding(days: step)
+                            withAnimation(.easeInOut(duration: 0.25)) {
+                                stripDay = store.dayStrip(for: nil)?.day == next ? nil : next
+                            }
+                        }
+                    }
                     WeekCardView(home: home, words: words)
                 }
                 .padding(.horizontal, 16)

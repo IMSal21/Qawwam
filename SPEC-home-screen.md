@@ -16,7 +16,8 @@ Meshari found the farm, which sat on its own tab, wasn't engaging enough next to
 3. The sky and the sun follow the real prayer times of the user's city (Umm al-Qura), not the clock: dawn from Fajr to sunrise, day until Asr, afternoon until Maghrib, sunset until Isha, and night after Isha.
 4. Points shown before you pray use the scoring rules: +10 within the prayer's time, +5 after it, and Jumu'ah counted five times, as scoring already does.
 5. The rows' actions (undo, late or on time, congregation) move into a sheet that opens when you tap a prayer. The words are the ones the rows use today.
-6. Browsing earlier months is left for later. Nothing else in the app changes: widgets, onboarding, profile and account stay as they are.
+6. The header, the week and the widgets show the **calendar day**, which turns at midnight (Meshari, 2026-12-18). The prayer day still runs to the next Fajr, so after midnight the card offers the previous day's unlogged prayers as late: "لم تُسجَّل العشاء · تُحسب متأخرة" with "من صلوات الخميس · حتى الفجر 5:09 ص".
+7. Browsing earlier months is left for later. Nothing else in the app changes: widgets, onboarding, profile and account stay as they are.
 
 ## What the screen shows, top to bottom
 
@@ -29,11 +30,16 @@ Meshari found the farm, which sat on its own tab, wasn't engaging enough next to
 - **Tap a plot:** a card opens over the farm with that day's Hijri and Gregorian dates, an "اليوم" badge on today, its status line ("نخلة مثمرة · الخمس في وقتها" and so on, as on the farm screen today), and its five prayers as chips. Tapping outside the card closes it.
 
 **Action card** (overlapping the hero's bottom edge)
+- At the top, always, on one line over a bar: how long since the last adhan and how long until the next, "مضى على العشاء 8 س 8 د" on one side and "باقي على الفجر 2 س 12 د" on the other. After Isha it counts down to tomorrow's Fajr, so it still says something useful once all five are logged. It updates every minute.
 - A small ring with "2 من 5".
 - While a prayer is due: "حان وقت العصر", the time left ("باقي 12 دقيقة قبل اصفرار الشمس"), what praying it earns ("تكبر نخلتك للمرحلة 3 · +10"), and the **صلّيت** button.
 - Between prayers: "التالي: المغرب", when it starts, and "صلاتان وتكتمل نخلة اليوم".
 - After all five: "أتممت صلوات اليوم", the day's points, and "نخلة مثمرة اليوم" if all five were on time, or "اكتملت نخلة اليوم" otherwise.
 - A prayer whose time ended before it was logged: "لم تُسجَّل العصر · تُحسب متأخرة", with +5 instead of +10. A prayer only counts as missed once the day closes at the next Fajr, so today's card never scolds.
+
+**Prayer-times card**
+- The five prayers with their times and status, with an arrow on each side that moves the card a day back or forward; a swipe across the card does the same. The arrows point the reading direction's way, so in Arabic "back" is on the right. Other days get a small title over the prayers ("أمس · الجمعة 13 رجب", "غدًا · …", or the weekday and date further out); today needs none.
+- It goes back to the first day and up to a week ahead. Past days show what was logged; days ahead show their times. Only the open prayer day's prayers can be tapped to log (Meshari, 2026-12-18).
 
 **Logging a prayer**
 - Today's palm grows in the 3D farm (the farm screen's grow animation). A message, "نمت نخلتك! المرحلة 3 من 5", shows over the farm with the points earned, for about two seconds.
@@ -90,6 +96,7 @@ Same as before. Core: `swift test --package-path FalahCore` and `swift format li
   - the stops' colours;
   - the action card when a prayer is due, after its time (+5), between prayers, and after all five (fruiting or complete);
   - Jumu'ah points;
+  - the adhan clock between prayers, at the adhan itself, and after Isha counting down to tomorrow's Fajr;
   - the week's seven days and labels;
   - the goal text and progress, and no goal once the mosque is unlocked.
 - **Words tests** for every new phrase in Arabic and English, including counts (صلاة واحدة, صلاتان, 3 صلوات).

@@ -265,10 +265,9 @@ final class FarmScene {
         tile.components.set(InputTargetComponent())
         entity.addChild(tile)
 
-        if plot.state == .fruiting {
-            entity.addChild(frame(color: UIColor(hex: 0xE2B13C), width: 0.045))
-        } else if plot.isToday {
-            entity.addChild(frame(color: UIColor(hex: 0x1E6B4E), width: 0.05))
+        // A fruiting plot's whole berm is gold (its tile); today gets a bold green outline.
+        if plot.isToday {
+            entity.addChild(frame(color: UIColor(hex: 0x23845A), width: 0.08, height: 0.02))
         }
 
         let art = FarmModels.entity(for: plot.artName)
@@ -278,14 +277,14 @@ final class FarmScene {
     }
 
     /// A thin square outline lying on top of a tile.
-    private static func frame(color: UIColor, width: Float) -> Entity {
+    private static func frame(color: UIColor, width: Float, height: Float = 0.012) -> Entity {
         let frame = Entity()
         let half = tileSize / 2 - width / 2
-        let y = FarmModels.tileTop + 0.006
-        frame.addChild(FarmModels.box([tileSize, 0.012, width], color, at: [0, y, half]))
-        frame.addChild(FarmModels.box([tileSize, 0.012, width], color, at: [0, y, -half]))
-        frame.addChild(FarmModels.box([width, 0.012, tileSize], color, at: [half, y, 0]))
-        frame.addChild(FarmModels.box([width, 0.012, tileSize], color, at: [-half, y, 0]))
+        let y = FarmModels.tileTop + height / 2
+        frame.addChild(FarmModels.box([tileSize, height, width], color, at: [0, y, half]))
+        frame.addChild(FarmModels.box([tileSize, height, width], color, at: [0, y, -half]))
+        frame.addChild(FarmModels.box([width, height, tileSize], color, at: [half, y, 0]))
+        frame.addChild(FarmModels.box([width, height, tileSize], color, at: [-half, y, 0]))
         return frame
     }
 }

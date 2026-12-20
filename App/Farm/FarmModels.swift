@@ -32,11 +32,13 @@ enum FarmModels {
         return root
     }
 
-    /// The tile for a plot in `state`: planted soil with a berm, dry cracked soil, or pale unused sand.
+    /// The tile for a plot in `state`: planted soil with a berm, a gold berm for a fruiting palm (all five on
+    /// time), dry cracked soil, or pale unused sand.
     static func tile(for state: PlotState) -> ModelEntity? {
         switch state {
         case .unused: model(named: "tile.unused")
         case .wilted: model(named: "tile.dry")
+        case .fruiting: model(named: "tile.fruit") ?? model(named: "tile.soil")
         default: model(named: "tile.soil")
         }
     }

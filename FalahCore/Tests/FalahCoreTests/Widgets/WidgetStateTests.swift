@@ -66,7 +66,7 @@ private func mockupScene() -> (PrayerLog, [PrayerDay], Date) {
         #expect(state.prayerName == "العصر")
         #expect(state.timeText == "حتى \(words.time(asrEnd))")
         #expect(state.countdown == "باقي \(words.duration(minutes: minutes(now, asrEnd)))")
-        #expect(state.inline == "30 جمادى الأولى · المغرب بعد \(state.untilClock)")
+        #expect(state.inline == "المغرب بعد \(state.untilClock)")
         #expect(state.ring == [.onTime, .late, .due, .upcoming, .upcoming])
         #expect(state.prayedCount == 2)
         #expect(state.ofFiveText == "2 من 5")
@@ -106,7 +106,7 @@ private func mockupScene() -> (PrayerLog, [PrayerDay], Date) {
         #expect(state.headline == "التالي: المغرب")
         #expect(state.timeText == words.time(maghrib))
         #expect(state.countdown == "بعد \(words.duration(minutes: minutes(now, maghrib)))")
-        #expect(state.inline == "30 جمادى الأولى · المغرب بعد \(state.untilClock)")
+        #expect(state.inline == "المغرب بعد \(state.untilClock)")
         #expect(state.prayedCount == 3)
     }
 

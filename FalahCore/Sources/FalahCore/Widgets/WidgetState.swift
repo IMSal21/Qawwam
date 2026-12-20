@@ -38,7 +38,7 @@ public struct WidgetState: Equatable, Sendable {
     public let timeText: String
     /// "باقي ساعة و49 دقيقة" while due, else "بعد ساعة و49 دقيقة".
     public let countdown: String
-    /// For the inline lock screen widget, the date and the next adhan: "30 جمادى الأولى · المغرب بعد 1 س 49 د".
+    /// For the line above the lock screen clock, short enough to fit beside the system date: "المغرب بعد 1:49".
     public let inline: String
     /// The last adhan that has been called: "السابق: العصر 2:58 م".
     public let previousAdhan: String
@@ -231,7 +231,7 @@ public struct WidgetState: Equatable, Sendable {
             timeText = words.time(start)
             countdown = words.inTime(minutes: Self.minutes(from: now, to: start))
         }
-        inline = "\(hijriDate) · \(nextAdhanName) \(words.after(clock: untilClock))"
+        inline = "\(nextAdhanName) \(words.after(clock: untilClock))"
     }
 
     /// When the widget's text changes: `now`, then every minute for an hour, stopping at the next Fajr, where

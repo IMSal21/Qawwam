@@ -297,7 +297,7 @@ struct PrayerSheet: View {
             HStack(alignment: .top) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(row.name).font(Theme.heading(24))
-                    Text("\(row.time) · \(row.pillText)").font(Theme.text(13)).foregroundStyle(Theme.muted)
+                    Text(verbatim: "\(row.time) · \(row.pillText)").font(Theme.text(13)).foregroundStyle(Theme.muted)
                 }
                 Spacer()
             }

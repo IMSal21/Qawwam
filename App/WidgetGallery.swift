@@ -5,6 +5,7 @@ import SwiftUI
 struct WidgetGallery: View {
     enum Page: String {
         case home, farm, lock
+        case lockMore = "lock-more"
     }
 
     let store: TodayStore
@@ -38,6 +39,8 @@ struct WidgetGallery: View {
                 HomeTile(width: 364, height: 382, ground: .sky) {
                     FarmLargeView(state: farm, widget: state, picture: picture, words: words)
                 }
+            case .lockMore:
+                moreLockScreen(state: state, words: words)
             case .lock:
                 lockScreen(state: state, words: words)
                 HStack(spacing: 16) {
@@ -51,11 +54,51 @@ struct WidgetGallery: View {
         .padding(.top, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color(hex: 0xC9D6CF))
+        .environment(\.widgetPreviewNow, store.now)
         .task {
             guard page == .farm else { return }
             let farm = store.farmState(selected: nil)
             picture = await FarmPictureSaver.render(plots: farm.plots, buildings: farm.buildings)
         }
+    }
+
+    /// The second set of lock screen widgets, so each page fits the screen.
+    private func moreLockScreen(state: WidgetState?, words: Words) -> some View {
+        VStack(spacing: 12) {
+            NextAdhanInlineView(state: state, words: words)
+                .font(Theme.text(14, .medium))
+            Text(verbatim: "3:20")
+                .font(.system(size: 84, weight: .semibold, design: .rounded))
+            HStack(spacing: 12) {
+                TodayRectangularView(state: state, words: words)
+                    .frame(width: 166, height: 72)
+                StreakRectangularView(state: state, words: words)
+                    .frame(width: 166, height: 72)
+            }
+            HStack(spacing: 12) {
+                HijriDateRectangularView(state: state, words: words)
+                    .frame(width: 166, height: 72)
+                PalmRectangularView(state: state, words: words)
+                    .frame(width: 166, height: 72)
+            }
+            HStack(spacing: 10) {
+                StreakCircularView(state: state, words: words)
+                    .frame(width: 72, height: 72)
+                SinceAdhanCircularView(state: state, words: words)
+                    .frame(width: 72, height: 72)
+                PalmCircularView(state: state, words: words)
+                    .frame(width: 72, height: 72)
+                AdhanTimeCircularView(state: state, words: words)
+                    .frame(width: 72, height: 72)
+            }
+        }
+        .foregroundStyle(.white)
+        .padding(20)
+        .frame(maxWidth: .infinity)
+        .background(
+            LinearGradient(colors: [Theme.ink, Theme.palm], startPoint: .top, endPoint: .bottom),
+            in: RoundedRectangle(cornerRadius: 28))
+        .environment(\.colorScheme, .dark)
     }
 
     private func lockScreen(state: WidgetState?, words: Words) -> some View {

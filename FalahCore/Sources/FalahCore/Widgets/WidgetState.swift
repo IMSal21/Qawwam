@@ -38,7 +38,7 @@ public struct WidgetState: Equatable, Sendable {
     public let timeText: String
     /// "باقي ساعة و49 دقيقة" while due, else "بعد ساعة و49 دقيقة".
     public let countdown: String
-    /// For the inline lock screen widget, the date and the next adhan: "30 جمادى الأولى · المغرب بعد 1 س 49 د".
+    /// For the line above the lock screen clock, short enough to fit beside the system date: "المغرب بعد 1:49".
     public let inline: String
     /// The last adhan that has been called: "السابق: العصر 2:58 م".
     public let previousAdhan: String
@@ -53,6 +53,10 @@ public struct WidgetState: Equatable, Sendable {
     public let streakLabel: String
     /// "12 يومًا".
     public let streakText: String
+    /// 12, for the lock screen circle that shows only the number.
+    public let streakDays: Int
+    /// "المرحلة 2 من 5" / "Stage 2 of 5".
+    public let palmStageText: String
     public let slots: [Slot]
 
     // MARK: Date (every widget shows it)
@@ -80,6 +84,9 @@ public struct WidgetState: Equatable, Sendable {
 
     // MARK: Next adhan
 
+    /// When the last adhan was and when the next one is, for the widgets' live timers.
+    public let previousAdhanAt: Date
+    public let nextAdhanAt: Date
     /// The last adhan's name and time: "العصر", "2:46 م".
     public let previousAdhanName: String
     public let previousAdhanTime: String
@@ -87,6 +94,16 @@ public struct WidgetState: Equatable, Sendable {
     public let sinceAdhan: String
     /// How long until the next adhan: "بعد 1 س 49 د" / "in 1h 49m".
     public let untilAdhan: String
+    /// The two sides of the adhan bar, as a small caption over a large figure:
+    /// "مضى على العصر" over "34 د", "باقي على المغرب" over "1 س 49 د".
+    public let sinceCaption: String
+    public let sinceDuration: String
+    public let untilCaption: String
+    public let untilDuration: String
+    /// Where room is short: "مضى 0:34 · باقي 1:49" / "0:34 ago · 1:49 left".
+    public let sinceUntilClock: String
+    /// "1:49".
+    public let untilClock: String
     /// The next adhan's name and time, tomorrow's Fajr after Isha: "المغرب", "5:09 م".
     public let nextAdhanName: String
     public let nextAdhanTime: String
@@ -122,6 +139,7 @@ public struct WidgetState: Equatable, Sendable {
         ringLabel = words.prayedOutOfFive(prayed)
         streakLabel = words.streak
         streakText = words.days(score.currentStreak)
+        streakDays = score.currentStreak
         slots = zip(Prayer.allCases, ring).map { prayer, segment in
             Slot(
                 prayer: prayer, name: words.name(of: prayer, in: day, log: log, at: now),
@@ -144,6 +162,7 @@ public struct WidgetState: Equatable, Sendable {
 
         let started = Prayer.allCases.last { day.time(of: $0) <= now } ?? .fajr
         let startedAt = day.time(of: started)
+        previousAdhanAt = startedAt
         previousAdhanName = words.name(of: started, in: day, log: log, at: now)
         previousAdhanTime = words.time(startedAt)
         previousAdhan = words.previousAdhan(previousAdhanName, at: previousAdhanTime)
@@ -152,8 +171,17 @@ public struct WidgetState: Equatable, Sendable {
         let comingAt = coming.map { day.time(of: $0) } ?? day.nextFajr
         nextAdhanName = coming.map { words.name(of: $0, on: key) } ?? words.name(of: .fajr, on: key.adding(days: 1))
         nextAdhanTime = words.time(comingAt)
+        nextAdhanAt = comingAt
         nextAdhan = words.nextAdhan(nextAdhanName, at: nextAdhanTime)
-        untilAdhan = words.after(minutes: Self.minutes(from: now, to: comingAt))
+        let sinceMinutes = Self.minutes(from: startedAt, to: now)
+        let untilMinutes = Self.minutes(from: now, to: comingAt)
+        untilAdhan = words.after(minutes: untilMinutes)
+        sinceCaption = words.sinceCaption(previousAdhanName)
+        sinceDuration = words.short(minutes: sinceMinutes)
+        untilCaption = words.untilCaption(nextAdhanName)
+        untilDuration = words.short(minutes: untilMinutes)
+        untilClock = words.clock(minutes: untilMinutes)
+        sinceUntilClock = words.sinceUntil(since: words.clock(minutes: sinceMinutes), until: untilClock)
         let gone = Self.fraction(from: startedAt, to: comingAt, at: now)
         adhanProgress = gone
         let startedIndex = Double(Prayer.allCases.firstIndex(of: started)!)
@@ -170,6 +198,7 @@ public struct WidgetState: Equatable, Sendable {
         streakHint = words.noPrayerMissed
         palmStage = prayed
         palmStageName = words.palmStage(prayed)
+        palmStageText = words.stageOfFive(prayed)
 
         let current = Prayer.allCases.first { prayer in
             log.status(of: prayer, in: day, at: now) == .due && now < day.window(for: prayer).end
@@ -204,7 +233,7 @@ public struct WidgetState: Equatable, Sendable {
             timeText = words.time(start)
             countdown = words.inTime(minutes: Self.minutes(from: now, to: start))
         }
-        inline = "\(hijriDate) · \(nextAdhanName) \(untilAdhan)"
+        inline = "\(nextAdhanName) \(words.after(clock: untilClock))"
     }
 
     /// When the widget's text changes: `now`, then every minute for an hour, stopping at the next Fajr, where

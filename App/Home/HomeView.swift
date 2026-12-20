@@ -300,7 +300,7 @@ private struct CelebrationView: View {
     var body: some View {
         VStack(spacing: 8) {
             if let points = celebration.points {
-                Text("+\(points)")
+                Text(verbatim: "+\(points)")
                     .font(Theme.heading(20))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 10)

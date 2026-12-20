@@ -25,8 +25,8 @@ extension Words {
     public var nextPrayerWidget: String { pick("الصلاة القادمة", "Next prayer") }
     public var nextPrayerWidgetHint: String {
         pick(
-            "التاريخ والصلاة القادمة ووقتها، وزر صلّيت",
-            "The date, the next prayer and its time, and a Prayed button")
+            "التاريخ، والأذان السابق والقادم مع الوقت الماضي والباقي",
+            "The date, the last and next adhan, and the time since and until")
     }
     public var todayWidget: String { pick("صلوات اليوم", "Today's prayers") }
     public var todayWidgetHint: String {
@@ -99,6 +99,11 @@ extension Words {
         }
     }
 
+    /// "المرحلة 2 من 5" / "Stage 2 of 5".
+    public func stageOfFive(_ stage: Int) -> String {
+        pick("المرحلة \(number(stage)) من 5", "Stage \(number(stage)) of 5")
+    }
+
     /// "صلِّ العصر لتكبر نخلتك" / "Pray Asr to grow your palm".
     public func prayToGrow(_ prayerName: String) -> String {
         pick("صلِّ \(prayerName) لتكبر نخلتك", "Pray \(prayerName) to grow your palm")
@@ -134,8 +139,19 @@ extension Words {
     }
     public var nextAdhanWidget: String { pick("الأذان القادم", "Next adhan") }
     public var nextAdhanWidgetHint: String {
-        pick("الأذان القادم ووقته على شاشة القفل", "The next adhan and its time on the Lock Screen")
+        pick("الأذان القادم بعدّاد مباشر على شاشة القفل", "The next adhan with a live countdown")
     }
+
+    public var sinceAdhanWidget: String { pick("منذ الأذان", "Since the adhan") }
+    public var sinceAdhanWidgetHint: String {
+        pick("كم مضى على آخر أذان، بعدّاد مباشر", "How long since the last adhan, as a live timer")
+    }
+    public var adhanTimeWidget: String { pick("وقت الأذان", "Adhan time") }
+    public var adhanTimeWidgetHint: String {
+        pick("اسم الصلاة القادمة ووقت أذانها", "The next prayer and its adhan time")
+    }
+    /// Over the next prayer's name in the lock screen circle: "القادمة" / "Next".
+    public var upNext: String { pick("القادمة", "Next") }
 
     // MARK: Since and until the adhan
 
@@ -157,4 +173,35 @@ extension Words {
     public func after(minutes: Int) -> String {
         pick("بعد \(short(minutes: minutes))", "in \(short(minutes: minutes))")
     }
+
+    /// "مضى على العصر" / "Since Asr".
+    public func sinceCaption(_ prayerName: String) -> String {
+        pick("مضى على \(prayerName)", "Since \(prayerName)")
+    }
+
+    /// "باقي على المغرب" / "Until Maghrib".
+    public func untilCaption(_ prayerName: String) -> String {
+        pick("باقي على \(prayerName)", "Until \(prayerName)")
+    }
+
+    /// Hours and minutes as a clock: "1:49", "0:34".
+    public func clock(minutes total: Int) -> String {
+        let minutes = max(total, 0) % 60
+        return "\(number(max(total, 0) / 60)):\(minutes < 10 ? "0" : "")\(minutes)"
+    }
+
+    /// "مضى 0:34 · باقي 1:49" / "0:34 ago · 1:49 left".
+    public func sinceUntil(since: String, until: String) -> String {
+        pick("مضى \(since) · باقي \(until)", "\(since) ago · \(until) left")
+    }
+
+    /// "بعد 1:49" / "in 1:49".
+    public func after(clock: String) -> String {
+        pick("بعد \(clock)", "in \(clock)")
+    }
+
+    /// Before the timer counting up from the last adhan: "مضى" / "since".
+    public var elapsed: String { pick("مضى", "since") }
+    /// Before the timer counting down to the next adhan: "باقي" / "in".
+    public var remaining: String { pick("باقي", "in") }
 }

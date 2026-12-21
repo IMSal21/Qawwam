@@ -48,20 +48,31 @@ jobs:
             CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=999 | tail -n 40
           app=build/Falah.xcarchive/Products/Applications/Falah.app
           ext="$app/PlugIns/FalahWidgets.appex"
-          read_key() { /usr/libexec/PlistBuddy -c "Print :$2" "$1/Info.plist"; }
-          test "$(read_key "$app" CFBundleIdentifier)" = com.imsal21.falah
-          test "$(read_key "$ext" CFBundleIdentifier)" = com.imsal21.falah.widgets
+          read_key() { /usr/libexec/PlistBuddy -c "Print :$2" "$1/Info.plist" 2>&1; }
+          failed=0
+          # Prints each check with what it found, so a failure says which one and why.
+          expect() {
+            if [ "$2" = "$3" ]; then echo "ok    $1: $2"; else echo "::error::$1 is '$2', expected '$3'"; failed=1; fi
+          }
+          present() {
+            if { [ -n "$3" ] && read_key "$2" "$3" > /dev/null; } || { [ -z "$3" ] && [ -e "$2" ]; }; then echo "ok    $1"
+            else echo "::error::$1 is missing"; failed=1; fi
+          }
+          expect "App bundle ID" "$(read_key "$app" CFBundleIdentifier)" com.imsal21.falah
+          expect "Widget bundle ID" "$(read_key "$ext" CFBundleIdentifier)" com.imsal21.falah.widgets
           # The app and its widget must carry the same version and build, or the upload is refused.
-          test "$(read_key "$app" CFBundleShortVersionString)" = "$(read_key "$ext" CFBundleShortVersionString)"
-          test "$(read_key "$app" CFBundleVersion)" = 999
-          test "$(read_key "$ext" CFBundleVersion)" = 999
-          test "$(read_key "$app" ITSAppUsesNonExemptEncryption)" = false
-          read_key "$app" NSAlarmKitUsageDescription > /dev/null
-          read_key "$app" NSLocationWhenInUseUsageDescription > /dev/null
-          read_key "$app" CFBundleIcons:CFBundlePrimaryIcon > /dev/null
-          test -f "$app/PrivacyInfo.xcprivacy"
-          test -f "$ext/PrivacyInfo.xcprivacy"
-          test -f "$app/en.lproj/InfoPlist.strings"
+          expect "Widget version" "$(read_key "$ext" CFBundleShortVersionString)" \
+            "$(read_key "$app" CFBundleShortVersionString)"
+          expect "App build" "$(read_key "$app" CFBundleVersion)" 999
+          expect "Widget build" "$(read_key "$ext" CFBundleVersion)" 999
+          expect "Export compliance" "$(read_key "$app" ITSAppUsesNonExemptEncryption)" false
+          present "Alarm usage text" "$app" NSAlarmKitUsageDescription
+          present "Location usage text" "$app" NSLocationWhenInUseUsageDescription
+          present "App icon" "$app" CFBundleIcons:CFBundlePrimaryIcon
+          present "App privacy manifest" "$app/PrivacyInfo.xcprivacy"
+          present "Widget privacy manifest" "$ext/PrivacyInfo.xcprivacy"
+          present "English usage texts" "$app/en.lproj/InfoPlist.strings"
+          [ "$failed" = 0 ] || exit 1
           echo "Release archive is ready to sign: version $(read_key "$app" CFBundleShortVersionString)"
       - name: Pick an iPhone simulator
         # The iPhone 17 Pro Max has the 6.9-inch screen the App Store asks screenshots for, so every screenshot

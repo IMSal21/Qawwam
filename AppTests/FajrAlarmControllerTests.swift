@@ -26,6 +26,10 @@ private final class FakeScheduler: FajrAlarmScheduling, @unchecked Sendable {
         applied.append(plan)
         self.adhans.append(adhans)
     }
+    var withdrawn: [(Prayer, DayKey)] = []
+    func withdrawFollowUps(for prayer: Prayer, on day: DayKey) {
+        withdrawn.append((prayer, day))
+    }
 }
 
 @MainActor
@@ -93,6 +97,24 @@ private final class FakeScheduler: FajrAlarmScheduling, @unchecked Sendable {
         await store.setFajrAlarm(on: false)
 
         #expect(scheduler.applied.last == .empty)
+    }
+
+    @Test func loggingAPrayerWithdrawsItsFollowUpsAtOnce() throws {
+        let scheduler = FakeScheduler(allows: true)
+        let store = try makeStore(scheduler)
+
+        store.markPrayed(.asr, inCongregation: false)
+
+        #expect(scheduler.withdrawn.count == 1)
+        #expect(scheduler.withdrawn.first?.0 == .asr)
+        #expect(scheduler.withdrawn.first?.1 == DayKey(year: 2026, month: 11, day: 10))
+    }
+
+    @Test func loggingChangesTheSignatureSoTheRemindersAreWorkedOutAgain() throws {
+        let store = try makeStore(FakeScheduler(allows: true))
+        let before = store.fajrAlarmSignature
+        store.markPrayed(.asr, inCongregation: false)
+        #expect(store.fajrAlarmSignature != before)
     }
 
     @Test func changingTheCityChangesTheSignature() throws {

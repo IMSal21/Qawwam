@@ -47,6 +47,15 @@ public struct AdhanNotice: Equatable, Hashable, Sendable {
     }
 
     public static let prefix = "adhan-"
+
+    /// The ids of the «صلّيت …؟» notifications that ask about `prayer` on `day`: the reminder an hour after its
+    /// adhan, and for Fajr also the Fajr alarm's «صلّيت الفجر؟». Logging the prayer withdraws them, wherever it is
+    /// logged from, so they never ask about a prayer already logged (Meshari, 2026-12-21).
+    public static func followUpIdentifiers(for prayer: Prayer, on day: DayKey) -> [String] {
+        let reminder = AdhanNotice(.reminder, prayer: prayer, day: day, date: .distantPast).identifier
+        guard prayer == .fajr else { return [reminder] }
+        return [reminder, FajrCheckIn(day: day, date: .distantPast).identifier]
+    }
     /// iOS keeps at most 64 pending notifications: three days of adhans and reminders (30) leaves room for the
     /// Fajr alarm's (28).
     public static let daysAhead = 3

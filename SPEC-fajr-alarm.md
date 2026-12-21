@@ -122,3 +122,15 @@ The alarm plays the opening takbirs of the adhan at Masjid al-Haram (27.5 s,
   is part of each alarm's id, so changing it replaces the scheduled alarms.
 - A snoozed alarm's Live Activity (lock screen and the expanded Dynamic Island) has an «إيقاف» button
   (`StopFajrAlarmIntent`, `AlarmManager.stop(id:)`), so it can be stopped before it rings again.
+
+## «صلّيت؟» only when the prayer isn't logged (Meshari, 2026-12-21)
+
+"لاني الحين استخدمه وقاعد يرسل لي حتى لو اني مسجل الصلاة". The reminders were only removed when the app
+worked the plan out again, which doesn't happen when a prayer is logged from a widget or a notification's
+«صلّيت» button while the app is closed, so the reminder still came.
+
+- Logging a prayer anywhere (the app, a widget, a notification's «صلّيت») withdraws its «صلّيت …؟» reminder and,
+  for Fajr, the alarm's «صلّيت الفجر؟», pending or already on the lock screen
+  (`AdhanNotice.followUpIdentifiers`, `Shared/PrayedFollowUps.swift`).
+- Reschedules run one at a time and only the latest, so an older one can't put back a reminder for a prayer
+  just logged. Undoing a log still brings its reminder back through the reschedule.

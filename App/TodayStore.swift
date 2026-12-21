@@ -205,7 +205,11 @@ final class TodayStore {
     }
 
     func markPrayed(_ prayer: Prayer, inCongregation: Bool) {
-        change { log, day, now in try log.markPrayed(prayer, in: day, at: now, inCongregation: inCongregation) }
+        let logged = change { log, day, now in
+            try log.markPrayed(prayer, in: day, at: now, inCongregation: inCongregation)
+        }
+        // Its «صلّيت …؟» goes now; the reschedule that follows the log change keeps it gone.
+        if let logged { fajrAlarm.withdrawFollowUps(for: prayer, on: DayKey(logged)) }
     }
 
     func undo(_ prayer: Prayer) {
@@ -223,16 +227,20 @@ final class TodayStore {
         }
     }
 
-    private func change(_ edit: (inout PrayerLog, PrayerDay, Date) throws -> Void) {
+    /// Returns the prayer day that was changed, or nil when nothing was saved.
+    @discardableResult
+    private func change(_ edit: (inout PrayerLog, PrayerDay, Date) throws -> Void) -> PrayerDay? {
         refresh()
-        guard let day = days.last else { return }
+        guard let day = days.last else { return nil }
         var updated = log
         do {
             try edit(&updated, day, now)
             try store.save(updated)
             log = updated
+            return day
         } catch {
             // The log stays as it was; nothing half-saved.
+            return nil
         }
     }
 

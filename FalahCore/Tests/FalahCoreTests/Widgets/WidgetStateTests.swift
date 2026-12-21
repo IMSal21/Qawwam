@@ -351,8 +351,9 @@ private func mockupScene() -> (PrayerLog, [PrayerDay], Date) {
         let (log, days, now) = mockupScene()
         try store.save(log)
 
-        try WidgetActions.markPrayed(.asr, in: store, at: riyadh, now: now)
+        let loggedIn = try WidgetActions.markPrayed(.asr, in: store, at: riyadh, now: now)
 
+        #expect(loggedIn == DayKey(days.last!))
         let saved = try store.load()
         #expect(saved.status(of: .asr, in: days.last!, at: now) == .prayed(.onTime))
         #expect(saved.status(of: .dhuhr, in: days.last!, at: now) == .prayed(.late))

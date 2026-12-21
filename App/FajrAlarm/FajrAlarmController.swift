@@ -81,8 +81,32 @@ final class FajrAlarmController {
         settings.save(to: defaults)
     }
 
-    /// Works out the next two weeks from the log and city and makes the phone match.
+    /// Removes the «صلّيت …؟» notifications about a prayer the moment it is logged, before any reschedule.
+    func withdrawFollowUps(for prayer: Prayer, on day: DayKey) {
+        scheduler.withdrawFollowUps(for: prayer, on: day)
+    }
+
+    /// The reschedule running now, and how many have been asked for.
+    private var running: Task<Void, Never>?
+    private var requests = 0
+
+    /// Works out the next two weeks from the log and city and makes the phone match. One runs at a time, and
+    /// only the latest: two at once (the app opening, then a prayer logged) could each clear the pending
+    /// notifications and the older one put back a reminder for a prayer just logged.
     func reschedule(log: PrayerLog, city: City, now: Date, words: Words) async {
+        requests += 1
+        let request = requests
+        let previous = running
+        let task = Task { @MainActor in
+            await previous?.value
+            guard request == self.requests else { return }
+            await self.apply(log: log, city: city, now: now, words: words)
+        }
+        running = task
+        await task.value
+    }
+
+    private func apply(log: PrayerLog, city: City, now: Date, words: Words) async {
         let plan = FajrAlarmPlan(
             settings: settings, log: log, at: city.location, now: now, calculator: calculator)
         self.plan = plan

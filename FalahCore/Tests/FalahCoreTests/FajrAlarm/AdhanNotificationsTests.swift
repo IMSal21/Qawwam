@@ -97,4 +97,22 @@ private let saudi = TimeZone(identifier: "Asia/Riyadh")!
         #expect(arabic.reminderTitle(reminder) == "صلّيت العصر؟")
         #expect(Words(.english).reminderTitle(reminder) == "Did you pray Asr?")
     }
+
+    @Test func loggingAPrayerWithdrawsTheReminderThatWouldAskAboutIt() throws {
+        let today = DayKey(try day(18))
+        let reminder = try #require(plan(now: at(12)).first { $0.kind == .reminder && $0.prayer == .asr })
+
+        #expect(AdhanNotice.followUpIdentifiers(for: .asr, on: today) == [reminder.identifier])
+        #expect(AdhanNotice.followUpIdentifiers(for: .asr, on: today) == ["adhan-reminder-2026-12-18-2"])
+    }
+
+    @Test func loggingFajrAlsoWithdrawsTheFajrAlarmsCheckIn() {
+        let today = DayKey(year: 2026, month: 12, day: 18)
+        let checkIn = FajrCheckIn(day: today, date: at(5))
+
+        let ids = AdhanNotice.followUpIdentifiers(for: .fajr, on: today)
+
+        #expect(ids == ["adhan-reminder-2026-12-18-0", checkIn.identifier])
+        #expect(!ids.contains(AdhanNotice(prayer: .fajr, day: today, date: at(5)).identifier))
+    }
 }

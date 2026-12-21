@@ -38,6 +38,31 @@ jobs:
           test -f "$app/PrivacyInfo.xcprivacy"
           test -f "$app/PlugIns/FalahWidgets.appex/PrivacyInfo.xcprivacy"
           echo "Both privacy manifests are in $app"
+      - name: Archive a Release build for iPhone (unsigned)
+        # The same archive the TestFlight workflow signs and uploads, minus the signing, so a Release-only break
+        # shows on every push before the Apple Developer account exists. Checks what App Store Connect rejects.
+        run: |
+          set -o pipefail
+          xcodebuild archive -project Falah.xcodeproj -scheme Falah -configuration Release \
+            -destination 'generic/platform=iOS' -archivePath build/Falah.xcarchive \
+            CODE_SIGNING_ALLOWED=NO CURRENT_PROJECT_VERSION=999 | tail -n 40
+          app=build/Falah.xcarchive/Products/Applications/Falah.app
+          ext="$app/PlugIns/FalahWidgets.appex"
+          read_key() { /usr/libexec/PlistBuddy -c "Print :$2" "$1/Info.plist"; }
+          test "$(read_key "$app" CFBundleIdentifier)" = com.imsal21.falah
+          test "$(read_key "$ext" CFBundleIdentifier)" = com.imsal21.falah.widgets
+          # The app and its widget must carry the same version and build, or the upload is refused.
+          test "$(read_key "$app" CFBundleShortVersionString)" = "$(read_key "$ext" CFBundleShortVersionString)"
+          test "$(read_key "$app" CFBundleVersion)" = 999
+          test "$(read_key "$ext" CFBundleVersion)" = 999
+          test "$(read_key "$app" ITSAppUsesNonExemptEncryption)" = false
+          read_key "$app" NSAlarmKitUsageDescription > /dev/null
+          read_key "$app" NSLocationWhenInUseUsageDescription > /dev/null
+          read_key "$app" CFBundleIcons:CFBundlePrimaryIcon > /dev/null
+          test -f "$app/PrivacyInfo.xcprivacy"
+          test -f "$ext/PrivacyInfo.xcprivacy"
+          test -f "$app/en.lproj/InfoPlist.strings"
+          echo "Release archive is ready to sign: version $(read_key "$app" CFBundleShortVersionString)"
       - name: Pick an iPhone simulator
         # The iPhone 17 Pro Max has the 6.9-inch screen the App Store asks screenshots for, so every screenshot
         # CI takes is store-sized. Falls back to the newest iPhone if that model is missing.

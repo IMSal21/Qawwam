@@ -17,6 +17,9 @@ final class FajrAlarmController {
     private(set) var adhans: [AdhanNotice] = []
     /// The user refused alarms (or notifications on older iOS), so the screen points to Settings.
     private(set) var isDenied = false
+    /// The last reschedule still running. Each one waits for the one before it, so two never interleave: one
+    /// planned from an older log could otherwise put back a reminder for a prayer the newer one left out.
+    private var lastReschedule: Task<Void, Never>?
 
     init(defaults: UserDefaults, scheduler: FajrAlarmScheduling) {
         self.defaults = defaults
@@ -83,6 +86,16 @@ final class FajrAlarmController {
 
     /// Works out the next two weeks from the log and city and makes the phone match.
     func reschedule(log: PrayerLog, city: City, now: Date, words: Words) async {
+        let previous = lastReschedule
+        let task = Task {
+            await previous?.value
+            await apply(log: log, city: city, now: now, words: words)
+        }
+        lastReschedule = task
+        await task.value
+    }
+
+    private func apply(log: PrayerLog, city: City, now: Date, words: Words) async {
         let plan = FajrAlarmPlan(
             settings: settings, log: log, at: city.location, now: now, calculator: calculator)
         self.plan = plan

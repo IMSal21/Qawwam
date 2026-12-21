@@ -1,8 +1,10 @@
 import AppIntents
 import FalahCore
+import UserNotifications
 import WidgetKit
 
-/// The widgets' "صلّيت" button: logs the prayer now, in the App Group's log, then redraws the widgets.
+/// The widgets' "صلّيت" button: logs the prayer now, in the App Group's log, takes away the «صلّيت؟» reminders
+/// for it, then redraws the widgets.
 struct MarkPrayedIntent: AppIntent {
     static let title: LocalizedStringResource = "صلّيت"
     static let isDiscoverable = false
@@ -24,7 +26,13 @@ struct MarkPrayedIntent: AppIntent {
                 forSecurityApplicationGroupIdentifier: SharedStorage.appGroup)
         else { return .result() }
         let store = FilePrayerLogStore(fileURL: folder.appendingPathComponent(SharedStorage.logFileName))
-        try WidgetActions.markPrayed(prayer, in: store, at: city.location, now: Date())
+        let day = try WidgetActions.markPrayed(prayer, in: store, at: city.location, now: Date())
+        // The app plans the reminders again only when it opens, so a prayer logged from a widget or a
+        // notification would still get its «صلّيت العصر؟» an hour after the adhan (Meshari, 2026-12-21).
+        let asking = AdhanNotice.askingIdentifiers(for: prayer, on: day)
+        let center = UNUserNotificationCenter.current()
+        center.removePendingNotificationRequests(withIdentifiers: asking)
+        center.removeDeliveredNotifications(withIdentifiers: asking)
         WidgetCenter.shared.reloadAllTimelines()
         return .result()
     }

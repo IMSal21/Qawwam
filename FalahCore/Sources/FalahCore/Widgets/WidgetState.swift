@@ -128,9 +128,14 @@ public struct WidgetState: Equatable, Sendable {
 
     /// `days` runs from the user's first day up to the prayer day containing `now`, which is the last one.
     public init(log: PrayerLog, days: [PrayerDay], words: Words, now: Date) {
+        self.init(log: log, days: days, words: words, now: now, score: Scoring.score(log, days: days, at: now))
+    }
+
+    /// The same, with the score already worked out, so a timeline can reuse one score for every minute of a
+    /// `phase` instead of scoring the whole history 60 times on each reload.
+    public init(log: PrayerLog, days: [PrayerDay], words: Words, now: Date, score: Score) {
         let day = days.last!
         let key = DayKey(day)
-        let score = Scoring.score(log, days: days, at: now)
         let prayed = score.days.last { $0.day == key }?.prayedCount ?? 0
 
         ring = FarmBuilder.ring(log, for: day, at: now)
@@ -238,6 +243,14 @@ public struct WidgetState: Equatable, Sendable {
 
     /// When the widget's text changes: `now`, then every minute for an hour, stopping at the next Fajr, where
     /// a new prayer day starts. The last date is when the widget should reload.
+    /// How many of `day`'s moments that can change a prayer's status, the score or the farm (each adhan, the end
+    /// of each prayer's time, sunrise, midnight and the next Fajr) have passed by `now`. Between two of them
+    /// only the clock texts change, so a timeline works out the score and the farm once per phase.
+    public static func phase(of now: Date, in day: PrayerDay) -> Int {
+        let moments = Prayer.allCases.flatMap { [day.time(of: $0), day.window(for: $0).end] }
+        return (moments + [day.sunrise, day.midnight, day.nextFajr]).filter { $0 <= now }.count
+    }
+
     public static func timelineDates(from now: Date, in day: PrayerDay) -> [Date] {
         let end = min(now.addingTimeInterval(3600), day.nextFajr)
         var dates = [now]

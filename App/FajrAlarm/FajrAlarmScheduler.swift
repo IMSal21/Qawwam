@@ -27,11 +27,17 @@ protocol FajrAlarmScheduling: Sendable {
     func scheduleTest(snoozeMinutes: Int, words: Words) async
     /// Makes what is scheduled match `plan` and `adhans`: cancels what isn't in them and adds what is missing.
     func apply(_ plan: FajrAlarmPlan, adhans: [AdhanNotice], words: Words) async
+    /// Removes the «صلّيت …؟» notifications about `prayer` on `day`, right when it is logged.
+    func withdrawFollowUps(for prayer: Prayer, on day: DayKey)
 }
 
 extension FajrAlarmScheduling {
     func requestNotificationAuthorization() async -> Bool {
         await FajrNotifications.requestAuthorization()
+    }
+
+    func withdrawFollowUps(for prayer: Prayer, on day: DayKey) {
+        PrayedFollowUps.withdraw(prayer, on: day)
     }
 }
 
@@ -64,6 +70,7 @@ struct PreviewFajrAlarmScheduler: FajrAlarmScheduling {
     func requestNotificationAuthorization() async -> Bool { true }
     func scheduleTest(snoozeMinutes: Int, words: Words) async {}
     func apply(_ plan: FajrAlarmPlan, adhans: [AdhanNotice], words: Words) async {}
+    func withdrawFollowUps(for prayer: Prayer, on day: DayKey) {}
 }
 
 #if canImport(AlarmKit)

@@ -1381,6 +1381,8 @@ struct PrayButton: View {
                 .background(Theme.palm, in: .capsule)
         }
         .buttonStyle(.plain)
+        // iOS shows the button as pending the moment it is tapped, until the widget is redrawn without it.
+        .invalidatableContent()
     }
 }
 

@@ -2,7 +2,8 @@ import AppIntents
 import FalahCore
 import WidgetKit
 
-/// The widgets' "صلّيت" button: logs the prayer now, in the App Group's log, then redraws the widgets.
+/// The widgets' "صلّيت" button: logs the prayer now, in the App Group's log, withdraws its «صلّيت …؟»
+/// notifications, then redraws the widgets.
 struct MarkPrayedIntent: AppIntent {
     static let title: LocalizedStringResource = "صلّيت"
     static let isDiscoverable = false
@@ -24,8 +25,10 @@ struct MarkPrayedIntent: AppIntent {
                 forSecurityApplicationGroupIdentifier: SharedStorage.appGroup)
         else { return .result() }
         let store = FilePrayerLogStore(fileURL: folder.appendingPathComponent(SharedStorage.logFileName))
-        try WidgetActions.markPrayed(prayer, in: store, at: city.location, now: Date())
+        let day = try WidgetActions.markPrayed(prayer, in: store, at: city.location, now: Date())
+        // Redraw first. Withdrawing doesn't wait for iOS, so it doesn't hold up the button either way.
         WidgetCenter.shared.reloadAllTimelines()
+        PrayedFollowUps.withdraw(prayer, on: day)
         return .result()
     }
 }

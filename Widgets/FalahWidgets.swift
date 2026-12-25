@@ -74,7 +74,25 @@ struct PrayerProvider: TimelineProvider {
         }
         let dates = WidgetState.timelineDates(from: now, in: today)
         let picture = includesFarm ? Self.loadPicture() : nil
-        let entries = dates.map { entry(at: $0, log: loaded.log, days: loaded.days, city: loaded.city, picture: picture) }
+        let (log, days, words) = (loaded.log, loaded.days, Self.words)
+        let city = words.cityName(loaded.city)
+        // The score and the farm walk the whole history, and they only change at a phase's start (an adhan, the
+        // end of a prayer's time). Working them out once per phase instead of for each of the ~60 minutes keeps
+        // the reload after «صلّيت» short, so the button goes away sooner.
+        var perPhase: [Int: (score: Score, farm: FarmScreenState?)] = [:]
+        let entries = dates.map { date in
+            let phase = WidgetState.phase(of: date, in: today)
+            let worked =
+                perPhase[phase]
+                ?? (
+                    Scoring.score(log, days: days, at: date),
+                    includesFarm ? FarmScreenState(log: log, days: days, words: words, now: date, selected: nil) : nil
+                )
+            perPhase[phase] = worked
+            return PrayerEntry(
+                date: date, state: WidgetState(log: log, days: days, words: words, now: date, score: worked.score),
+                farm: worked.farm, picture: picture, city: city)
+        }
         completion(Timeline(entries: entries, policy: .after(dates.last ?? now.addingTimeInterval(900))))
     }
 

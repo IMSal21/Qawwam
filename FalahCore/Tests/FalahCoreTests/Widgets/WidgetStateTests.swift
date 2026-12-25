@@ -359,6 +359,47 @@ private func mockupScene() -> (PrayerLog, [PrayerDay], Date) {
         #expect(saved.status(of: .dhuhr, in: days.last!, at: now) == .prayed(.late))
     }
 
+    /// The widget works the score and farm out once per phase; that is only right if nothing they show moves
+    /// inside a phase. Checked minute by minute over a whole prayer day, around every moment too.
+    @Test func theScoreAndFarmOnlyChangeWhenThePhaseDoes() {
+        let (log, days, _) = mockupScene()
+        let day = days.last!
+        let words = Words(.arabic)
+        var minutes: [Date] = []
+        var next = day.time(of: .fajr)
+        while next < day.nextFajr {
+            minutes.append(next)
+            next = next.addingTimeInterval(60)
+        }
+        let prayerMoments = Prayer.allCases.flatMap { [day.time(of: $0), day.window(for: $0).end] }
+        let moments = prayerMoments + [day.sunrise, day.midnight]
+        let times = (minutes + moments.flatMap { [$0.addingTimeInterval(-1), $0] }).sorted()
+
+        var seen: [Int: (Score, FarmScreenState)] = [:]
+        for now in times {
+            let phase = WidgetState.phase(of: now, in: day)
+            let score = Scoring.score(log, days: days, at: now)
+            let farm = FarmScreenState(log: log, days: days, words: words, now: now, selected: nil)
+            if let first = seen[phase] {
+                #expect(first.0 == score, "score moved inside phase \(phase) at \(now)")
+                #expect(first.1 == farm, "farm moved inside phase \(phase) at \(now)")
+            } else {
+                seen[phase] = (score, farm)
+            }
+        }
+        #expect(seen.count > 5)
+    }
+
+    @Test func aGivenScoreGivesTheSameWidget() {
+        let (log, days, now) = mockupScene()
+        let words = Words(.arabic)
+        let score = Scoring.score(log, days: days, at: now)
+
+        #expect(
+            WidgetState(log: log, days: days, words: words, now: now, score: score)
+                == WidgetState(log: log, days: days, words: words, now: now))
+    }
+
     @Test func aBrokenLogIsNeverOverwritten() throws {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

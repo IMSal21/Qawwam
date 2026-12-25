@@ -26,8 +26,9 @@ struct MarkPrayedIntent: AppIntent {
         else { return .result() }
         let store = FilePrayerLogStore(fileURL: folder.appendingPathComponent(SharedStorage.logFileName))
         let day = try WidgetActions.markPrayed(prayer, in: store, at: city.location, now: Date())
-        PrayedFollowUps.withdraw(prayer, on: day)
+        // Redraw first. Withdrawing doesn't wait for iOS, so it doesn't hold up the button either way.
         WidgetCenter.shared.reloadAllTimelines()
+        PrayedFollowUps.withdraw(prayer, on: day)
         return .result()
     }
 }

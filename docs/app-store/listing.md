@@ -40,8 +40,12 @@ URLs (GitHub Pages from `docs/`):
 • سلسلة أيامك، وسلسلة خاصة بالفجر
 • أوسمة تفتح لك مباني مزرعتك: البئر، البيت النجدي، الفناء، البوابة، والمسجد
 
+منبّه الفجر
+• منبّه يُضبط كل يوم على وقت أذان الفجر في مدينتك، ويرن حتى في الوضع الصامت
+• تأجيل بالمدة التي تختارها، مع عدّ تنازلي على شاشة القفل
+
 ودجات على الشاشة الرئيسية وشاشة القفل
-• الصلاة القادمة، ويومك، ومزرعتك
+• الصلاة القادمة، ويومك، ومزرعتك، مع التاريخ الهجري
 • زر "صليت" لتسجيل الصلاة دون فتح التطبيق
 
 خصوصيتك أولاً
@@ -82,8 +86,12 @@ Points, streaks and badges
 • Your streak, and a separate Fajr streak
 • Badges unlock farm buildings: a well, a Najdi farmhouse, a courtyard, a gate and a mosque
 
+Fajr alarm
+• An alarm set every day to the Fajr adhan time in your city, ringing even in silent mode
+• Snooze for the length you choose, with a countdown on the Lock Screen
+
 Home and Lock Screen widgets
-• Next prayer, your day, and your farm
+• Next prayer, your day, and your farm, with the Hijri date
 • A Prayed button to log without opening the app
 
 Privacy first
@@ -98,12 +106,16 @@ Required: 6.9-inch iPhone (1320 × 2868). Apple scales them down for smaller iPh
 Pro Max with a 9:41 status bar; download the `screenshots` artifact from the latest green iOS run on main.
 Suggested order, Arabic set (`-ar`) for the Arabic page and English set (`-en`) for the English page:
 
-1. `today` (the today screen)
-2. `farm`
-3. `profile`
-4. `widgets`
-5. `widgets-lock`
-6. `onb-city`
+1. `today` (the today screen with the farm)
+2. `widgets`
+3. `widgets-lock`
+4. `fajr-alarm`
+5. `palm-zoom`
+6. `profile`
+7. `widgets-farm`
+8. `onb-city`
+
+A copy of this set is in the project files under `qawwam/launch/screenshots-6.9/`.
 
 ## App Review notes (paste into "Notes" under App Review Information)
 
